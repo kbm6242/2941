@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v131</title>
+<title>산이네 자산관리 v132</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -756,88 +756,22 @@ function pubUrl(gid,range){return`https://docs.google.com/spreadsheets/d/e/${PUB
 // ══════════════════════════════════════════
 //  전체 종목 (우리가족계좌정리)
 // ══════════════════════════════════════════
-const HOLDINGS_ALL=[
-  {acc:'내계좌',num:'207-01-565134',total:'14,881,596원',color:'#a78bfa',items:[
-    {name:'TIGER 미국우주테크',         qty:6,   cur:'₩11,130',  buy:'₩11,000',  amt:'₩66,000',     rate:'+1.18%',   val:'₩66,780'},
-    {name:'TIGER 현대차그룹플러스',     qty:5,   cur:'₩62,795',  buy:'₩55,113',  amt:'₩275,565',    rate:'+13.94%',  val:'₩313,975'},
-    {name:'앱셀레라 바이오로직스',      qty:80,  cur:'$3.91',    buy:'$3.73',    amt:'$298.40',     rate:'+4.83%',   val:'₩460,174'},
-    {name:'조비 에비에이션',            qty:117, cur:'$9.14',    buy:'$11.16',   amt:'$1,305.72',   rate:'-18.10%',  val:'₩1,573,213'},
-    {name:'TSLW',              qty:135, cur:'$24.34',   buy:'$34.25',   amt:'$4,623.75',   rate:'-28.93%',  val:'₩4,834,035'},
-    {name:'GOOW',              qty:24,  cur:'$68.41',   buy:'$64.97',   amt:'$1,559.28',   rate:'+5.29%',   val:'₩2,415,385'},
-    {name:'CHPY',              qty:33,  cur:'$64.75',   buy:'$61.16',   amt:'$2,018.28',   rate:'+5.87%',   val:'₩3,143,469'},
-    {name:'테슬라',                     qty:8,   cur:'$392.50',  buy:'$331.72',  amt:'$2,653.76',   rate:'+18.32%',  val:'₩4,619,395'},
-  ]},
-  {acc:'증여예정',num:'207-01-869011',total:'27,028,656원',color:'#a78bfa',items:[
-    {name:'엔비디아',      qty:75,  cur:'$202.06',  buy:'$113.49',  amt:'$8,511.75',   rate:'+78.04%',  val:'₩22,294,467'},
-    {name:'NVDW',              qty:34,  cur:'$39.47',   buy:'$44.83',   amt:'$1,524.22',   rate:'-11.96%',  val:'₩1,974,247'},
-    {name:'테라다인',      qty:5,   cur:'$375.21',  buy:'$294.70',  amt:'$1,473.50',   rate:'+27.32%',  val:'₩2,759,942'},
-  ]},
-  {acc:'연금계좌',num:'207-03-565134',total:'9,795,215원',color:'#a78bfa',items:[
-    {name:'미국배당커버드콜액티브',            qty:210, cur:'₩12,970', buy:'₩10,416', amt:'₩2,187,360', rate:'+24.52%', val:'₩2,723,700'},
-    {name:'미국테크TOP10타겟커버드콜',         qty:359, cur:'₩15,895', buy:'₩12,230', amt:'₩4,390,570', rate:'+29.97%', val:'₩5,706,305'},
-    {name:'미국나스닥100타겟데일리커버드콜',   qty:126, cur:'₩10,835', buy:'₩10,603', amt:'₩1,335,978', rate:'+2.19%',  val:'₩1,365,210'},
-  ]},
-  {acc:'보연씌계좌',num:'208-01-705156',total:'41,882,542원',color:'#f472b6',items:[
-    {name:'엔비디아',      qty:100, cur:'$202.06',  buy:'$181.46',  amt:'$18,146.00',  rate:'+11.35%',  val:'₩29,725,956'},
-    {name:'AMDW',              qty:10,  cur:'$55.97',   buy:'$56.21',   amt:'$562.10',     rate:'-0.43%',   val:'₩823,400'},
-    {name:'METW',              qty:50,  cur:'$32.22',   buy:'$49.42',   amt:'$2,471.00',   rate:'-34.80%',  val:'₩2,370,015'},
-    {name:'CHPY',              qty:33,  cur:'$64.75',   buy:'$61.16',   amt:'$2,018.28',   rate:'+5.87%',   val:'₩3,143,469'},
-    {name:'PLTW',              qty:50,  cur:'$24.39',   buy:'$51.16',   amt:'$2,558.00',   rate:'-52.33%',  val:'₩1,794,061'},
-    {name:'GOOW',              qty:40,  cur:'$68.41',   buy:'$64.97',   amt:'$2,598.80',   rate:'+5.29%',   val:'₩4,025,641'},
-  ]},
-  {acc:'산이계좌',num:'207-01-869075',total:'151,242,754원',color:'#38bdf8',items:[
-    {name:'엔비디아',      qty:500, cur:'$202.06',  buy:'$34.48',   amt:'$17,240.00',  rate:'+486.02%', val:'₩148,629,779'},
-    {name:'NVDW',              qty:45,  cur:'$39.47',   buy:'$43.53',   amt:'$1,958.85',   rate:'-9.33%',   val:'₩2,612,974'},
-    {name:'TIGER 미국배당다우존스',       qty:0,   cur:'-',        buy:'-',        amt:'-',           rate:'0%',       val:'₩0'},
-  ]},
-];
-
-// ══════════════════════════════════════════
-//  배당 종목
-// ══════════════════════════════════════════
-let HOLDINGS_DIV=[
-  {acc:'내계좌',color:'#a78bfa',items:[
-    {name:'TSLW', qty:135,annual:'—',m:[null,null,null,null,null,null,null,null,null,null,null,null]},
-    {name:'GOOW', qty:24, annual:'—',m:[null,null,null,null,null,null,null,null,null,null,null,null]},
-    {name:'CHPY', qty:33, annual:'—',m:[null,null,null,null,null,null,null,null,null,null,null,null]},
-  ]},
-  {acc:'증여예정',color:'#a78bfa',items:[
-    {name:'엔비디아',    qty:34,annual:'—',        m:['—','—','—','—',null,null,null,null,null,null,null,null]},
-    {name:'NVDW',       qty:34,annual:'₩193,588', m:['₩53,455','₩52,189','₩53,816','₩34,114',null,null,null,null,null,null,null,null]},
-    {name:'테라다인',    qty:5, annual:'₩162',     m:['—','—','₩162','—',null,null,null,null,null,null,null,null]},
-    {name:'버티브홀딩스', qty:0, annual:'—',       m:[null,null,null,null,null,null,null,null,null,null,null,null]},
-  ]},
-  {acc:'연금계좌',color:'#a78bfa',items:[
-    {name:'미국배당커버드콜액티브',          qty:210,annual:'₩82,950',  m:['₩20,580','₩20,790','₩20,790','₩20,790',null,null,null,null,null,null,null,null]},
-    {name:'미국테크TOP10타겟커버드콜',       qty:359,annual:'₩184,488', m:['₩47,838','₩46,182','₩45,234','₩45,234',null,null,null,null,null,null,null,null]},
-    {name:'미국나스닥100타겟데일리커버드콜', qty:126,annual:'₩41,145',  m:['₩6,646','₩9,246','₩11,557','₩13,696',null,null,null,null,null,null,null,null]},
-  ]},
-  {acc:'보연씌계좌',color:'#f472b6',items:[
-    {name:'AMDW',qty:10,annual:'₩101,465',m:['₩39,212','₩21,347','₩20,831','₩20,081',null,null,null,null,null,null,null,null]},
-    {name:'METW',qty:50,annual:'₩183,187',m:['₩52,322','₩57,912','₩41,005','₩31,991',null,null,null,null,null,null,null,null]},
-    {name:'CHPY',qty:33,annual:'₩248,991',m:['₩88,045','₩65,924','₩63,211','₩31,880',null,null,null,null,null,null,null,null]},
-    {name:'PLTW',qty:50,annual:'₩274,869',m:['₩88,045','₩54,264','₩81,398','₩51,205',null,null,null,null,null,null,null,null]},
-    {name:'GOOW',qty:40,annual:'₩328,492',m:['₩101,208','₩82,764','₩88,454','₩56,147',null,null,null,null,null,null,null,null]},
-  ]},
-  {acc:'산이계좌',color:'#38bdf8',items:[
-    {name:'엔비디아', qty:500,annual:'—',m:['—','—','—','—',null,null,null,null,null,null,null,null]},
-    {name:'NVDW',    qty:45, annual:'₩235,677',m:['₩62,023','₩63,715','₩65,790','₩44,149',null,null,null,null,null,null,null,null]},
-    {name:'TIGER 미국배당다우존스', qty:0, annual:'—', m:[null,null,null,null,null,null,null,null,null,null,null,null]},
-  ]},
-];
+const HOLDINGS_ALL=[];   // ★ 하드코딩 제거 — GID_FAM(우리가족계좌정리)에서 동적으로 채움. 로딩 전에는 빈 상태
+let   HOLDINGS_DIV=[];   // ★ 하드코딩 제거 — GID_2026에서 동적으로 채움. 로딩 전에는 빈 상태
 
 // ══════════════════════════════════════════
 //  배당 데이터
 // ══════════════════════════════════════════
 let DIVIDENDS={
+  // 2025년: 시트에 월별 배당 원본이 없어 기존 확정치를 유지
   2025:[930890,441293,491584,615026,783942,487289,769848,1163491,994591,1781202,1492068,1563790],
-  2026:[872392,726075,769821,523519,null,null,null,null,null,null,null,null],
+  // 2026년: GID_2026 시트에서 자동 로드 (로딩 전에는 빈 값 — 더미 제거)
+  2026:Array(12).fill(null),
 };
 
 // ══════════════════════════════════════════
 //  STATE
 // ══════════════════════════════════════════
-
 // 종목명 → 구글파이낸스 티커 매핑
 const TICKER_MAP = {
   'TIGER 미국우주테크':            null,
@@ -857,13 +791,29 @@ const TICKER_MAP = {
   'METW':  'BATS:METW',
   'CHPY':  'NYSEARCA:CHPY',
   'GOOW':  'BATS:GOOW',
+  // ▼ 보완 (시트에 새로 등장한 종목)
+  '삼성전자':       'KRX:005930',
+  '버티브홀딩스':   'NYSE:VRT',
 };
+const GF_SEARCH_BASE = 'https://www.google.com/finance/?q=';
+
+// 종목명 → 구글 파이낸스 URL
+//  1) TICKER_MAP에 '거래소:티커'가 있으면 해당 종목 시세 페이지
+//  2) TICKER_MAP에 null로 등록된 종목은 링크 없음(기존 동작 유지)
+//  3) 미등록 종목(시트에 새로 추가된 종목)은 구글 파이낸스 검색으로 자동 연결 → 시트가 늘어나도 깨지지 않음
 function getFinanceUrl(name){
-  const ticker = TICKER_MAP[name];
-  if(!ticker) return null;
-  const parts = ticker.split(':');
-  if(parts.length < 2 || !parts[1]) return null; // 거래소:티커 형식 아니면 null
-  return 'https://www.google.com/finance/quote/' + parts[1] + ':' + parts[0];
+  const raw = String(name==null?'':name).replace(/\r/g,'').trim();
+  if(!raw) return null;
+  const clean = raw.replace(/\s*\(.*?\)\s*$/,'').trim();   // '(주배당)', '(월배당)', '(3,7,9,12)' 등 제거
+  let ticker = undefined;
+  if(Object.prototype.hasOwnProperty.call(TICKER_MAP, raw))        ticker = TICKER_MAP[raw];
+  else if(Object.prototype.hasOwnProperty.call(TICKER_MAP, clean)) ticker = TICKER_MAP[clean];
+  if(ticker === null) return null;                        // 링크 없음으로 명시된 종목
+  if(typeof ticker === 'string' && ticker.indexOf(':') > 0){
+    const parts = ticker.split(':');
+    if(parts.length >= 2 && parts[1]) return 'https://www.google.com/finance/quote/' + parts[1] + ':' + parts[0];
+  }
+  return GF_SEARCH_BASE + encodeURIComponent(clean || raw);  // 미등록 종목 → 검색 폴백
 }
 
 let currentYear=2026,currentPage='trend',currentPeriod='daily';
@@ -908,12 +858,23 @@ function toNum(s){
 }
 function parseCSV(txt){
   if(!txt||!txt.trim())return[];
-  const rows=[];
-  for(const line of txt.trim().split('\n')){
-    const cols=[];let cur='',inQ=false;
-    for(const ch of line){if(ch==='"'){inQ=!inQ;}else if(ch===','&&!inQ){cols.push(cur.trim());cur='';}else cur+=ch;}
-    cols.push(cur.trim());rows.push(cols);
+  const rows=[];let row=[],cur='',inQ=false;
+  for(let i=0;i<txt.length;i++){
+    const ch=txt[i];
+    if(inQ){
+      if(ch==='"'){
+        if(txt[i+1]==='"'){cur+='"';i++;}
+        else inQ=false;
+      }else if(ch==='\r'){/* skip */}
+      else cur+=ch;
+    }else if(ch==='"'){inQ=true;}
+    else if(ch===','){row.push(cur.trim());cur='';}
+    else if(ch==='\r'){/* skip */}
+    else if(ch==='\n'){row.push(cur.trim());rows.push(row);row=[];cur='';}
+    else cur+=ch;
   }
+  row.push(cur.trim());rows.push(row);
+  while(rows.length&&rows[rows.length-1].length===1&&rows[rows.length-1][0]==='')rows.pop();
   return rows;
 }
 function parseSingle(csv){const r=parseCSV(csv);return(r&&r[0]&&r[0][0])?toNum(r[0][0]):null;}
@@ -926,6 +887,202 @@ function padArr(arr,len){
   const copy=[...arr];
   while(copy.length<len)copy.push(null);
   return copy.slice(0,len);
+}
+
+// ══════════════════════════════════════════
+//  ★ 시트 동적 파싱 (고정 행범위 제거)
+//  - 계좌 블록은 A열 '계좌명 + 계좌번호' 머리행으로 구분
+//  - 종목 행은 '종목명 + 숫자 수량'이 있는 행
+//  - '매매'·소계·합계 행은 자동 제외
+// ══════════════════════════════════════════
+const ACC_META={
+  '207-01-565134':{label:'내계좌',    labelAll:'내계좌',    color:'#a78bfa', group:'nae'},
+  '207-01-869011':{label:'증여예정',  labelAll:'증여예정',  color:'#a78bfa', group:'nae'},
+  '207-03-565134':{label:'연금계좌',  labelAll:'연금계좌',  color:'#a78bfa', group:'nae'},
+  '208-01-705156':{label:'보연씌계좌',labelAll:'보연이계좌',color:'#f472b6', group:'boy'},
+  '207-01-869075':{label:'산이계좌',  labelAll:'산이계좌',  color:'#38bdf8', group:'san'},
+};
+const ACC_ORDER=Object.keys(ACC_META);           // 화면 표시 순서
+const ACC_PALETTE=['#34d399','#fbbf24','#fb7185','#22d3ee','#c084fc'];
+const ROW_SKIP_WORDS=['매매','합계','소계','합산','총합','계','total','sum','종목','종목명','매수','매도'];
+
+function isDataRowSkip(label){
+  const t=String(label==null?'':label).replace(/\r/g,'').replace(/\s+/g,'').replace(/\(.*?\)/g,'').trim();
+  if(!t)return true;
+  const low=t.toLowerCase();
+  if(ROW_SKIP_WORDS.some(w=>low===String(w).toLowerCase()))return true;
+  if(/월배당합|배당합|합\(원\)|합\(달러\)|일별|월말|누계|자산합/.test(t))return true;
+  return false;
+}
+
+// A열 셀 → {name, num, note} 또는 null(계좌 머리행 아님)
+function parseAccMarker(raw){
+  const s=String(raw==null?'':raw).replace(/\r/g,'').trim();
+  if(!s)return null;
+  const lines=s.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!lines.length)return null;
+  const flat=s.replace(/\s+/g,'');
+  const nm=flat.match(/\d{2,4}-\d{2}-\d{4,8}/);
+  const num=nm?nm[0]:'';
+  const noteLine=lines.find(l=>/^\(.*\)$/.test(l))||'';
+  const nameLine=lines.find(l=>l!==num && !/^\(.*\)$/.test(l) && !/^\d/.test(l))||'';
+  const name=nameLine.replace(/\(.*?\)/g,'').trim();
+  const hasAccWord=/계좌/.test(s);
+  if(!num && !hasAccWord) return null;
+  if(!name && !num) return null;
+  if(/월말|자산합|합계|배당합|일별/.test(name)) return null;   // 표 제목행 오인 방지
+  return {name:name||num, num, note:noteLine.replace(/[()]/g,'').trim()};
+}
+
+function accMetaFor(marker, unkIdx){
+  const m = marker.num ? ACC_META[marker.num] : null;
+  if(m) return {label:m.label, labelAll:m.labelAll, color:m.color, group:m.group, num:marker.num};
+  const nm = marker.name||marker.num||'계좌';
+  let group='etc';
+  if(/산이/.test(nm)) group='san';
+  else if(/보연/.test(nm)) group='boy';
+  else if(/내|증여|연금/.test(nm)) group='nae';
+  return {label:nm, labelAll:nm, color:ACC_PALETTE[unkIdx%ACC_PALETTE.length], group, num:marker.num};
+}
+
+// GID_FAM(우리가족계좌정리) A2:R200 → 계좌별 종목/평가금액/원금
+function parseFamAccounts(rows){
+  const accs=[], byNum={};
+  let cur=null, unk=0;
+  (rows||[]).forEach((r,ri)=>{
+    const rowNo=ri+2;                                  // A2 시작 기준 실제 시트 행번호
+    const aCell=String((r&&r[0])||'').replace(/\r/g,'').trim();
+    const marker=aCell?parseAccMarker(aCell):null;
+    if(marker){
+      const meta=accMetaFor(marker,unk++);
+      const key=meta.num||('row'+rowNo);
+      if(!byNum[key]){
+        cur={acc:meta.labelAll,label:meta.label,num:meta.num,color:meta.color,group:meta.group,total:null,buy:null,items:[],row:rowNo};
+        byNum[key]=cur; accs.push(cur);
+      }else cur=byNum[key];
+      const t=toNum(r[1]); if(t!==null&&t!==0) cur.total=t;     // B열 계좌 평가금액
+      const b=toNum(r[9]); if(b!==null&&b!==0) cur.buy=b;       // J열 계좌 원금
+    }else if(aCell){
+      cur=null;                                        // 계좌 블록 밖 라벨 → 이후 행은 무시
+    }
+    if(!cur) return;
+    const name=String((r&&r[2])||'').trim();                    // C열 종목
+    const qtyRaw=String((r&&r[3])||'').replace(/\r/g,'').trim().replace(/,/g,'');  // D열 보유수량
+    if(!name || isDataRowSkip(name)) return;
+    if(!/^\d/.test(qtyRaw)) return;                             // 수량 없으면 종목행 아님
+    const qty=parseFloat(qtyRaw);
+    if(isNaN(qty)) return;
+    cur.items.push({
+      name,
+      qty,
+      cur:  String(r[4]==null?'':r[4]).trim(),   // E 현재가
+      buy:  String(r[5]==null?'':r[5]).trim(),   // F 매입가
+      amt:  String(r[6]==null?'':r[6]).trim(),   // G 매입금액
+      rate: String(r[7]==null?'':r[7]).trim(),   // H 수익률
+      val:  String(r[8]==null?'':r[8]).trim(),   // I 평가금액
+    });
+  });
+  // 계좌 평가금액 셀이 비었/0이면 개별 평가금액 합산으로 폴백
+  accs.forEach(a=>{ if(a.total===null||a.total===0) a.total=a.items.reduce((s,it)=>s+(toNum(it.val)||0),0); });
+  return {accs, byNum};
+}
+
+// 배당 셀 → 원화 숫자 (₩/원 표기는 그대로, $ 표기는 환율 적용) / 값 없음·0 → null
+function divCellKrw(v,fx){
+  const s=String(v==null?'':v).replace(/\r/g,'').trim();
+  if(!s||s==='-'||s==='—'||s==='₩0'||s==='$0'||s==='0'||s==='0원') return null;
+  const isUsd=s.indexOf('$')>=0;
+  const n=parseFloat(s.replace(/[^0-9.\-]/g,''));
+  if(isNaN(n)||n===0) return null;
+  return Math.round(isUsd ? n*(fx||1300) : n);
+}
+
+// GID_2026 A1:W120 → 계좌별 배당종목(수량·연배당·월별배당) + 우리집 월별 배당합계 + 총 배당
+function parseDivSheet(rows,fx){
+  const accs=[], byNum={};
+  const out={accs,byNum,houseKrw:null,houseUsd:null,divTotalKrw:null,divTotalUsd:null,fx:null};
+  let cur=null, unk=0;
+  (rows||[]).forEach((r,ri)=>{
+    const rowNo=ri+1;                                   // A1 시작 기준 실제 시트 행번호
+    // ── 상단 요약(1~6행): 환율 / 2026년 배당총액
+    if(rowNo<=6){
+      if(rowNo===4){
+        const f=String((r&&r[0])||'').match(/1\$\s*=\s*([\d,.]+)/);
+        if(f) out.fx=parseFloat(f[1].replace(/,/g,''));
+      }
+      const dv=String((r&&r[3])||'').trim();             // D열
+      if(dv){
+        if(/\$/.test(dv) && out.divTotalUsd===null) out.divTotalUsd=toNum(dv);
+        else if(/원/.test(dv) && out.divTotalKrw===null) out.divTotalKrw=toNum(dv);
+      }
+      return;
+    }
+    // ── 우리집 전체 월별 배당 합계행 (J열 라벨)
+    const jCell=String((r&&r[9])||'').replace(/\r/g,'').trim();
+    if(/우리\s*집/.test(jCell) && /배당/.test(jCell)){
+      const vals=((r||[]).slice(11,23));
+      if(/달러/.test(jCell)) out.houseUsd=vals;
+      else if(/원/.test(jCell)) out.houseKrw=vals.map(v=>divCellKrw(v,fx));
+      return;
+    }
+    // ── 계좌 머리행
+    const aCell=String((r&&r[0])||'').replace(/\r/g,'').trim();
+    const marker=aCell?parseAccMarker(aCell):null;
+    if(marker){
+      const meta=accMetaFor(marker,unk++);
+      const key=meta.num||('row'+rowNo);
+      if(!byNum[key]){
+        cur={acc:meta.label,label:meta.label,num:meta.num,color:meta.color,group:meta.group,total:null,divAcc:null,items:[],row:rowNo};
+        byNum[key]=cur; accs.push(cur);
+      }else cur=byNum[key];
+      const t=toNum(r[1]);  if(t!==null&&t!==0)  cur.total=t;    // B 계좌 평가금액
+      const da=toNum(r[2]); if(da!==null&&da!==0) cur.divAcc=da;  // C 계좌배당 누계
+    }else if(aCell){
+      cur=null;
+    }
+    if(!cur) return;
+    // ── 종목 행
+    const nameRaw=String((r&&r[3])||'').replace(/\r/g,'').trim();          // D 종목
+    if(!nameRaw) return;
+    const name=nameRaw.replace(/\s*\(.*?\)\s*$/,'').trim();                // (주배당)(월배당)(3,7,9,12) 제거
+    if(!name || isDataRowSkip(name)) return;
+    const qtyRaw=String((r&&r[4])||'').replace(/\r/g,'').trim().replace(/,/g,'');  // E 보유수량
+    if(!/^\d/.test(qtyRaw)) return;                                        // '매매'행·소계행 제외
+    const qty=parseInt(qtyRaw.replace(/[^0-9]/g,''),10)||0;
+    const m=Array.from({length:12},(_,i)=>divCellKrw((r||[])[11+i],fx));    // L~W 1~12월
+    const jv=toNum((r||[])[9]);                                            // J 배당금(누계)
+    const annJ=(jv!==null && jv>0)?jv:null;
+    const mSum=m.reduce((s,v)=>s+(v||0),0);
+    const hasDiv=m.some(v=>v!==null) || annJ!==null;
+    if(qty===0 && !hasDiv) return;                                         // 수량0 + 배당기록 없음 → 제외
+    const annual=annJ!==null?annJ:(mSum>0?mSum:null);
+    cur.items.push({name,qty,annual,m});
+  });
+  // 화면 표시 순서 정렬 (등록된 계좌 우선, 미등록 계좌는 뒤에)
+  accs.sort((a,b)=>{
+    const ia=ACC_ORDER.indexOf(a.num), ib=ACC_ORDER.indexOf(b.num);
+    if(ia>=0&&ib>=0) return ia-ib;
+    if(ia>=0) return -1;
+    if(ib>=0) return 1;
+    return 0;
+  });
+  return out;
+}
+
+// 파싱 결과 → HOLDINGS_DIV 구조
+function buildDivSections(parsed){
+  return parsed.accs.filter(a=>a.items.length>0).map(a=>({
+    acc:a.label,
+    num:a.num,
+    color:a.color,
+    group:a.group,
+    items:a.items.map(it=>({
+      name:it.name,
+      qty:it.qty,
+      annual:it.annual!=null ? '₩'+Math.round(it.annual).toLocaleString('ko-KR') : '—',
+      m:it.m.map(v=>v==null?null:'₩'+Math.round(v).toLocaleString('ko-KR')),
+    })),
+  }));
 }
 
 function dbg(k,m,c=''){dbgLog.push({k,m,c});const el=document.getElementById('debug-panel');if(el)el.innerHTML=dbgLog.slice(-20).map(d=>`<div class="dbg-row"><span class="dbk">${d.k}</span><span class="dbv ${d.c}">${d.m}</span></div>`).join('');}
@@ -952,182 +1109,113 @@ async function loadAllSheetData(){
   document.getElementById('sync-dot').className='sync-dot dot-y';
   dbgLog.length=0;
 
+  // ★ 고정 셀/행범위 개별 호출 대신, 시트당 1번씩 넓게 읽고 동적으로 파싱한다.
   const results=await Promise.allSettled([
-    // 카드 현재값
-    fetchPub(GID_FAM,'C3'),   // [0] 총자산
-    fetchPub(GID_FAM,'K3'),   // [1] 내계좌
-    fetchPub(GID_FAM,'M3'),   // [2] 보연씌
-    fetchPub(GID_FAM,'O3'),   // [3] 산이
-    // F2:J4 추가정보
-    fetchPub(GID_FAM,'F2:J4'),// [4]
-    // ★ 2025 월별 (GID_2025)
-    fetchPub(GID_2025,'O83:O94'),   // [5] 내계좌 2025 (25.1~25.12, 12값)
-    fetchPub(GID_2025,'O109:O113'), // [6] 보연씌 2025 (8~12월, 5값)
-    fetchPub(GID_2025,'W83:W94'),   // [7] 산이 2025 (25.1~25.12, 12값)
-    // ★ 2026 월별 (GID_FAM)
-    fetchPub(GID_FAM,'O9:O21'),  // [8] 내계좌 2026 (13값)
-    fetchPub(GID_FAM,'O25:O37'),  // [9] 보연씌 2026 (13값)
-    fetchPub(GID_FAM,'O41:O53'),  // [10] 산이 2026 (13값)
-    // ★ 2026 배당 (GID_2026)
-    fetchPub(GID_2026,'L62:W62'), // [11] 2026 월별 배당합계 (12개)
-    fetchPub(GID_2026,'L8:W8'),   // [12] 산이: 1번째 종목
-    fetchPub(GID_2026,'L10:W10'), // [13] 산이: 2번째 종목
-    fetchPub(GID_2026,'L18:W18'), // [14] 보연씌: 1번째 종목
-    fetchPub(GID_2026,'L20:W20'), // [15] 보연씌: 2번째 종목
-    fetchPub(GID_2026,'L22:W22'), // [16] 보연씌: 3번째 종목
-    fetchPub(GID_2026,'L24:W24'), // [17] 보연씌: 4번째 종목
-    fetchPub(GID_2026,'L26:W26'), // [18] 보연씌: 5번째 종목
-    fetchPub(GID_2026,'L28:W28'), // [19] 보연씌: 6번째 종목
-    fetchPub(GID_2026,'L34:W34'), // [20] 증여예정: 1번째 종목
-    fetchPub(GID_2026,'L36:W36'), // [21] 증여예정: 2번째 종목
-    fetchPub(GID_2026,'L38:W38'), // [22] 증여예정: 3번째 종목
-    fetchPub(GID_2026,'L46:W46'), // [23] 내계좌: TSLW
-    fetchPub(GID_2026,'L48:W48'), // [24] 내계좌: GOOW
-    fetchPub(GID_2026,'L52:W52'), // [25] 연금: 미국배당커버드콜
-    fetchPub(GID_2026,'L54:W54'), // [26] 연금: TOP10
-    fetchPub(GID_2026,'L56:W56'), // [27] 연금: 나스닥100
-    fetchPub(GID_2026,'J8:J56'),  // [28] J열 전체 (연배당금액)
-    fetchPub(GID_LOG,'A2:I500'),    // [29] 일별자산기록 전체
-    fetchPub(GID_FAM,'R6'),           // [30] 총 매입원금
-    fetchPub(GID_LOG,'L2:M10'),        // [31] 주요지수 fallback용 (실시간은 SCRIPT_URL)
-    fetchPub(GID_FAM,'C8:I22'),        // [32] 내계좌 종목
-    fetchPub(GID_FAM,'C24:I30'),       // [33] 증여예정 종목
-    fetchPub(GID_FAM,'C32:I36'),       // [34] 연금계좌 종목
-    fetchPub(GID_FAM,'C39:I49'),       // [35] 보연이계좌 종목
-    fetchPub(GID_FAM,'C52:I56'),       // [36] 산이계좌 종목
-    fetchPub(GID_FAM,'B8'),            // [37] 내계좌 평가금액
-    fetchPub(GID_FAM,'B24'),           // [38] 증여예정 평가금액
-    fetchPub(GID_FAM,'B32'),           // [39] 연금계좌 평가금액
-    fetchPub(GID_FAM,'B39'),           // [40] 보연이계좌 평가금액
-    fetchPub(GID_FAM,'B52'),           // [41] 산이계좌 평가금액
-    fetchPub(GID_FAM,'J8'),            // [42] 내계좌+연금+증여 원금합산
-    fetchPub(GID_FAM,'J39'),           // [43] 보연이계좌 원금
-    fetchPub(GID_FAM,'J52'),           // [44] 산이계좌 원금
-    fetchPub(GID_FAM,'J24'),           // [45] 증여예정 원금
-    fetchPub(GID_FAM,'J32'),           // [46] 연금계좌 원금
-    fetchPub(GID_2026,'D8:E12'),       // [47] 산이계좌 종목명/수량
-    fetchPub(GID_2026,'D18:E28'),      // [48] 보연씌 종목명/수량
-    fetchPub(GID_2026,'D34:E40'),      // [49] 증여예정 종목명/수량
-    fetchPub(GID_2026,'D42:E50'),      // [50] 내계좌 종목명/수량
-    fetchPub(GID_2026,'D52:E56'),      // [51] 연금계좌 종목명/수량
-    fetchPub(GID_2026,'D5'),           // [52] 2026 달러 배당 합계
-    fetchPub(GID_2026,'L63:W63'),      // [53] 2026 월별 달러 배당
-    fetchPub(GID_2026,'L50:W50'),      // [54] 내계좌: CHPY 월별배당
-    fetchPub(GID_2026,'L40:W40'),      // [55] 증여예정: 버티브홀딩스 월별배당
-    fetchPub(GID_2026,'L12:W12'),     // [56] 산이: TIGER 미국배당 다우존스
-    fetchPub(GID_2026,'L44:W44'),     // [57] 현대차
-
+    fetchPub(GID_FAM,'A2:R200'),      // [0] 요약(환율·총액·계좌자산) + 계좌/종목/평가금액/원금  (구 30여 회 호출 통합)
+    fetchPub(GID_2025,'O83:O94'),     // [1] 내계좌 2025 (1~12월, 12값)
+    fetchPub(GID_2025,'O109:O113'),   // [2] 보연씌 2025 (8~12월, 5값)
+    fetchPub(GID_2025,'W83:W94'),     // [3] 산이 2025 (1~12월, 12값)
+    fetchPub(GID_FAM,'O9:O21'),       // [4] 내계좌 2026 (13값)
+    fetchPub(GID_FAM,'O25:O37'),      // [5] 보연씌 2026 (13값)
+    fetchPub(GID_FAM,'O41:O53'),      // [6] 산이 2026 (13값)
+    fetchPub(GID_LOG,'A2:I500'),      // [7] 일별자산기록 전체
+    fetchPub(GID_LOG,'L2:M10'),       // [8] 주요지수 fallback용
+    fetchPub(GID_2026,'A1:W120'),     // [9] 2026 배당시트 전체 (계좌/종목/월별배당/합계)  (구 20여 회 호출 통합)
   ]);
 
   let ok=0;
-  const pNum=r=>{if(r.status==='fulfilled'){const v=parseSingle(r.value);if(v!==null)ok++;return v;}return null;};
-  const pCol=r=>{if(r.status==='fulfilled'){const v=parseSingleCol(r.value);if(v.some(x=>x!==null))ok++;return v;}return null;};
+  const pNum=r=>{if(r&&r.status==='fulfilled'){const v=parseSingle(r.value);if(v!==null)ok++;return v;}return null;};
+  const pCol=r=>{if(r&&r.status==='fulfilled'){const v=parseSingleCol(r.value);if(v.some(x=>x!==null))ok++;return v;}return null;};
+  const txt=i=>(results[i]&&results[i].status==='fulfilled')?results[i].value:null;
 
-    // 각 계좌: 시트 우선, 실패 시 localStorage 최신값 폴백
+  // 각 계좌: 시트 우선, 실패 시 localStorage 최신값 폴백
   const lastLocal=(()=>{try{const a=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return a.slice(-1)[0]||null;}catch{return null;}})();
-  SD.nae=pNum(results[1])||(lastLocal?lastLocal.nae:null);
-  SD.boy=pNum(results[2])||(lastLocal?lastLocal.boy:null);
-  SD.san=pNum(results[3])||(lastLocal?lastLocal.san:null);
+
+  // ── [0] 우리가족계좌정리: 요약 블록 + 계좌 블록 동적 파싱
+  const famRaw=txt(0);
+  const famRows=famRaw?parseCSV(famRaw):[];
+  const famCell=(ri,ci)=>{const r=famRows[ri];return (r&&r[ci]!=null)?String(r[ci]).replace(/\r/g,'').trim():'';};
+  const famTotal=toNum(famCell(1,2));      // C3  총 투자금액
+  const famNae  =toNum(famCell(1,10));     // K3  내계좌 자산
+  const famBoy  =toNum(famCell(1,12));     // M3  보연씌 계좌 자산
+  const famSan  =toNum(famCell(1,14));     // O3  산이 계좌 자산
+  const famBuyT =toNum(famCell(4,17));     // R6  투자원금
+  const famFxM  =famCell(1,0).match(/1\$\s*=\s*([\d,.]+)/);   // A3  실시간환율
+  if(famRows.length>=3){
+    SD.info=famRows.slice(0,3).map(r=>{
+      const rr=(r||[]).slice(5,10).map(v=>String(v==null?'':v).replace(/\r/g,'').trim());
+      while(rr.length<5)rr.push('');
+      return rr;
+    });
+    ok++;
+  }
+  if(famFxM){const fxv=parseFloat(famFxM[1].replace(/,/g,''));if(fxv>500&&fxv<5000)SD.fxRate=fxv;}
+
+  SD.nae=famNae||(lastLocal?lastLocal.nae:null);
+  SD.boy=famBoy||(lastLocal?lastLocal.boy:null);
+  SD.san=famSan||(lastLocal?lastLocal.san:null);
   // 총자산: C3 우선, 실패 시 san+nae+boy 합산 폴백
-  const rawTotal=pNum(results[0]);
-  if(rawTotal&&rawTotal>0){SD.total=rawTotal;}
+  if(famTotal&&famTotal>0){SD.total=famTotal;}
   else{
     const s=SD.san||0,n=SD.nae||0,b=SD.boy||0;
     SD.total=(s+n+b>0)?s+n+b:(lastLocal?lastLocal.total:null);
   }
-  if(results[4].status==='fulfilled'){SD.info=parseCSV(results[4].value);ok++;}
 
-  // 2025 월별 — 내계좌 11값을 13으로 패딩
-  const nae2025Raw=pCol(results[5]);
-  // 내계좌 2025: O83:O94 (1~12월, 12개) → [0]=null(24.12없음), [1]~[12]=1~12월
-  const nae2025Padded=[null,...padArr(nae2025Raw,12)];  // 앞에 null 1개 추가
-  SD.mon2025.nae=nae2025Padded;
-  // 보연씌 2025: O109:O113 (8~12월, 5개) → 13개 배열에서 [8]~[12] 위치로 패딩
-  const boy2025Raw=pCol(results[6]);  // 5개 (8~12월)
+  // ── 2025 월별 — 내계좌 12값을 13으로 패딩
+  const nae2025Raw=pCol(results[1]);
+  SD.mon2025.nae=[null,...padArr(nae2025Raw,12)];   // [0]=null(24.12), [1]~[12]=1~12월
+  const boy2025Raw=pCol(results[2])||[];            // 5개 (8~12월) — 조회 실패 시 빈 배열(크래시 방지)
   const boy2025Padded=Array(13).fill(null);
   [8,9,10,11,12].forEach((idx,i)=>{ if(boy2025Raw[i]!=null) boy2025Padded[idx]=boy2025Raw[i]; });
   SD.mon2025.boy=boy2025Padded;
-  // 산이 2025: W83:W94 (1~12월, 12개) → [0]=null(24.12없음), [1]~[12]=1~12월
-  const san2025Raw=pCol(results[7]);
+  const san2025Raw=pCol(results[3]);
   SD.mon2025.san=[null,...padArr(san2025Raw,12)];
 
-  // 2026 월별
-  SD.mon2026.nae=padArr(pCol(results[8]),13);
-  SD.mon2026.boy=padArr(pCol(results[9]),13);
-  SD.mon2026.san=padArr(pCol(results[10]),13);
+  // ── 2026 월별
+  SD.mon2026.nae=padArr(pCol(results[4]),13);
+  SD.mon2026.boy=padArr(pCol(results[5]),13);
+  SD.mon2026.san=padArr(pCol(results[6]),13);
 
-  // [30] 총 매입원금 C54
-  const buyFromSheet=pNum(results[30]);
-  SD.buyTotal=(buyFromSheet&&buyFromSheet>0)?buyFromSheet:null;
+  // ── [0] 총 매입원금 (R6)
+  SD.buyTotal=(famBuyT&&famBuyT>0)?famBuyT:null;
 
-  // ── [32~36] 계좌별 고정 범위 종목 파싱 → HOLDINGS_ALL 업데이트
-  const ACC_DEF = [
-    {idx:32, tidx:37, acc:'내계좌',     num:'207-01-565134', color:'#a78bfa'},
-    {idx:33, tidx:38, acc:'증여예정',   num:'207-01-869011', color:'#a78bfa'},
-    {idx:34, tidx:39, acc:'연금계좌',   num:'207-03-565134', color:'#a78bfa'},
-    {idx:35, tidx:40, acc:'보연이계좌', num:'208-01-705156', color:'#f472b6'},
-    {idx:36, tidx:41, acc:'산이계좌',   num:'207-01-869075', color:'#38bdf8'},
-  ];
-  const parseItems = rows => {
-    const items = [];
-    (rows||[]).forEach(r => {
-      const name = (r[0]||'').trim();
-      const qty  = (r[1]||'').trim();
-      if(!name || name==='종목' || !qty || isNaN(parseFloat(qty))) return;
-      items.push({
-        name, qty: parseFloat(qty),
-        cur:  (r[2]||'').trim(),
-        buy:  (r[3]||'').trim(),
-        amt:  (r[4]||'').trim(),
-        rate: (r[5]||'').trim(),
-        val:  (r[6]||'').trim(),
-      });
-    });
-    return items;
-  };
-const newHoldings = ACC_DEF.map(def => {
-    const res  = results[def.idx];
-    const tres = results[def.tidx];
-    const items = (res&&res.status==='fulfilled') ? parseItems(parseCSV(res.value)) : [];
-    let total = (tres&&tres.status==='fulfilled') ? parseSingle(tres.value) : null;
-    
-    // ▼ [안전장치] 시트의 합계 셀이 지워졌거나 에러가 났을 경우, 개별 평가금액을 자동 합산합니다.
-    if (total === null || total === 0) {
-      total = items.reduce((sum, item) => sum + (toNum(item.val) || 0), 0);
-    }
-    
-    return {acc:def.acc, num:def.num, color:def.color, total, items};
-  }).filter(a => a.items.length > 0);
-
-  if(newHoldings.length > 0){
-    HOLDINGS_ALL.length = 0;
-    newHoldings.forEach(a => HOLDINGS_ALL.push(a));
+  // ── [0] 계좌별 종목 동적 파싱 → HOLDINGS_ALL
+  const fam=parseFamAccounts(famRows);
+  if(fam.accs.length) ok++;
+  const newHoldings=fam.accs.filter(a=>a.items.length>0).map(a=>({
+    acc:a.acc, num:a.num, color:a.color, group:a.group, total:a.total, items:a.items
+  }));
+  if(newHoldings.length>0){
+    HOLDINGS_ALL.length=0;
+    newHoldings.forEach(a=>HOLDINGS_ALL.push(a));
   }
 
-  // ── [42~44] 계좌별 원금 파싱
-  const pN = idx => {
-    const r = results[idx];
-    if(!r||r.status!=='fulfilled') return null;
-    return parseSingle(r.value);
-  };
-  SD.naeBuy = (pN(42)||0)+(pN(45)||0)+(pN(46)||0)||null;  // 내계좌+증여예정+연금
-  SD.boyBuy = pN(43);   // 보연이계좌 원금
-  SD.sanBuy = pN(44);   // 산이계좌 원금
+  // ── 계좌 원금 (J열) → SD.naeBuy / boyBuy / sanBuy
+  if(fam.accs.length){
+    const buyBy={nae:0,boy:0,san:0};
+    let hasBuy=false;
+    fam.accs.forEach(a=>{
+      if(a.buy!=null&&a.buy>0){ buyBy[a.group]=(buyBy[a.group]||0)+a.buy; hasBuy=true; }
+    });
+    if(hasBuy){
+      SD.naeBuy=buyBy.nae>0?buyBy.nae:null;    // 내계좌+증여예정+연금계좌
+      SD.boyBuy=buyBy.boy>0?buyBy.boy:null;    // 보연이계좌
+      SD.sanBuy=buyBy.san>0?buyBy.san:null;    // 산이계좌
+    }
+  }
 
-  // [29] 일별자산기록 시트 → SD.dailyLog 파싱
+  // ── [7] 일별자산기록 시트 → SD.dailyLog 파싱
   SD.dailyLog=[];
-  if(results[29]&&results[29].status==='fulfilled'){
-    const rows=parseCSV(results[29].value);
+  if(results[7]&&results[7].status==='fulfilled'){
+    const rows=parseCSV(results[7].value);
     rows.forEach(r=>{
       if(!r[0])return;
-      // A=날짜(Date or 문자열), B=총자산, C=내계좌, D=보연씌, E=산이계좌, F=매입원금
+      // A=날짜, B=총자산, C=내계좌, D=보연씌, E=산이계좌, F=매입원금, G~I=계좌별 원금
       let dateStr='';
       try{
-        // 구글시트 날짜는 "2026-04-22" 또는 "2026. 4. 22." 형태
         const raw=String(r[0]).trim();
         if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){dateStr=raw;}
         else{
-          // "2026. 4. 22." → "2026-04-22"
           const m=raw.match(/(\d{4})[.\s]+(\d{1,2})[.\s]+(\d{1,2})/);
           if(m)dateStr=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
         }
@@ -1141,7 +1229,6 @@ const newHoldings = ACC_DEF.map(def => {
         boy:toN(r[3]),
         san:toN(r[4]),
         buy:toN(r[5]),
-        // ▼ G, H, I열의 개별 계좌 원금 데이터를 추가로 저장합니다.
         naeBuy:toN(r[6]),
         boyBuy:toN(r[7]),
         sanBuy:toN(r[8])
@@ -1150,7 +1237,7 @@ const newHoldings = ACC_DEF.map(def => {
     if(SD.dailyLog.length>0)ok++;
   }
 
-  // ── [31] 주요지수 - Apps Script Web App 실시간 fetch (pubURL 5분 캐시 우회)
+  // ── [8] 주요지수 - Apps Script Web App 실시간 fetch (pubURL 5분 캐시 우회)
   try {
     const rtRes = await fetch(`${SCRIPT_URL}?action=indices&t=${Date.now()}`);
     const rtJson = await rtRes.json();
@@ -1160,90 +1247,64 @@ const newHoldings = ACC_DEF.map(def => {
         const d=rtJson.data[ix.id];
         if(d && d.price!==null) mktData.push({id:ix.id,price:d.price,pct:d.pct||0});
       });
-      if(mktData.length>0){SD.marketIndex=mktData;ok++;dbg('[31]idx-rt','✅ 실시간 '+mktData.length+'종목','ok');}
+      if(mktData.length>0){SD.marketIndex=mktData;ok++;dbg('[8]idx-rt','✅ 실시간 '+mktData.length+'종목','ok');}
     }
   } catch(e) {
     // 실시간 실패 시 pubURL fallback
-    if(results[31]&&results[31].status==='fulfilled'){
+    if(results[8]&&results[8].status==='fulfilled'){
       try{
-        const toNum=v=>{const n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return isNaN(n)?null:n;};
-        const rows=parseCSV(results[31].value);
+        const toN2=v=>{const n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return isNaN(n)?null:n;};
+        const rows=parseCSV(results[8].value);
         const mktData=[];
         IDX_LIST.forEach((ix)=>{
           const r=rows[ix.rowIdx]||[];
-          const price=toNum(r[0]),pct=toNum(r[1]);
+          const price=toN2(r[0]),pct=toN2(r[1]);
           if(price!==null) mktData.push({id:ix.id,price,pct:pct||0});
         });
-        if(mktData.length>0){SD.marketIndex=mktData;ok++;dbg('[31]idx-fallback','⚠️ pubURL fallback','ok');}
+        if(mktData.length>0){SD.marketIndex=mktData;ok++;dbg('[8]idx-fallback','⚠️ pubURL fallback','ok');}
       }catch(e2){dbg('mkt','❌ '+e2.message,'err');}
     }
   }
 
+  // ── [9] 2026 배당시트 동적 파싱 → HOLDINGS_DIV + DIVIDENDS[2026]
+  const divRaw=txt(9);
+  const divParsed=divRaw?parseDivSheet(parseCSV(divRaw),SD.fxRate):null;
+  if(divParsed){
+    ok++;
+    if(divParsed.fx && !famFxM){
+      const fxd=divParsed.fx; if(fxd>500&&fxd<5000) SD.fxRate=fxd;
+    }
+    // 2026 달러 배당 합계 (요약 D열)
+    if(divParsed.divTotalUsd!==null && divParsed.divTotalUsd!==undefined) SD.div2026Usd=divParsed.divTotalUsd;
 
-  // ── 배당종목 동적 생성
-  const parseDivItems = (deRes, lwResList, jArr, jOffsets) => {
-    if(!deRes||deRes.status!=='fulfilled') return [];
-    const deRows = parseCSV(deRes.value);
-    // ✅ validIdx: skipWords/빈행 제외 후 실제 배당종목 순서만 카운팅 → lwResList/jOffsets 인덱스 어긋남 방지
-    let validIdx = 0;
-    return deRows.map((row) => {
-      const name = (row[0]||'').trim().replace(/\s*\(.*?\)\s*$/, '').trim(); //(주배당), (월배당) 등 괄호 내용 자동 제거
-      const qty  = parseInt((row[1]||'0').replace(/[^0-9]/g,''))||0;
-      if(!name) return null; // 빈행 → validIdx 증가 안함
-      // 매매/합계 등 소계행 제외 → validIdx 증가 안함
-      const skipWords = ['매매','합계','소계','합산','계','total','sum'];
-      if(skipWords.some(w=>name.toLowerCase()===w.toLowerCase())) return null;
-      // ✅ 이 시점에서 실제 종목 → validIdx 사용 후 증가
-      const i = validIdx++;
-      // 월별 배당 (L~W = 12개월)
-      const lwRes = lwResList[i];
-      let mArr = Array(12).fill(null);
-      if(lwRes && lwRes.status==='fulfilled'){
-        const cols = parseCSV(lwRes.value)[0]||[];
-        mArr = cols.map(v=>{
-          const n=parseFloat((v||'').replace(/[^0-9.-]/g,''));
-          return isNaN(n)||n===0?null:'₩'+Math.round(n).toLocaleString('ko-KR');
-        });
-        while(mArr.length<12) mArr.push(null);
-      }
-      // 연간 배당
-      let annual = '—';
-      if(jArr && jOffsets && jOffsets[i]!==undefined){
-        const jVal = jArr[jOffsets[i]];
-        if(jVal!==null&&jVal!==undefined&&jVal!==''){
-          const jn=parseFloat(String(jVal).replace(/[^0-9.-]/g,''));
-          if(!isNaN(jn)&&jn>0) annual='₩'+Math.round(jn).toLocaleString('ko-KR');
-        }
-      }
-      // ✅ 수량 0 + 배당 기록도 없으면 제외, 배당 기록 있으면 유지
-      const hasDivData = mArr.some(v=>v!==null) || annual!=='—';
-      if(qty===0 && !hasDivData) return null;
-      return {name, qty, annual, m:mArr};
-    }).filter(Boolean);
-  };
-
-  // J8:J56 파싱 (results[28])
-  let jFullArr = [];
-  if(results[28]&&results[28].status==='fulfilled'){
-    jFullArr = parseSingleCol(results[28].value).map(v=>v);
-  }
-
-  const newDivData = [
-    {acc:'내계좌', color:'#a78bfa',
-     items: parseDivItems(results[50],[null, null, results[23],results[24],results[54]],jFullArr,[34,36,38,40,42])},
-    {acc:'증여예정', color:'#a78bfa',
-     items: parseDivItems(results[49],[results[20],results[21],results[22],results[55]],jFullArr,[24,26,28,30])},
-    {acc:'연금계좌', color:'#a78bfa',
-     items: parseDivItems(results[51],[results[25],results[26],results[27]],jFullArr,[42,44,46])},
-    {acc:'보연씌계좌', color:'#f472b6',
-     items: parseDivItems(results[48],[results[14],results[15],results[16],results[17],results[18],results[19]],jFullArr,[8,10,12,14,16,18])},
-    {acc:'산이계좌', color:'#38bdf8',
-     items: parseDivItems(results[47],[results[12],results[13],results[56]],jFullArr,[0,2,4])},
-  ].filter(sec=>sec.items.length>0);
-
-  if(newDivData.length>0){
-    HOLDINGS_DIV.length=0;
-    newDivData.forEach(s=>HOLDINGS_DIV.push(s));
+    // 월별 배당합계: '우리 집 월 배당 합(원)' 행 우선, 없으면 계좌별 종목 월배당 합산
+    let houseKrw=divParsed.houseKrw;
+    if((!houseKrw||!houseKrw.length) && divParsed.accs.length){
+      const sum=Array(12).fill(null);
+      divParsed.accs.forEach(a=>a.items.forEach(it=>it.m.forEach((v,i)=>{ if(v!==null) sum[i]=(sum[i]||0)+v; })));
+      houseKrw=sum;
+    }
+    if(houseKrw&&houseKrw.length){
+      const arr=padArr(houseKrw.map(v=>v==null?null:Math.round(v)),12);
+      DIVIDENDS[2026]=arr;
+      SD.div2026=arr;
+    }
+    // 월별 달러 배당 ('우리집 월 배당 합(달러)' 행)
+    if(divParsed.houseUsd&&divParsed.houseUsd.length){
+      const u=divParsed.houseUsd.map(v=>{
+        const s=String(v==null?'':v).replace(/\r/g,'').trim();
+        if(!s||s==='-'||s==='—')return null;
+        const n=parseFloat(s.replace(/[^0-9.\-]/g,''));
+        return isNaN(n)?null:Math.round(n);
+      });
+      SD.div2026MonthlyUsd=padArr(u,12);
+    }
+    // 배당종목 테이블
+    const divSecs=buildDivSections(divParsed);
+    if(divSecs.length){
+      HOLDINGS_DIV.length=0;
+      divSecs.forEach(s=>HOLDINGS_DIV.push(s));
+    }
   }
 
   const sheetOK=ok>=3;
@@ -1258,110 +1319,14 @@ const newHoldings = ACC_DEF.map(def => {
     document.getElementById('sync-label').textContent='연결 오류';
     document.getElementById('debug-panel').classList.add('show');
   }
-  // ★ 2026 배당 데이터 파싱 및 동적 업데이트
-  function parseRow(r){
-    // 1행 CSV → 숫자 배열 (12개), 달러면 환율 적용
-    if(r.status!=='fulfilled') return Array(12).fill(null);
-    const rows=parseCSV(r.value);
-    if(!rows||!rows[0]) return Array(12).fill(null);
-    return rows[0].map(function(v){
-      if(!v||v===''||v==='—'||v==='-') return null;
-      const clean=v.replace(/[₩$,\s]/g,'').replace(/원/g,'');
-      const n=parseFloat(clean);
-      if(isNaN(n)) return null;
-      // 달러 표기($) 감지 → 환율 적용
-      if(v.indexOf('$')>=0) return Math.round(n*SD.fxRate);
-      return Math.round(n);
-    });
-  }
 
-  // 월별 배당합계 [11]
-  if(results[11]&&results[11].status==='fulfilled'){
-    const raw=parseRow(results[11]);
-    DIVIDENDS[2026]=raw;
-    SD.div2026=raw;
-  }
-  // [52] 2026 달러 배당 합계 (D5)
-  if(results[52]&&results[52].status==='fulfilled'){
-    const v=parseSingle(results[52].value);
-    if(v!==null) SD.div2026Usd=v;
-  }
-  // [53] 2026 월별 달러 배당 (L57:W57)
-  if(results[53]&&results[53].status==='fulfilled'){
-    const cols=parseCSV(results[53].value);
-    if(cols&&cols[0]) SD.div2026MonthlyUsd=cols[0].map(v=>{
-      if(!v||v===''||v==='-'||v==='—')return null;
-      const n=parseFloat(String(v).replace(/[^0-9.-]/g,''));
-      return isNaN(n)?null:Math.round(n);
-    }).slice(0,12);
-  }
-
-  // 종목별 월별 배당 파싱
-  // 시트 행 순서 ↔ HOLDINGS_DIV 종목 순서 1:1 매핑
-  const divRowMap=[
-    {acc:'산이계좌',   idx:12},
-    {acc:'산이계좌',   idx:13},
-    {acc:'산이계좌',   idx:56},
-    {acc:'보연씌계좌', idx:14},
-    {acc:'보연씌계좌', idx:15},
-    {acc:'보연씌계좌', idx:16},
-    {acc:'보연씌계좌', idx:17},
-    {acc:'보연씌계좌', idx:18},
-    {acc:'보연씌계좌', idx:19},
-    {acc:'증여예정',   idx:20},
-    {acc:'증여예정',   idx:21},
-    {acc:'증여예정',   idx:22},
-    {acc:'증여예정',   idx:55},
-    // ▼ 내계좌 5종목 순서대로 1:1 매핑 (배당 없는 종목은 null)
-    {acc:'내계좌',     idx:null}, // 1. 우주데이터 
-    {acc:'내계좌',     idx:57}, // 2. 현대차
-    {acc:'내계좌',     idx:23},   // 3. TSLW
-    {acc:'내계좌',     idx:24},   // 4. GOOW
-    {acc:'내계좌',     idx:54},   // 5. CHPY
-    {acc:'연금계좌',   idx:25},
-    {acc:'연금계좌',   idx:26},
-    {acc:'연금계좌',   idx:27},
-  ];
-
-  // HOLDINGS_DIV의 m 배열을 시트 데이터로 업데이트
-  let itemCount={};
-  HOLDINGS_DIV.forEach(function(sec){
-    itemCount[sec.acc]=itemCount[sec.acc]||0;
-  });
-
-  // 계좌별 종목 순서대로 매핑
-  const accItemIdx={};
-  divRowMap.forEach(function(row){
-    // ▼ idx가 null일 때 안전하게 넘어가도록 수정된 부분
-    const months = (row.idx === null) ? Array(12).fill(null) : parseRow(results[row.idx]);
-    const mArr = months.slice(0,12);
-
-    if(!accItemIdx[row.acc]) accItemIdx[row.acc]=0;
-    for(var si=0;si<HOLDINGS_DIV.length;si++){
-      const sec=HOLDINGS_DIV[si];
-      if(sec.acc===row.acc){
-        const itemIdx=accItemIdx[row.acc];
-        if(sec.items[itemIdx]){
-          // 12개 월별 배당을 ₩표기로 변환
-          sec.items[itemIdx].m=mArr.map(function(v){
-            if(v===null) return '—';
-            return '₩'+Math.round(v).toLocaleString();
-          });
-          // 연배당합계도 갱신 (null 아닌 값 합산)
-          const annualSum=mArr.filter(function(v){return v!==null;}).reduce(function(s,v){return s+v;},0);
-          if(annualSum>0) sec.items[itemIdx].annual='₩'+Math.round(annualSum).toLocaleString();
-        }
-        accItemIdx[row.acc]++;
-        break;
-      }
-    }
-  });
   renderMarketIndex();
   updateCards();renderTrend();renderInfoTable();
   renderHoldingsAll();
-  // 배당 페이지가 현재 활성화 되어 있으면 즉시 갱신
+  // 현재 열려 있는 탭은 즉시 갱신
   if(currentPage==='dividend') renderDividend();
   if(holdingsPage==='div') renderHoldingsDiv();
+  if(holdingsPage==='divsum') renderHoldingsDivSum();
 }
 
 // ══════════════════════════════════════════
@@ -1636,12 +1601,16 @@ function calcTotalBuy(){
 async function fetchAndStoreDailyEntry(){
   const sTxt=document.getElementById('status-txt');sTxt.textContent='오늘 데이터 저장 중…';sTxt.className='s-loading';
   try{
-    const [r0,r1,r2,r3,r4,r5,r6,r7,r8,r9]=await Promise.all([fetchPub(GID_FAM,'C3'),fetchPub(GID_FAM,'K3'),fetchPub(GID_FAM,'M3'),fetchPub(GID_FAM,'O3'),fetchPub(GID_FAM,'R6'),fetchPub(GID_FAM,'J8'),fetchPub(GID_FAM,'J39'),fetchPub(GID_FAM,'J52'),fetchPub(GID_FAM,'J24'),fetchPub(GID_FAM,'J32')]);
+    // ★ 고정 셀(J8/J24/J32/J39/J52) 대신 계좌 블록을 동적으로 파싱해 원금을 얻는다
+    const [r0,r1,r2,r3,r4,rAcc]=await Promise.all([fetchPub(GID_FAM,'C3'),fetchPub(GID_FAM,'K3'),fetchPub(GID_FAM,'M3'),fetchPub(GID_FAM,'O3'),fetchPub(GID_FAM,'R6'),fetchPub(GID_FAM,'A2:R200')]);
     const sheetBuy=parseSingle(r4);
     const buy=sheetBuy&&sheetBuy>0?sheetBuy:calcTotalBuy();
-    const naeBuy=((parseSingle(r5)||0)+(parseSingle(r8)||0)+(parseSingle(r9)||0))||null;
-    const boyBuy=parseSingle(r6)||SD.boyBuy||null;
-    const sanBuy=parseSingle(r7)||SD.sanBuy||null;
+    const accFam=parseFamAccounts(parseCSV(rAcc));
+    const buyBy={nae:0,boy:0,san:0};
+    accFam.accs.forEach(a=>{ if(a.buy!=null&&a.buy>0) buyBy[a.group]=(buyBy[a.group]||0)+a.buy; });
+    const naeBuy=buyBy.nae>0?buyBy.nae:(SD.naeBuy||null);
+    const boyBuy=buyBy.boy>0?buyBy.boy:(SD.boyBuy||null);
+    const sanBuy=buyBy.san>0?buyBy.san:(SD.sanBuy||null);
     const entry={date:kstDate(),total:parseSingle(r0),nae:parseSingle(r1),boy:parseSingle(r2),san:parseSingle(r3),buy,naeBuy,boyBuy,sanBuy};
     saveDailyEntry(entry);SD.total=entry.total;SD.nae=entry.nae;SD.boy=entry.boy;SD.san=entry.san;
     updateCards();sTxt.textContent='✓ 저장 완료 ('+entry.date+')';sTxt.className='s-ok';
@@ -2215,6 +2184,10 @@ function renderHoldingsAll(){
     });
   });
   const tbody=document.getElementById('tbody-all');tbody.innerHTML='';
+  if(!HOLDINGS_ALL.length){
+    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">시트에서 종목을 불러오는 중…</td></tr>';
+    return;
+  }
   HOLDINGS_ALL.forEach(sec=>{
     const hRow=document.createElement('tr');hRow.className='acc-hdr-row';
     hRow.innerHTML=`<td colspan="7"><span class="acc-badge" style="background:${sec.color}22;border:1px solid ${sec.color}55;color:${sec.color};">${sec.acc}</span><span class="acc-num">${sec.num}</span><span class="acc-total">${sec.total!=null?Math.round(sec.total).toLocaleString('ko-KR')+'원':''}</span></td>`;
@@ -2242,6 +2215,10 @@ function renderHoldingsAll(){
 function renderHoldingsDiv(){
   const tbody=document.getElementById('tbody-div');tbody.innerHTML='';
   const months=Array.from({length:12},(_,i)=>i+1+'월');
+  if(!HOLDINGS_DIV.length){
+    tbody.innerHTML='<tr><td colspan="15" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">시트에서 배당 정보를 불러오는 중…</td></tr>';
+    return;
+  }
   HOLDINGS_DIV.forEach(sec=>{
     const hRow=document.createElement('tr');hRow.className='acc-hdr-row';
     hRow.innerHTML=`<td colspan="15"><span class="acc-badge" style="background:${sec.color}22;border:1px solid ${sec.color}55;color:${sec.color};">${sec.acc}</span></td>`;
@@ -2275,6 +2252,10 @@ function renderHoldingsDivSum(){
   const tbody=document.getElementById('tbody-divsum');
   if(!tbody) return;
   tbody.innerHTML='';
+  if(!HOLDINGS_DIV.length){
+    tbody.innerHTML='<tr><td colspan="15" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">시트에서 배당 정보를 불러오는 중…</td></tr>';
+    return;
+  }
   // ₩문자열 → 숫자
   function parseW(s){
     if(!s||s==='—') return null;
