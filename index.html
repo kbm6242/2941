@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v136</title>
+<title>산이네 자산관리 v139</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -48,6 +48,9 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 
 /* MAIN */
 .main{margin-left:220px;flex:1;display:flex;flex-direction:column;}
+/* v139: 넓은 표(.htable-wrap)가 .main 을 밀어 페이지가 화면보다 넓어지던 현상 — 넓은 화면에서만 폭을 화면에 맞춘다
+   (좁은 화면은 v138과 동일하게 두어 상단 지수 티커 등 기존 배치를 건드리지 않음) */
+@media(min-width:901px){.main{min-width:0;}}
 
 /* TOPBAR */
 .topbar{height:56px;background:var(--sidebar);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;position:sticky;top:0;z-index:100;gap:12px;}
@@ -68,8 +71,8 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .page.active{display:block;}
 
 /* PERIOD TABS */
-.period-tabs{display:flex;background:var(--surface2);border-radius:10px;padding:4px;width:fit-content;gap:2px;}
-.period-tab{padding:7px 20px;border-radius:7px;cursor:pointer;font-size:14px;font-weight:700;color:var(--text-muted);transition:all .14s;}
+.period-tabs{display:flex;background:var(--surface2);border-radius:10px;padding:4px;width:fit-content;gap:2px;flex-wrap:nowrap;}
+.period-tab{padding:7px 20px;border-radius:7px;cursor:pointer;font-size:14px;font-weight:700;color:var(--text-muted);transition:all .14s;white-space:nowrap;}
 .period-tab:hover{color:var(--text-sub);}
 .period-tab.active{background:var(--surface);color:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.4);}
 
@@ -269,7 +272,6 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .port-donut-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
 .port-donut-item-name{flex:1;font-size:13px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .port-donut-item-pct{font-size:14px;font-weight:700;color:var(--text);font-family:'DM Mono',monospace;white-space:nowrap;}
-@media(max-width:860px){.port-donut-panel{flex:unset!important;width:100%;min-width:0;}[id='port-heatmap-wrap']{flex:unset!important;width:100%;}}
 .port-hm-cell{}
 .port-hm-cell:hover{filter:brightness(1.08);}
 .port-hm-ticker{font-size:12px;font-weight:700;color:rgba(255,255,255,.95);font-family:'DM Mono',monospace;text-align:center;line-height:1.2;}
@@ -297,7 +299,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .div-achieve-bar.done{background:linear-gradient(90deg,#10b981,#38bdf8);}
 .div-achieve-detail{font-size:13px;color:var(--text-muted);font-family:DM Mono,monospace;white-space:nowrap;}
 
-@media(max-width:900px){@media(max-width:900px){
+@media(max-width:900px){
   .sidebar{width:56px;transition:width .2s ease;overflow:visible;z-index:200;box-shadow:2px 0 16px rgba(0,0,0,.5);}
   .sidebar:hover,.sidebar.expanded{width:220px;}
   .brand-title,.brand-sub,.nav-label,.nav-item span:not(.nav-icon),.nav-arrow,.sub-nav,.sidebar-footer span{display:none;}
@@ -414,27 +416,87 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .fx-pos{color:var(--green);} .fx-neg{color:var(--red);}
 @media(max-width:900px){.fx-split-cards{grid-template-columns:1fr;}}
 
-/* ══ v136: 예상 배당 캘린더 ══ */
-.div-cal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:18px 0;}
-.div-cal-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
-.div-cal-title{font-size:15px;font-weight:800;color:var(--text);}
-.div-cal-title span{font-size:12px;font-weight:500;color:var(--text-muted);margin-left:6px;font-family:'Noto Sans KR',sans-serif;}
-.div-cal-note{font-size:12px;color:var(--text-muted);line-height:1.6;margin-bottom:12px;}
-.div-cal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
-.div-cal-cell{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-height:118px;min-width:0;}
-.div-cal-cell.past{opacity:.6;}
-.div-cal-cell.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px rgba(56,189,248,.25);}
-.div-cal-cell.empty{opacity:.45;}
-.div-cal-m{font-size:13px;font-weight:800;color:var(--text);display:flex;justify-content:space-between;align-items:baseline;gap:6px;}
-.div-cal-amt{font-size:12px;font-weight:700;color:var(--gold);font-family:'DM Mono',monospace;white-space:nowrap;}
-.div-cal-ex{font-size:10px;color:var(--text-muted);margin:3px 0 6px;font-family:'DM Mono',monospace;}
-.div-cal-item{display:flex;align-items:baseline;gap:6px;font-size:11px;line-height:1.5;}
-.div-cal-item .n{flex:1;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.div-cal-item .a{color:var(--text);font-family:'DM Mono',monospace;white-space:nowrap;}
-.div-cal-more{font-size:10px;color:var(--text-muted);margin-top:2px;}
-@media(max-width:1100px){.div-cal-grid{grid-template-columns:repeat(3,1fr);}}
-@media(max-width:760px){.div-cal-grid{grid-template-columns:repeat(2,1fr);}}
-
+/* ══ v139: 예상 배당 캘린더 — 카드 내부를 페이지 표(.htable-wrap) 기준 타이포로 통일 ══ */
+.div-cal-box{padding:20px;}
+.bar-chart-box.div-cal-box{margin:18px 0 0;}
+.div-cal-badge{font-size:11px;font-weight:600;color:var(--text-muted);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-family:'Noto Sans KR',sans-serif;letter-spacing:0;display:inline-block;vertical-align:middle;margin-left:8px;}
+/* 요약 3칸 — 페이지 카드 라벨/값 타이포와 같은 톤 */
+.div-cal-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 16px;}
+.div-cal-sum-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 15px;min-width:0;}
+.div-cal-sum-card.now{border-color:rgba(56,189,248,.45);}
+.div-cal-sum-lbl{font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:5px;}
+.div-cal-sum-val{font-size:20px;font-weight:800;color:var(--text);font-family:'DM Mono',monospace;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.div-cal-sum-card.now .div-cal-sum-val{color:var(--accent);}
+.div-cal-sum-sub{font-size:11px;color:var(--text-muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* 표 — .htable-wrap / th / td 와 같은 값(여백 10px 15px · 13/14px · DM Mono · 헤더 surface2 · hover) */
+.div-cal-tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow-x:auto;overflow-y:hidden;}
+.div-cal-tbl{width:100%;border-collapse:collapse;min-width:640px;table-layout:fixed;font-size:14px;font-family:'DM Mono',monospace;}
+.div-cal-tbl th{padding:10px 15px;font-size:13px;font-weight:700;color:var(--text-muted);background:var(--surface2);border-bottom:1px solid var(--border);text-align:left;font-family:'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.div-cal-tbl th.r,.div-cal-tbl td.r{text-align:right;}
+.div-cal-tbl td{padding:10px 15px;font-size:14px;font-family:'DM Mono',monospace;border-bottom:1px solid var(--border);color:var(--text-sub);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;}
+.div-cal-tbl tbody tr:last-child td{border-bottom:none;}
+.div-cal-tbl tbody tr:hover td{background:rgba(255,255,255,.015);}
+.div-cal-row.clickable{cursor:pointer;}
+.div-cal-row.now td{background:rgba(56,189,248,.10);color:var(--text);}
+.div-cal-row.now td:first-child{box-shadow:inset 3px 0 0 var(--accent);}
+.div-cal-row.empty td{color:var(--text-muted);}
+.div-cal-tbl td.div-cal-m{font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;}
+.div-cal-now{font-size:10px;font-weight:700;color:var(--accent);border:1px solid rgba(56,189,248,.5);border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:-.2px;font-family:'Noto Sans KR',sans-serif;}
+.div-cal-arrow{font-size:10px;color:var(--text-muted);margin-left:6px;}
+.div-cal-tbl td.div-cal-names{font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--text-sub);white-space:nowrap;}
+.div-cal-more{color:var(--text-muted);font-size:11px;}
+.div-cal-none{color:var(--text-muted);font-size:12px;font-family:'Noto Sans KR',sans-serif;}
+.div-cal-amt{font-family:'DM Mono',monospace;font-size:14px;font-weight:600;color:var(--gold);white-space:nowrap;}
+.div-cal-empty{text-align:center;color:var(--text-muted);padding:26px 0;font-family:'Noto Sans KR',sans-serif;font-size:13px;}
+/* 펼침 상세 — 종목 13px · 계좌/태그 muted 11~12px · 금액 DM Mono · 2열(모바일 1열) */
+.div-cal-detail{margin-top:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+.div-cal-detail-head{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-family:'Noto Sans KR',sans-serif;}
+.div-cal-detail-head .tot{color:var(--gold);font-family:'DM Mono',monospace;font-size:15px;}
+.div-cal-detail-head .sub{font-size:11px;font-weight:500;color:var(--text-muted);font-family:'Noto Sans KR',sans-serif;}
+.div-cal-detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;}
+.div-cal-detail-item{display:flex;align-items:baseline;gap:7px;font-size:13px;min-width:0;font-family:'Noto Sans KR',sans-serif;}
+.div-cal-detail-item .n{flex:1;min-width:0;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.div-cal-detail-item .acc{font-size:11px;color:var(--text-muted);white-space:nowrap;}
+.div-cal-detail-item .tag{font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;background:var(--surface);border:1px solid var(--border);color:var(--text-muted);white-space:nowrap;}
+.div-cal-detail-item .a{font-family:'DM Mono',monospace;font-size:13px;color:var(--text);white-space:nowrap;}
+@media(max-width:760px){
+  .div-cal-sum{grid-template-columns:1fr;gap:8px;}
+  .div-cal-sum-card{display:flex;align-items:baseline;gap:10px;padding:10px 12px;}
+  .div-cal-sum-lbl{margin:0;min-width:104px;}
+  .div-cal-sum-val{font-size:17px;}
+  .div-cal-sum-sub{display:none;}
+  .div-cal-tbl th,.div-cal-tbl td{padding:9px 10px;}
+  .div-cal-detail-list{grid-template-columns:1fr;}
+}
+/* ══ v138: 배당 종목 · 계좌별 배당합계 연도 탭 — 자산추이 .period-tabs 와 같은 가로 탭 ══ */
+.div-year-head{flex-wrap:wrap;}
+.div-year-head .hold-section-title{flex:1 1 220px;min-width:0;}
+.div-year-tabs-wrap{flex:0 1 auto;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:2px 0 3px;}
+.div-year-tabs-wrap::-webkit-scrollbar{height:6px;}
+.div-year-tabs-wrap::-webkit-scrollbar-track{background:transparent;}
+.div-year-tabs-wrap::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+.div-year-tabs{flex-wrap:nowrap;width:fit-content;max-width:none;}
+.div-year-tabs .period-tab{padding:6px 16px;font-size:13px;min-width:62px;text-align:center;white-space:nowrap;flex:0 0 auto;}
+@media(max-width:560px){
+  .div-year-head{flex-direction:column;align-items:stretch;}
+  .div-year-head .hold-section-title{flex:0 0 auto;}
+  .div-year-tabs-wrap{width:100%;}
+}
+.div-year-note{font-size:13px;color:var(--text-muted);font-weight:400;font-family:'DM Mono',monospace;margin-left:8px;}
+.div-year-empty{text-align:center;padding:34px 12px;font-family:'Noto Sans KR',sans-serif;}
+.div-year-empty .t{font-size:15px;font-weight:700;color:var(--text-sub);}
+.div-year-empty .s{font-size:12px;color:var(--text-muted);margin-top:6px;}
+/* ══ v139: 히트맵 + 도넛 — CSS Grid 로 고정 (모든 화면 폭에서 좌우 배치 · 위쪽 정렬) ══ */
+.port-main-row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:16px;align-items:start;}
+.port-main-row>#port-heatmap-wrap{min-width:0;overflow:hidden;}
+.port-main-row>.port-donut-panel{min-width:0;}
+/* 좁은 폰 폭에서도 좌우 배치 유지 — 간격만 줄여 두 패널이 읽히게 */
+@media(max-width:560px){
+  .port-main-row{gap:10px;}
+  .port-main-row>.port-donut-panel{padding:12px 8px 8px;}
+  .port-donut-lead-pct{font-size:22px;}
+  .port-main-row .port-donut-panel .hm-tab{padding:5px 7px;font-size:12px;}
+}
 /* ══ v136: 목표 비중 리밸런싱 ══ */
 .rebal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;}
 .rebal-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
@@ -483,7 +545,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">v136</span>
+    <span style="margin-left:auto;font-size:11px;">v139</span>
   </div>
 </nav>
 
@@ -740,13 +802,25 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="chart-header"><div class="chart-title">월별 배당금 (우리집 합계)</div></div>
       <div class="monthly-bars" id="monthly-bars"></div>
     </div>
-    <div class="div-cal-box">
-      <div class="div-cal-head">
-        <div class="div-cal-title">🗓️ 배당락일 · 예상 배당 캘린더 <span>보유 배당종목의 수령 패턴으로 앞으로의 지급을 추정</span></div>
+    <div class="bar-chart-box div-cal-box" id="div-cal-card">
+      <div class="chart-header">
+        <div class="chart-title">🗓️ 배당락일 · 예상 배당 캘린더
+          <span class="div-cal-badge">지급월 추정 · 실제 일정과 다를 수 있음</span></div>
         <button class="refresh-btn" style="margin-left:auto;" onclick="renderDivCalendar()">🔄 다시 계산</button>
       </div>
-      <div class="div-cal-note" id="div-cal-note"></div>
-      <div class="div-cal-grid" id="div-cal-grid"></div>
+      <div class="div-cal-sum" id="div-cal-sum"></div>
+      <div class="div-cal-tbl-wrap">
+        <table class="div-cal-tbl">
+          <colgroup>
+            <col style="width:152px;"><col style="width:118px;"><col style="width:110px;"><col><col style="width:150px;">
+          </colgroup>
+          <thead><tr>
+            <th>월</th><th>배당락(추정)</th><th>지급(추정)</th><th>종목</th><th class="r">예상 금액</th>
+          </tr></thead>
+          <tbody id="div-cal-body"></tbody>
+        </table>
+      </div>
+      <div class="div-cal-detail" id="div-cal-detail" style="display:none;"></div>
     </div>
 
     <div class="summary-table">
@@ -861,7 +935,16 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
   <!-- 종목현황 - 배당 -->
   <div class="page" id="page-holdings-div">
-    <div class="hold-section-title">💵 배당 발생 종목 <span>2026년 기준 (원화 · 달러는 실시간 환율 적용)</span></div>
+    <div class="hold-hdr div-year-head">
+      <div class="hold-section-title">💵 배당 발생 종목 <span class="div-year-note" id="div-year-note">2026년 기준 (원화 · 달러는 실시간 환율 적용)</span></div>
+      <div class="div-year-tabs-wrap">
+        <div class="period-tabs div-year-tabs" id="div-year-tabs">
+          <div class="period-tab" id="divyt-2025" onclick="setDivYear(2025,'div')">2025</div>
+          <div class="period-tab active" id="divyt-2026" onclick="setDivYear(2026,'div')">2026</div>
+          <div class="period-tab" id="divyt-2027" onclick="setDivYear(2027,'div')">2027</div>
+        </div>
+      </div>
+    </div>
     <div class="htable-wrap" style="overflow-x:auto;">
       <table style="min-width:900px;">
         <thead><tr>
@@ -877,7 +960,16 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
   <!-- 계좌별 배당 합계 -->
   <div class="page" id="page-holdings-divsum" style="display:none;">
-    <div class="hold-section-title">💰 계좌별 배당 합계 <span>계좌별 월별 배당 합산 (₩ 기준)</span></div>
+    <div class="hold-hdr div-year-head">
+      <div class="hold-section-title">💰 계좌별 배당 합계 <span class="div-year-note" id="divsum-year-note">2026년 기준 · 계좌별 월별 배당 합산 (₩ 기준)</span></div>
+      <div class="div-year-tabs-wrap">
+        <div class="period-tabs div-year-tabs" id="divsum-year-tabs">
+          <div class="period-tab" id="divsyt-2025" onclick="setDivYear(2025,'divsum')">2025</div>
+          <div class="period-tab active" id="divsyt-2026" onclick="setDivYear(2026,'divsum')">2026</div>
+          <div class="period-tab" id="divsyt-2027" onclick="setDivYear(2027,'divsum')">2027</div>
+        </div>
+      </div>
+    </div>
     <div class="htable-wrap" style="overflow-x:auto;">
       <table style="min-width:1100px;">
         <thead>
@@ -903,10 +995,10 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="hm-tab" id="phtab-san"  onclick="switchPortHeatmap('san')">🔵 산이계좌</div>
       <div class="hm-tab" id="phtab-boy"  onclick="switchPortHeatmap('boy')">🩷 보연씌계좌</div>
     </div>
-    <div style="display:flex;gap:16px;align-items:flex-end;">
-      <div id="port-heatmap-wrap" style="flex:7;min-width:0;height:100%;"></div>
+    <div class="port-main-row">
+      <div id="port-heatmap-wrap"></div>
       <!-- 비중 도넛차트 패널 -->
-      <div class="port-donut-panel" id="port-donut-panel" style="flex:3;width:auto;">
+      <div class="port-donut-panel" id="port-donut-panel">
         <div class="hm-tabs" id="donut-mode-tabs" style="margin:0 0 2px;justify-content:center;flex-wrap:wrap;">
           <div class="hm-tab active" id="dtab-stock" onclick="setDonutMode('stock')">종목별</div>
           <div class="hm-tab" id="dtab-currency" onclick="setDonutMode('currency')">통화별</div>
@@ -928,7 +1020,20 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  산이네 자산관리 v136 (2026-12-07)
+//  산이네 자산관리 v139 (2026-12-08)
+//   · 레이아웃/스타일만 수정 — 계산·기능 로직 무변경
+//   · (원인) 스타일시트 `@media(max-width:900px){@media(max-width:900px){` 중복 중괄호 제거
+//     → 900px 초과 화면에서 히트맵·도넛·연도탭·캘린더 등 뒤쪽 규칙이 통째로 무시되던 문제 해결
+//   · 히트맵+도넛을 flex → CSS Grid(7fr/3fr) 고정: 어떤 폭에서도 좌우 배치(세로 스택 규칙 없음)·위쪽 정렬
+//   · 배당락·예상 배당 캘린더 카드 내부(요약 3칸·표·펼침 상세)를 페이지 표(.htable-wrap) 타이포로 통일
+//  ── v138 (2026-12-08)
+//   · 히트맵+도넛 좌우 배치(760px 이하 세로), 연도별 배당 탭 가로 탭, 캘린더를 .bar-chart-box 카드로
+//  ── v137 (2026-12-08)
+//   · 배당 탭 — 배당락·예상 배당 캘린더를 [이번 달·연간 합계·종목 수] 요약 3칸 + 표로 개편,
+//     현재 월 강조, 행을 누르면 그 달 전체 종목·금액이 표 아래로 펼쳐짐
+//   · 배당 종목 · 계좌별 배당합계 탭에 2025 | 2026 | 2027 연도 전환 탭 (2027은 안내 문구)
+//   · 히트맵 + 도넛 감싸는 flex 정렬 flex-end → flex-start (통화별·자산군별 탭에서 도넛이 위로)
+//  ── v136 (2026-12-07)
 //   · 웹앱 ?action=sheets 1회 호출로 시트 직접 읽기 (pub?output=csv 5분 캐시 제거) + CSV 폴백 유지
 //   · 배당 달성률 수정 — 달러 목표는 '실제 달러 수령액 ÷ 달러 목표', 원화 목표만 원화로 계산
 //   · ① 달러 자산 주가 수익 vs 환차익 분해  ② 배당락일·예상 배당 캘린더
@@ -960,7 +1065,7 @@ function pubUrl(gid,range){return`https://docs.google.com/spreadsheets/d/e/${PUB
 let SHEET_RANGES=null;    // 마지막 성공한 원본 (key → 2차원 배열)
 let SHEET_AT=null;        // 마지막 성공 시각
 let SHEET_SRC='none';     // 'sheets' | 'csv'
-const SHEET_KEYS=['fam','y2025nae','y2025boy','y2025san','m2026nae','m2026boy','m2026san','dailyLog','idx','div'];
+const SHEET_KEYS=['fam','y2025nae','y2025boy','y2025san','m2026nae','m2026boy','m2026san','dailyLog','idx','div','div2025'];
 
 function rowsToCsv(rows){
   if(!Array.isArray(rows)) return '';
@@ -987,6 +1092,11 @@ async function fetchSheetsDirect(timeout=15000){
 // ══════════════════════════════════════════
 const HOLDINGS_ALL=[];   // ★ 하드코딩 제거 — GID_FAM(우리가족계좌정리)에서 동적으로 채움. 로딩 전에는 빈 상태
 let   HOLDINGS_DIV=[];   // ★ 하드코딩 제거 — GID_2026에서 동적으로 채움. 로딩 전에는 빈 상태
+let   HOLDINGS_DIV_2025=[]; // ★ v137 — GID_2025(2025 배당시트)에서 동적으로 채움
+let   DIV2025_STATE='loading'; // ★ v137 — 2025 배당시트 로딩 상태: loading | ok | fail
+const divYearTab={div:2026,divsum:2026};   // ★ v137 — 연도 전환 탭 상태
+let   divCalOpenMonth=0;    // ★ v137 — 캘린더 표에서 펼쳐 둔 월 (0 = 닫힘)
+let   divCalCache=null;     // ★ v137 — renderDivCalendar 가 계산한 최근 캘린더
 
 // ══════════════════════════════════════════
 //  배당 데이터
@@ -1379,6 +1489,7 @@ function saveSnapshot(){
     SNAP_FIELDS.forEach(k=>{ if(SD[k]!==undefined) snap[k]=SD[k]; });
     snap.HOLDINGS_ALL=HOLDINGS_ALL;
     snap.HOLDINGS_DIV=HOLDINGS_DIV;
+    snap.HOLDINGS_DIV_2025=HOLDINGS_DIV_2025;   // v137
     snap.DIVIDENDS=DIVIDENDS;
     localStorage.setItem(SNAP_KEY,JSON.stringify(snap));
     snapAt=snap.savedAt;
@@ -1402,6 +1513,10 @@ function hydrateFromSnapshot(){
       s.HOLDINGS_ALL.forEach(x=>HOLDINGS_ALL.push(x));
     }
     if(Array.isArray(s.HOLDINGS_DIV)&&s.HOLDINGS_DIV.length) HOLDINGS_DIV=s.HOLDINGS_DIV;
+    if(Array.isArray(s.HOLDINGS_DIV_2025)&&s.HOLDINGS_DIV_2025.length){   // v137
+      HOLDINGS_DIV_2025=s.HOLDINGS_DIV_2025;
+      DIV2025_STATE='ok';
+    }
     if(s.DIVIDENDS&&typeof s.DIVIDENDS==='object'){
       [2025,2026].forEach(y=>{ if(Array.isArray(s.DIVIDENDS[y])) DIVIDENDS[y]=s.DIVIDENDS[y]; });
     }
@@ -1456,6 +1571,7 @@ async function loadAllSheetData(){
       fetchPub(GID_LOG,'A2:I500'),      // [7] 일별자산기록 전체
       fetchPub(GID_LOG,'L2:M10'),       // [8] 주요지수 fallback용
       fetchPub(GID_2026,'A1:W120'),     // [9] 2026 배당시트 전체 (계좌/종목/월별배당/합계)  (구 20여 회 호출 통합)
+      fetchPub(GID_2025,'A1:W120'),     // [10] v137: 2025 배당시트 전체 (같은 배치: A계좌 D종목 E수량 J연배당 L~W 1~12월)
     ]);
   }
 
@@ -1654,6 +1770,23 @@ async function loadAllSheetData(){
       HOLDINGS_DIV.length=0;
       divSecs.forEach(s=>HOLDINGS_DIV.push(s));
     }
+  }
+
+  // ── [10] v137: 2025 배당시트 동적 파싱 → HOLDINGS_DIV_2025 (연도 탭)
+  const div25Raw=txt(10);
+  if(div25Raw){
+    const p25=parseDivSheet(parseCSV(div25Raw),SD.fxRate);
+    const secs25=p25?buildDivSections(p25):[];
+    if(secs25.length){
+      HOLDINGS_DIV_2025=secs25; DIV2025_STATE='ok'; ok++;
+      dbg('[10]div2025','✅ 2025 배당 '+secs25.length+'계좌','ok');
+    }else{
+      DIV2025_STATE='ok';
+      dbg('[10]div2025','⚠️ 2025 배당 종목 없음','err');
+    }
+  }else{
+    // 웹앱 ?action=sheets 가 div2025 범위를 아직 안 줄 때 → pub CSV로 보충 (비동기, 화면을 막지 않음)
+    loadDiv2025FromCsv();
   }
 
   const famOK=!!(famRows&&famRows.length>=3);
@@ -2993,14 +3126,82 @@ function setHoldView(v){
   if(holdingsView==='rebal'){ renderRebal(); return; }
   renderHoldingsAll();
 }
-function renderHoldingsDiv(){
-  const tbody=document.getElementById('tbody-div');tbody.innerHTML='';
-  const months=Array.from({length:12},(_,i)=>i+1+'월');
-  if(!HOLDINGS_DIV.length){
-    tbody.innerHTML='<tr><td colspan="15" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">시트에서 배당 정보를 불러오는 중…</td></tr>';
-    return;
+// ══════════════════════════════════════════
+//  ★ v137: 배당 종목 — 2025 | 2026 | 2027 연도 전환
+//    2025 = GID_2025 배당시트, 2026 = GID_2026 배당시트, 2027 = 아직 시트 없음
+// ══════════════════════════════════════════
+function divSectionsFor(year){
+  const y=parseInt(year,10);
+  if(y===2026) return HOLDINGS_DIV;
+  if(y===2025) return HOLDINGS_DIV_2025;
+  return null;                       // 2027 등 시트 데이터가 없는 연도
+}
+function divYearNoteFor(year,target){
+  if(year===2027) return '2027년 시트 준비 중';
+  const sub=(target==='divsum')?'계좌별 월별 배당 합산 (₩ 기준)':'원화 · 달러는 실시간 환율 적용';
+  return year+'년 기준 · '+sub;
+}
+function divYearNoticeHtml(year){
+  if(year===2027){
+    return '<tr><td colspan="15" class="div-year-empty"><div class="t">2027년 배당 데이터가 아직 없습니다</div>'
+      +'<div class="s">2027년 시트가 만들어지면 자동으로 표시됩니다. 2025 · 2026 탭에서 확인해 주세요.</div></td></tr>';
   }
-  HOLDINGS_DIV.forEach(sec=>{
+  if(year===2025 && DIV2025_STATE==='fail'){
+    return '<tr><td colspan="15" class="div-year-empty"><div class="t">2025년 배당 데이터를 불러오지 못했습니다</div>'
+      +'<div class="s">연결을 확인한 뒤 🔄 새로고침을 눌러 주세요.</div></td></tr>';
+  }
+  if(year===2025 && DIV2025_STATE==='ok'){
+    return '<tr><td colspan="15" class="div-year-empty"><div class="t">2025년 배당 종목이 없습니다</div></td></tr>';
+  }
+  return '<tr><td colspan="15" class="div-cal-empty">'
+    +(year===2025?'2025년 배당 정보를 불러오는 중…':'시트에서 배당 정보를 불러오는 중…')+'</td></tr>';
+}
+function setDivYear(year,target){
+  const key=(target==='divsum')?'divsum':'div';
+  const y=parseInt(year,10)||2026;
+  divYearTab[key]=y;
+  const pre=(key==='divsum')?'divsyt-':'divyt-';
+  [2025,2026,2027].forEach(function(v){
+    const el=document.getElementById(pre+v);
+    if(el) el.className='period-tab'+(v===y?' active':'');
+  });
+  if(key==='divsum') renderHoldingsDivSum(); else renderHoldingsDiv();
+}
+// 웹앱이 div2025 범위를 주지 않을 때: pub CSV(A1:W120)로 2025 배당시트 보충
+let div2025Fetching=false;
+function loadDiv2025FromCsv(){
+  if(div2025Fetching) return;
+  div2025Fetching=true;
+  fetchPub(GID_2025,'A1:W120',9000).then(function(csv){
+    div2025Fetching=false;
+    const p=parseDivSheet(parseCSV(csv),SD.fxRate);
+    const secs=p?buildDivSections(p):[];
+    if(secs.length){
+      HOLDINGS_DIV_2025=secs; DIV2025_STATE='ok';
+      try{ if(hasLoadedOnce) saveSnapshot(); }catch(_){}   // 재접속 때도 2025 탭이 바로 보이도록
+    }else DIV2025_STATE=HOLDINGS_DIV_2025.length?'ok':'fail';
+    afterDivYearLoad();
+  }).catch(function(){
+    div2025Fetching=false; DIV2025_STATE=HOLDINGS_DIV_2025.length?'ok':'fail';
+    afterDivYearLoad();
+  });
+}
+function afterDivYearLoad(){
+  if(holdingsPage==='div') renderHoldingsDiv();
+  if(holdingsPage==='divsum') renderHoldingsDivSum();
+  if(currentPage==='dividend') renderDivCalendar();
+}
+
+function renderHoldingsDiv(){
+  const tbody=document.getElementById('tbody-div');
+  if(!tbody) return;
+  const year=divYearTab.div||2026;
+  const secs=divSectionsFor(year);
+  const noteEl=document.getElementById('div-year-note');
+  if(noteEl) noteEl.textContent=divYearNoteFor(year,'div');
+  tbody.innerHTML='';
+  if(!secs || !secs.length){ tbody.innerHTML=divYearNoticeHtml(year); return; }
+  secs.forEach(sec=>{
     const hRow=document.createElement('tr');hRow.className='acc-hdr-row';
     hRow.innerHTML=`<td colspan="15"><span class="acc-badge" style="background:${sec.color}22;border:1px solid ${sec.color}55;color:${sec.color};">${sec.acc}</span></td>`;
     tbody.appendChild(hRow);
@@ -3032,11 +3233,12 @@ function renderHoldingsDiv(){
 function renderHoldingsDivSum(){
   const tbody=document.getElementById('tbody-divsum');
   if(!tbody) return;
+  const year=divYearTab.divsum||2026;
+  const secs=divSectionsFor(year);
+  const noteEl=document.getElementById('divsum-year-note');
+  if(noteEl) noteEl.textContent=divYearNoteFor(year,'divsum');
   tbody.innerHTML='';
-  if(!HOLDINGS_DIV.length){
-    tbody.innerHTML='<tr><td colspan="15" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">시트에서 배당 정보를 불러오는 중…</td></tr>';
-    return;
-  }
+  if(!secs || !secs.length){ tbody.innerHTML=divYearNoticeHtml(year); return; }
   // ₩문자열 → 숫자
   function parseW(s){
     if(!s||s==='—') return null;
@@ -3046,7 +3248,7 @@ function renderHoldingsDivSum(){
   const grandMon=Array(12).fill(0);
   const grandMonHas=Array(12).fill(false);
   let grandAnn=0;
-  HOLDINGS_DIV.forEach(sec=>{
+  secs.forEach(sec=>{
     const monTot=Array(12).fill(null);
     let annTot=0;
     sec.items.forEach(item=>{
@@ -3649,7 +3851,9 @@ function renderPortHeatmap(tab){
   }
 
   // 5. Squarified Treemap — iterative (빈공간/겹침 없음)
-  var W=Math.min(1100, Math.round((wrap.clientWidth||860)*0.98));
+  // v139: grid 좌측 열 폭(=wrap.clientWidth) 그대로 사용. 페이지가 숨겨져 clientWidth=0 이면 860 폴백
+  var wrapW=wrap.clientWidth||860;
+  var W=Math.min(1100, Math.round(wrapW*0.98));
   // 도넛 패널 높이를 기준으로 H 고정 (wrap은 히트맵이 그려지면 늘어나므로 사용 X)
   // H: 탭별 최초 1회 도넛 자연높이 기준 계산 후 고정
   if(!portHmHMap[tab]){
@@ -4067,35 +4271,68 @@ function buildDivCalendar(){
   const total=months.reduce(function(a,m){return a+m.krw;},0);
   return {months:months,holdings:holdings,total:total};
 }
+function divCalSumCard(lbl,val,sub,now){
+  return '<div class="div-cal-sum-card'+(now?' now':'')+'">'
+    +'<div class="div-cal-sum-lbl">'+lbl+'</div>'
+    +'<div class="div-cal-sum-val">'+val+'</div>'
+    +'<div class="div-cal-sum-sub">'+sub+'</div></div>';
+}
+function toggleDivCalMonth(m){
+  divCalOpenMonth=(divCalOpenMonth===m)?0:m;
+  renderDivCalendar();
+}
 function renderDivCalendar(){
-  const grid=document.getElementById('div-cal-grid');
-  if(!grid) return;
-  const note=document.getElementById('div-cal-note');
+  const sumEl=document.getElementById('div-cal-sum');
+  const body=document.getElementById('div-cal-body');
+  if(!body) return;
   const cal=buildDivCalendar();
-  const curM=getKST().getUTCMonth()+1;
+  divCalCache=cal;
+  const curM=getKST().getUTCMonth()+1;      // KST 기준 이번 달(1~12)
   if(!cal.holdings.length){
-    grid.innerHTML='<div class="div-cal-cell" style="grid-column:1/-1;color:var(--text-muted);font-family:\'Noto Sans KR\',sans-serif;">배당 종목을 불러오면 예상 스케줄이 표시됩니다.</div>';
-    if(note) note.textContent='';
+    if(sumEl) sumEl.innerHTML='';
+    body.innerHTML='<tr><td colspan="5" class="div-cal-empty">배당 종목을 불러오면 예상 스케줄이 표시됩니다.</td></tr>';
+    renderDivCalDetail(0);
     return;
   }
-  if(note){
-    note.textContent='연간 예상 합계 '+fmtFull(cal.total)+' · 배당 종목 '+cal.holdings.length+'개 기준. 시트에 배당락일·지급일이 없어 2026년 수령 월과 종목명 힌트로 지급월을 추정했고, 배당락일은 지급월 초(지급일 약 2주 전)로 가정했습니다. 실제 일정과 다를 수 있습니다.';
-  }
-  grid.innerHTML=cal.months.map(function(mo){
-    const m=mo.month;
-    const isPast=(currentYear<2026)||(currentYear===2026&&m<curM);
-    const isNow=(currentYear===2026&&m===curM);
-    const top=mo.items.slice(0,4).map(function(x){
-      return '<div class="div-cal-item"><span class="n" title="'+x.name+' ('+x.acc+')">'+x.name+'</span><span class="a">'+fmtK(x.amt)+'</span></div>';
-    }).join('');
-    const more=mo.items.length>4?'<div class="div-cal-more">외 '+(mo.items.length-4)+'종목</div>':'';
-    const empty=mo.items.length?'':'<div class="div-cal-item"><span class="n" style="color:var(--text-muted);">예상 지급 없음</span></div>';
-    return '<div class="div-cal-cell'+(isPast?' past':'')+(isNow?' now':'')+(mo.items.length?'':' empty')+'">'
-      +'<div class="div-cal-m"><span>'+m+'월'+(isNow?' <span style="font-size:10px;color:var(--accent);">이번 달</span>':'')+'</span>'
-      +'<span class="div-cal-amt">'+(mo.krw>0?fmtK(mo.krw):'—')+'</span></div>'
-      +'<div class="div-cal-ex">배당락 ≈ '+m+'월 초 · 지급 '+m+'월 중</div>'
-      +top+more+empty+'</div>';
+  const nowMo=cal.months[curM-1]||{krw:0,items:[]};
+  if(sumEl) sumEl.innerHTML=
+      divCalSumCard('이번 달 예상 배당', nowMo.krw>0?fmtK(nowMo.krw):'—', curM+'월 · '+((nowMo.items||[]).length)+'종목', true)
+    + divCalSumCard('연간 예상 합계', fmtFull(cal.total), '월평균 '+fmtK(Math.round(cal.total/12)), false)
+    + divCalSumCard('배당 종목 수', cal.holdings.length+'종목', '지급 실적 + 종목명 힌트 기준', false);
+  body.innerHTML=cal.months.map(function(mo){
+    const m=mo.month, has=mo.items.length>0, isNow=(m===curM), open=(divCalOpenMonth===m);
+    const names=mo.items.slice(0,2).map(function(x){return x.name;}).join(', ');
+    const more=mo.items.length>2?(' <span class="div-cal-more">외 '+(mo.items.length-2)+'</span>'):'';
+    const nameCell=has?(names+more):'<span class="div-cal-none">예상 지급 없음</span>';
+    return '<tr class="div-cal-row'+(isNow?' now':'')+(has?' clickable':'')+(has?'':' empty')+'" data-m="'+m+'"'
+      +(has?' onclick="toggleDivCalMonth('+m+')"':'')+'>'
+      +'<td class="div-cal-m">'+m+'월'+(isNow?'<span class="div-cal-now">이번 달</span>':'')+(has?'<span class="div-cal-arrow">'+(open?'▴':'▾')+'</span>':'')+'</td>'
+      +'<td>'+m+'월 초</td>'
+      +'<td>'+m+'월 중</td>'
+      +'<td class="div-cal-names">'+nameCell+'</td>'
+      +'<td class="r div-cal-amt">'+(mo.krw>0?fmtK(mo.krw):'—')+'</td>'
+      +'</tr>';
   }).join('');
+  renderDivCalDetail(divCalOpenMonth);
+}
+// 표에서 고른 월의 전체 종목·금액을 표 아래에 펼친다 ('외 N종목'으로 잘리지 않게)
+function renderDivCalDetail(m){
+  const el=document.getElementById('div-cal-detail');
+  if(!el) return;
+  const cal=divCalCache;
+  const mo=(m&&cal)?cal.months[m-1]:null;
+  if(!mo||!mo.items.length){ el.style.display='none'; el.innerHTML=''; return; }
+  el.style.display='block';
+  try{ if(m) el.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(_){}   // 표가 길어도 펼친 목록이 보이게
+  el.innerHTML='<div class="div-cal-detail-head">'+m+'월 예상 배당 전체'
+    +'<span class="tot">'+fmtK(mo.krw)+'</span>'
+    +'<span class="sub">'+mo.items.length+'종목 · 배당락 '+m+'월 초 · 지급 '+m+'월 중 (추정)</span></div>'
+    +'<div class="div-cal-detail-list">'+mo.items.map(function(x){
+        return '<div class="div-cal-detail-item"><span class="n" title="'+x.name+'">'+x.name+'</span>'
+          +'<span class="acc">'+x.acc+'</span>'
+          +'<span class="tag">'+(x.paid?'실적':'추정')+'</span>'
+          +'<span class="a">'+fmtK(x.amt)+'</span></div>';
+      }).join('')+'</div>';
 }
 
 // ══════════════════════════════════════════
@@ -4277,7 +4514,7 @@ setInterval(()=>{
 if(hydrateFromSnapshot()){
   updateCards();renderMarketIndex();renderInfoTable();
 }
-renderTrend();renderDividend();renderHoldingsAll();renderHoldingsDiv();
+renderTrend();renderDividend();renderHoldingsAll();renderHoldingsDiv();renderHoldingsDivSum();
 initGoalInputs();
 if(document.getElementById('fx-base-input')&&!document.getElementById('fx-base-input').value){
   const fb=loadFxBase(); if(fb) document.getElementById('fx-base-input').value=String(Math.round(fb));
