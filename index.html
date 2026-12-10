@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v142</title>
+<title>산이네 자산관리 v145</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -293,11 +293,11 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .div-achieve-wrap{}
 .div-achieve-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
 .div-achieve-label{font-size:14px;color:var(--text-muted);font-weight:600;min-width:80px;}
-.div-achieve-pct{font-size:28px;font-weight:900;font-family:DM Mono,monospace;color:var(--accent);min-width:90px;}
+.div-achieve-pct{font-size:28px;font-weight:900;font-family:'DM Mono',monospace;color:var(--accent);min-width:90px;}
 .div-achieve-bar-wrap{flex:1;min-width:160px;height:14px;background:var(--surface2);border-radius:7px;overflow:hidden;}
 .div-achieve-bar{height:100%;border-radius:7px;transition:width .8s cubic-bezier(.23,1,.32,1);background:linear-gradient(90deg,#38bdf8,#818cf8);}
 .div-achieve-bar.done{background:linear-gradient(90deg,#10b981,#38bdf8);}
-.div-achieve-detail{font-size:13px;color:var(--text-muted);font-family:DM Mono,monospace;white-space:nowrap;}
+.div-achieve-detail{font-size:13px;color:var(--text-muted);font-family:'DM Mono',monospace;white-space:nowrap;}
 
 @media(max-width:900px){
   .sidebar{width:56px;transition:width .2s ease;overflow:visible;z-index:200;box-shadow:2px 0 16px rgba(0,0,0,.5);}
@@ -580,6 +580,128 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .mcrank-more{display:block;width:100%;margin-top:12px;padding:9px;border-radius:10px;border:1px solid var(--border2);background:transparent;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
 .mcrank-more:hover{background:var(--accent-dim);}
 .mcrank-soon{min-height:120px;}
+/* ══ v143: 모바일 가독성 — 아래 규칙은 좁은 화면에서만 적용, 데스크톱(901px 이상)은 그대로 ══ */
+/* 햄버거 버튼·오버레이는 새로 추가한 요소: 데스크톱에서는 숨김 */
+.hamburger{display:none;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:18px;line-height:1;width:38px;height:38px;flex:none;align-items:center;justify-content:center;cursor:pointer;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:190;}
+
+@media(max-width:900px){
+  .main{min-width:0;} /* 넓은 표가 .main을 밀어 페이지가 화면 밖으로 나가는 것 방지 */
+  .hamburger{display:flex;}
+  .sidebar{transition:transform .22s ease,width .2s ease;}
+  .sidebar-overlay.show{display:block;}
+  /* 넓은 표는 페이지가 아니라 표 안에서만 가로 스크롤, 첫 열(종목명)은 고정 */
+  .htable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .htable-wrap table{min-width:640px;}
+  .htable-wrap th:first-child,.htable-wrap td:first-child{position:sticky;left:0;z-index:1;}
+  .htable-wrap th:first-child{background:var(--surface2);}
+  .htable-wrap td:first-child{background:var(--surface);}
+  .mcrank-section{overflow-x:auto;}
+  .mcrank-table{min-width:560px;}
+}
+/* 터치 기기에서는 hover 펼침을 끈다 (터치엔 hover가 없어 한 번 열리면 안 닫혔음).
+   마우스가 있는 좁은 창에서는 기존 hover 펼침이 그대로 동작한다. */
+/* ★ v145: 탭한 사이드바는 :hover가 남아 있어도 펼쳐진 상태를 유지해야 한다.
+   v144 버그 — .sidebar:hover{width:56px} 규칙이 .sidebar.expanded{width:220px}보다 뒤에 있어
+   탭하면 오버레이(어둡게)만 뜨고 사이드바는 56px로 그대로였다.
+   :not(.expanded) 가드로 hover 규칙이 펼쳐진 사이드바를 접지 못하게 하고,
+   펼쳐짐 규칙을 이 블록 안에 다시 둬서 순서상 확실히 이기게 한다. */
+@media(max-width:900px) and (hover:none){
+  .sidebar:not(.expanded):hover{width:56px;}
+  .sidebar:not(.expanded):hover .brand-title,.sidebar:not(.expanded):hover .brand-sub,.sidebar:not(.expanded):hover .nav-label,
+  .sidebar:not(.expanded):hover .nav-item span:not(.nav-icon),.sidebar:not(.expanded):hover .nav-arrow,
+  .sidebar:not(.expanded):hover .sub-nav.open{display:none;}
+  .sidebar:not(.expanded):hover .nav-item{justify-content:center;padding:11px;}
+  /* 펼쳐진 상태는 hover 여부와 무관하게 220px 유지 (hover 규칙보다 뒤에 있어 우선) */
+  .sidebar.expanded{width:220px;}
+  .sidebar.expanded .brand-title,.sidebar.expanded .brand-sub,
+  .sidebar.expanded .nav-label,.sidebar.expanded .nav-item span:not(.nav-icon),
+  .sidebar.expanded .nav-arrow,.sidebar.expanded .sub-nav.open{display:flex;}
+  .sidebar.expanded .nav-label{display:block;}
+  .sidebar.expanded .sub-nav.open{display:block;}
+  .sidebar.expanded .nav-item{justify-content:flex-start;padding:11px 16px;}
+}
+
+@media(max-width:600px){
+  .page{padding:14px 12px;}
+  .card{padding:14px 16px;}
+  .cards-top{grid-template-columns:1fr;}
+  /* 큰 숫자는 화면 폭에 맞춰 줄이고, 절대 겹치지 않게 줄바꿈 허용 */
+  .card-value{font-size:clamp(19px,5.6vw,24px);overflow-wrap:anywhere;}
+  .card-value.lg{font-size:clamp(20px,6.4vw,28px);}
+  .div-total-val{font-size:clamp(22px,7.2vw,34px);overflow-wrap:anywhere;}
+  .div-achieve-pct{font-size:clamp(20px,6vw,28px);min-width:0;}
+  .port-donut-lead-pct{font-size:clamp(20px,6vw,28px);}
+  .topbar-title{font-size:19px;}
+  /* 상단바는 줄바꿈 허용, 지수 티커는 고정 320px 해제하고 남는 폭에 맞춤 */
+  .topbar{flex-wrap:wrap;height:auto;min-height:56px;padding:8px 12px;gap:8px;}
+  .idx-ticker{width:auto!important;min-width:0!important;max-width:none!important;flex:1 1 140px;padding:5px 10px;}
+  .idx-ticker-viewport{width:auto!important;min-width:0!important;flex:1;}
+  .idx-ticker .tk-name,.idx-ticker .tk-price{font-size:14px;}
+  .fx-badge{padding:5px 10px;}
+  .fx-val{min-width:0;font-size:14px;}
+  .year-btn{padding:5px 9px;font-size:13px;}
+  .chart-box{padding:14px 12px;}
+  .fx-split-box{padding:14px 12px;}
+  .div-cal-box{padding:14px;}
+  .div-cal-sum{grid-template-columns:1fr;}
+  .mcrank-section{padding:12px 10px;}
+  .mcrank-table{font-size:12px;}
+  .mcrank-nm{max-width:110px;}
+  .sum-bar{gap:10px;padding:10px 12px;}
+  .status-bar{flex-wrap:wrap;}
+}
+
+/* ══ v144: 모바일 2차 수정 — v143에서 남은 가로 넘침·상단바·라벨 깨짐·사이드바 탭 동작 ══ */
+@media(max-width:900px){
+  /* 남은 넓은 자식이 있어도 페이지 자체가 화면 밖으로 나가지 않게 안전망 (sticky 상단바는 그대로 동작) */
+  .main{overflow-x:clip;}
+  /* 배당 캘린더 표도 표 안에서만 가로 스크롤, 첫 열(월)은 고정 */
+  .div-cal-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
+  .div-cal-tbl th:first-child,.div-cal-tbl td:first-child{position:sticky;left:0;z-index:1;}
+  .div-cal-tbl th:first-child{background:var(--surface2);}
+  .div-cal-tbl td:first-child{background:var(--surface);}
+}
+@media(max-width:600px){
+  /* ── 상단바: 오른쪽 묶음을 통째로 다음 줄로 내리고 안에서 줄바꿈 ──
+     (원인: .topbar-right가 nowrap이라 지수 티커+환율+연도 버튼 합이 폰 폭을 넘겼음) */
+  .topbar-right{flex:1 1 100%;flex-wrap:wrap;min-width:0;}
+  .topbar-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .idx-ticker{flex:1 1 100% !important;min-width:0 !important;}
+  .fx-badge{flex:none;white-space:nowrap;}
+  .fx-val{white-space:nowrap;min-width:0;}
+  .year-btns{flex:none;flex-wrap:wrap;}
+  /* ── '저장된 일별 데이터' 행: 줄바꿈 허용 + 라벨·버튼은 한 줄로 ──
+     (원인: nowrap 행 안에서 긴 날짜가 형제들을 1글자 폭까지 눌렀음) */
+  .daily-info{flex-wrap:wrap;}
+  .daily-info>span{white-space:nowrap;}
+  .daily-info .refresh-btn{flex:none;white-space:nowrap;}
+  /* ── 배당 합계 카드: 3열 그리드(인라인 지정)를 1열로 쌓기 ──
+     (원인: auto 1fr auto 3열 + 달성 바 최소 160px + 통계 최소 140px의 합이 폰 폭을 넘겨
+      카드가 화면 밖으로 나가고 '월평균' 태그가 세로로 깨졌음) */
+  .div-hero{grid-template-columns:1fr !important;gap:14px;padding:18px 16px;}
+  .div-hero .div-achieve-wrap{padding:0 !important;}
+  .div-stats{min-width:0;}
+  .div-stat{text-align:left;}
+  .div-rate-tag{white-space:nowrap;max-width:100%;}
+  #div-total-usd{font-size:18px !important;}
+}
+
+/* ══ v145: 모바일 3차 수정 — 탭 펼침 버그·종목현황 하위 메뉴·추가 정보 표 ══ */
+@media(max-width:900px){
+  /* 추가 정보 표: 표 안에서만 가로 스크롤, 첫 열(구분) 고정 — 페이지 밖으로 나가지 않음 */
+  #info-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
+  #info-table-wrap .info-tbl{min-width:560px;}
+  #info-table-wrap .info-tbl th:first-child,#info-table-wrap .info-tbl td:first-child{position:sticky;left:0;z-index:1;}
+  #info-table-wrap .info-tbl th:first-child{background:var(--surface2);}
+  #info-table-wrap .info-tbl td:first-child{background:var(--surface);}
+}
+@media(max-width:600px){
+  /* 총수익 요약 숫자: 폰 2열 카드에서 "..."으로 잘리지 않게 글자를 줄이고 줄바꿈 허용 (1열로 쌓지 않음) */
+  .ret-v{font-size:15px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25;}
+  .ret-s{white-space:normal;overflow:visible;text-overflow:clip;}
+  .ret-k{white-space:normal;overflow:visible;text-overflow:clip;}
+}
 </style>
 </head>
 <body>
@@ -614,12 +736,14 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">v142</span>
+    <span style="margin-left:auto;font-size:11px;">v145</span>
   </div>
 </nav>
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
 
 <div class="main">
   <div class="topbar">
+    <button class="hamburger" id="hamburger" onclick="toggleMobileSidebar()" aria-label="메뉴 열기">☰</button>
     <div class="topbar-title" id="page-title">자산 추이</div>
     <div class="topbar-right">
       <div class="idx-ticker" id="idx-ticker" style="width:320px;min-width:320px;max-width:320px;overflow:hidden;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 14px;flex-shrink:0;box-sizing:border-box;cursor:default;user-select:none;" title="마우스를 올리면 전환 고정" onmouseenter="tickerPaused=true" onmouseleave="tickerPaused=false">
@@ -1150,7 +1274,13 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  산이네 자산관리 v142 (2026-12-10)
+//  산이네 자산관리 v145 (2026-12-10)
+//  ── v145 (2026-12-10)
+//   · 탭 펼침 버그 수정: (hover:none) 블록의 .sidebar:hover{width:56px}가 .sidebar.expanded{width:220px}보다
+//     뒤에 있어 터치에서 탭하면 오버레이만 뜨고 사이드바가 안 펼쳐지던 문제 — hover 규칙에 :not(.expanded)
+//     가드를 달고 펼쳐짐 규칙을 그 블록 뒤에 다시 둠
+//   · 종목현황 탭은 하위 메뉴만 열고 닫음 (페이지 이동·사이드바 닫기 없음) — 하위 항목을 눌러야 페이지 이동
+//   · 추가 정보 표(#info-table-wrap) 가로 스크롤 + 첫 열 고정, 총수익 요약 숫자(.ret-v) 폰에서 "..." 잘림 없이 표시
 //   · 마켓 히트맵 바로 아래 시가총액 순위 추가: 미국만 동작 (히트맵 데이터 재사용, 신규 호출 없음)
 //     — S&P 500·나스닥100·러셀2000 합쳐서 티커 중복 제거(시가총액 큰 쪽 유지), 시가총액 내림차순, 상위 50개 + 더보기(100개)
 //     — 세부탭 미국/국내/합쳐서: 국내·합쳐서는 '준비 중' (국내 데이터 출처 미확정 — KRX 로그인·유료, 네이버 표는 JS 렌더링이라 앱스크립트 수집 불가)
@@ -3774,7 +3904,42 @@ function hmCheck(type){const iframe=document.getElementById('iframe-'+type);try{
 // ══════════════════════════════════════════
 //  페이지 전환
 // ══════════════════════════════════════════
+// ★ v143: 모바일 사이드바 — 햄버거로 열고, 바깥 탭·메뉴 선택 시 닫는다
+function toggleMobileSidebar(){
+  var sb=document.querySelector('.sidebar'), ov=document.getElementById('sidebar-overlay');
+  var open=sb.classList.toggle('expanded');
+  if(ov) ov.classList.toggle('show', open);
+}
+function closeMobileSidebar(){
+  var sb=document.querySelector('.sidebar'), ov=document.getElementById('sidebar-overlay');
+  if(sb) sb.classList.remove('expanded');
+  if(ov) ov.classList.remove('show');
+}
+// ★ v144: 터치에서 왼쪽 탭 첫 탭은 사이드바 펼치기 (사파리 원래 동작: 탭→펼침, 메인 탭→닫힘)
+// 캡처 단계에서 가로채야 inline onclick(페이지 이동)보다 먼저 동작한다.
+// 마우스가 있는 화면은 hover 펼침 + 바로 이동이 그대로 동작한다.
+(function(){
+  var sb=document.querySelector('.sidebar');
+  if(!sb) return;
+  sb.addEventListener('click',function(e){
+    if(window.innerWidth>900) return;
+    if(window.matchMedia('(hover:hover)').matches) return;
+    if(sb.classList.contains('expanded')) return; // 이미 펼쳐졌으면 원래 동작(페이지 이동)
+    var nav=e.target.closest('.nav-item,.sub-item,.brand');
+    if(!nav) return;
+    e.preventDefault(); e.stopPropagation();
+    sb.classList.add('expanded');
+    var ov=document.getElementById('sidebar-overlay');
+    if(ov) ov.classList.add('show');
+    if(nav.id==='nav-holdings'){ // 종목현황 탭이면 세부 메뉴도 함께 펼친다
+      var sub=document.getElementById('holdings-subnav'), ar=document.getElementById('holdings-arrow');
+      if(sub) sub.classList.add('open');
+      if(ar) ar.classList.add('open');
+    }
+  }, true);
+})();
 function switchPage(page,el){
+  closeMobileSidebar();
   currentPage=page;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
@@ -3791,13 +3956,16 @@ function switchPage(page,el){
   if(page==='indices') { if(SD.marketIndex&&SD.marketIndex.length) renderMarketIndex(); if(SD.fxData) renderFxCards(); loadIndices(); }
   if(page==='heatmap'){initHeatmap(activeHm);applyHmCacheBuster();if(activeHm!=='kospi')requestAnimationFrame(function(){renderUsHeatmap(activeHm);});renderMcRank();}
 }
+// ★ v145: 종목현황 탭은 세부 메뉴만 열고/닫는다 — 페이지 이동·사이드바 닫기 없음
+// (v144: 열 때 switchHoldings를 불러 closeMobileSidebar()가 사이드바를 즉시 닫았다)
 function toggleHoldingsMenu(el){
   const sub=document.getElementById('holdings-subnav'),arrow=document.getElementById('holdings-arrow');
   const isOpen=sub.classList.contains('open');
   if(isOpen){sub.classList.remove('open');arrow.classList.remove('open');}
-  else{sub.classList.add('open');arrow.classList.add('open');switchHoldings(holdingsPage,null);el.classList.add('active');}
+  else{sub.classList.add('open');arrow.classList.add('open');if(el)el.classList.add('active');}
 }
 function switchHoldings(type,el){
+  closeMobileSidebar();
   holdingsPage=type;
   document.querySelectorAll('.sub-item').forEach(s=>s.classList.remove('active'));
   if(el)el.classList.add('active');else document.getElementById('subnav-'+type)?.classList.add('active');
