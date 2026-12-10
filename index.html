@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v141</title>
+<title>산이네 자산관리 v142</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -555,6 +555,31 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .ushm-mode{display:inline-flex;gap:4px;margin-left:auto;flex-shrink:0;}
 .ushm-mode-btn{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;background:transparent;border:1px solid var(--border2);color:var(--text-muted);font-family:'Noto Sans KR',sans-serif;}
 .ushm-mode-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);}
+/* ══ v142: 시가총액 순위 — 히트맵 바로 아래, 히트맵 데이터 재사용 ══ */
+.mcrank-section{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 14px;}
+.mcrank-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.mcrank-title{font-size:16px;font-weight:800;}
+.mcrank-asof{margin-left:auto;font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;}
+.mcrank-tabs{margin-bottom:12px;}
+.mcrank-tabs .hm-tab{padding:7px 18px;font-size:13px;}
+.mcrank-tab-disabled{opacity:.55;}
+.flag-img{width:20px;height:auto;border-radius:3px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.15);}
+.flag-badge{display:inline-block;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.14);border:1px solid var(--border);font-size:11px;font-weight:800;letter-spacing:.5px;vertical-align:1px;}
+
+.mcrank-count{font-size:12px;color:var(--text-muted);margin-bottom:8px;}
+.mcrank-table{width:100%;border-collapse:collapse;font-size:13px;}
+.mcrank-table th{font-size:11px;color:var(--text-muted);text-align:left;padding:7px 8px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.mcrank-table td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.mcrank-table tr:last-child td{border-bottom:none;}
+.mcrank-rank{font-family:'DM Mono',monospace;font-weight:700;color:var(--text-muted);text-align:center;width:38px;}
+.mcrank-tk{font-family:'DM Mono',monospace;font-weight:700;font-size:13px;}
+.mcrank-nm{font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+.mcrank-cap{font-family:'DM Mono',monospace;font-weight:700;text-align:right;white-space:nowrap;}
+.mcrank-pct{font-family:'DM Mono',monospace;font-weight:600;text-align:right;white-space:nowrap;}
+.mcrank-sec{font-size:12px;color:var(--text-muted);white-space:nowrap;}
+.mcrank-more{display:block;width:100%;margin-top:12px;padding:9px;border-radius:10px;border:1px solid var(--border2);background:transparent;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.mcrank-more:hover{background:var(--accent-dim);}
+.mcrank-soon{min-height:120px;}
 </style>
 </head>
 <body>
@@ -589,7 +614,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">v141</span>
+    <span style="margin-left:auto;font-size:11px;">v142</span>
   </div>
 </nav>
 
@@ -668,7 +693,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <div class="page" id="page-heatmap">
     <div class="hm-tabs">
-      <div class="hm-tab active" id="htab-sp500" onclick="switchHeatmap('sp500')">🇺🇸 S&amp;P 500</div>
+      <div class="hm-tab active" id="htab-sp500" onclick="switchHeatmap('sp500')"><img class="flag-img" src="./images/flag_us.png" alt="미국"> S&amp;P 500</div>
       <div class="hm-tab" id="htab-nasdaq" onclick="switchHeatmap('nasdaq')">🖥 Nasdaq 100</div>
       <div class="hm-tab" id="htab-russell" onclick="switchHeatmap('russell')">📊 Russell 2000</div>
       <div class="hm-tab" id="htab-kospi" onclick="switchHeatmap('kospi')">코스피</div>
@@ -729,6 +754,21 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="hm-img-wrap" id="hm-img-kospi">
         <img id="hm-img-kospi-img" data-src="./images/heatmap_kospi.png" alt="코스피 히트맵"
           onerror="this.parentNode.innerHTML='<div class=\'hm-no-img\'>📷 이미지 없음<br><span>GitHub Actions가 매일 KST 16:00에 자동 캡처합니다</span><br><a href=\'https://markets.hankyung.com/heatmap/kospi\' target=\'_blank\' class=\'hm-open-btn\' style=\'margin-top:12px;\'>📊 한경에서 보기</a></div>'">
+      </div>
+    </div>
+    <!-- ★ v142: 시가총액 순위 — 히트맵 바로 아래 (미국만 동작, 국내·합쳐서는 준비 중) -->
+    <div class="mcrank-section" id="mcrank-section">
+      <div class="mcrank-head">
+        <div class="mcrank-title">🏆 시가총액 순위</div>
+        <span class="mcrank-asof" id="mcrank-asof">—</span>
+      </div>
+      <div class="hm-tabs mcrank-tabs">
+        <div class="hm-tab active" id="mcrank-tab-us" onclick="setMcRankTab('us')"><img class="flag-img" src="./images/flag_us.png" alt="미국"> 미국</div>
+        <div class="hm-tab mcrank-tab-disabled" id="mcrank-tab-kr" onclick="setMcRankTab('kr')"><img class="flag-img" src="./images/flag_kr.png" alt="한국"> 국내</div>
+        <div class="hm-tab mcrank-tab-disabled" id="mcrank-tab-all" onclick="setMcRankTab('all')">🌐 합쳐서</div>
+      </div>
+      <div id="mcrank-body">
+        <div class="ushm-loading"><span class="spinner"></span>종목 데이터 불러오는 중…</div>
       </div>
     </div>
   </div>
@@ -1110,7 +1150,11 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  산이네 자산관리 v141 (2026-12-10)
+//  산이네 자산관리 v142 (2026-12-10)
+//   · 마켓 히트맵 바로 아래 시가총액 순위 추가: 미국만 동작 (히트맵 데이터 재사용, 신규 호출 없음)
+//     — S&P 500·나스닥100·러셀2000 합쳐서 티커 중복 제거(시가총액 큰 쪽 유지), 시가총액 내림차순, 상위 50개 + 더보기(100개)
+//     — 세부탭 미국/국내/합쳐서: 국내·합쳐서는 '준비 중' (국내 데이터 출처 미확정 — KRX 로그인·유료, 네이버 표는 JS 렌더링이라 앱스크립트 수집 불가)
+//  ── v141 (2026-12-10)
 //   · 자산 추이: 총수익 요약은 그래프 아래로, 환율 시뮬레이터는 그래프 위에 (DOM 순서만 변경, ID 유지)
 //   · 미국 히트맵 섹터 그룹핑: 서버 'c' 필드 사용 — 2단계 squarify, 섹터 라벨(시가총액 가중 등락률), 러셀2000은 '섹터별/전체' 토글
 //   · 스냅샷 24시간 경고, histRefreshing 리셋, 페이지 숨김 시 자동갱신 일시정지, 리사이즈 디바운스
@@ -3745,7 +3789,7 @@ function switchPage(page,el){
   if(page==='holdings-all')renderHoldingsAll();
   if(page==='holdings-div')renderHoldingsDiv();
   if(page==='indices') { if(SD.marketIndex&&SD.marketIndex.length) renderMarketIndex(); if(SD.fxData) renderFxCards(); loadIndices(); }
-  if(page==='heatmap'){initHeatmap(activeHm);applyHmCacheBuster();if(activeHm!=='kospi')requestAnimationFrame(function(){renderUsHeatmap(activeHm);});}
+  if(page==='heatmap'){initHeatmap(activeHm);applyHmCacheBuster();if(activeHm!=='kospi')requestAnimationFrame(function(){renderUsHeatmap(activeHm);});renderMcRank();}
 }
 function toggleHoldingsMenu(el){
   const sub=document.getElementById('holdings-subnav'),arrow=document.getElementById('holdings-arrow');
@@ -4831,6 +4875,7 @@ function loadUsHeatmap(force){
     .then(function(){
       usHmBusy = false;
       if(currentPage === 'heatmap' && activeHm !== 'kospi') renderUsHeatmap(activeHm);
+      renderMcRank();   // ★ v142: 히트맵 데이터가 바뀌면 시가총액 순위도 다시 그린다
     });
 }
 function usHmColor(p){
@@ -5039,6 +5084,90 @@ function renderUsHeatmap(tab){
   if(legacy) legacy.style.display = 'none';
   host.style.display = '';
   drawUsHeatmap(host, mk.items, market, tab);
+}
+
+// ══════════════════════════════════════════
+//  ★ v142: 시가총액 순위 — 히트맵 바로 아래
+//  · 히트맵용으로 이미 받아둔 usHmData를 재사용 (신규 네트워크 호출 없음)
+//  · 미국: S&P 500 + 나스닥100 + 러셀2000 합쳐서 티커 중복 제거(시가총액 큰 쪽 유지) → 시가총액 내림차순
+//  · m 단위는 $백만: 1,000,000 이상은 $X.XX조, 그 아래는 $X,XXX억 (100 이상) / $X백만 (100 미만)
+//  · 국내·합쳐서는 준비 중 (국내 데이터 출처 미확정 — 나중에 꽂을 수 있게 탭 구조만 유지)
+// ══════════════════════════════════════════
+let mcRankTab = 'us', mcRankLimit = 50;
+function setMcRankTab(tab){
+  mcRankTab = tab;
+  ['us', 'kr', 'all'].forEach(function(t){
+    const el = document.getElementById('mcrank-tab-' + t);
+    if(el) el.classList.toggle('active', t === tab);
+  });
+  renderMcRank();
+}
+function fmtMcCap(m){
+  const v = Number(m) || 0;
+  if(v >= 1000000) return '$' + (v / 1000000).toFixed(2) + '조';
+  if(v >= 100) return '$' + Math.round(v / 100).toLocaleString('en-US') + '억';
+  return '$' + Math.round(v) + '백만';
+}
+function mcRankList(){
+  // 3개 지수 합치기 → 티커 중복 제거(시가총액 큰 쪽 유지) → 시가총액 내림차순
+  const byTicker = {};
+  if(!usHmData || !usHmData.markets) return [];
+  ['sp500', 'nasdaq100', 'russell2000'].forEach(function(mk){
+    const items = (usHmData.markets[mk] && usHmData.markets[mk].items) || [];
+    items.forEach(function(it){
+      if(!it || !it.s) return;
+      const prev = byTicker[it.s];
+      if(!prev || (Number(it.m) || 0) > (Number(prev.m) || 0)) byTicker[it.s] = it;
+    });
+  });
+  return Object.keys(byTicker).map(function(k){ return byTicker[k]; })
+    .sort(function(a, b){ return (Number(b.m) || 0) - (Number(a.m) || 0); });
+}
+function renderMcRank(){
+  const body = document.getElementById('mcrank-body');
+  if(!body) return;
+  const asofEl = document.getElementById('mcrank-asof');
+  if(asofEl && usHmData && usHmData.asOf) asofEl.textContent = escHtml(usHmData.asOf) + ' 기준';
+  if(mcRankTab !== 'us'){
+    const msg = mcRankTab === 'kr'
+      ? '🔧 국내 시가총액 순위는 준비 중이에요<br><span>국내 데이터 출처를 확인한 뒤 추가할 예정입니다</span>'
+      : '🔧 합쳐서 보기는 준비 중이에요<br><span>국내 순위가 추가된 뒤에 열립니다</span>';
+    body.innerHTML = '<div class="hm-no-img mcrank-soon">' + msg + '</div>';
+    return;
+  }
+  if(!usHmData){
+    if(usHmState === 'fail'){
+      body.innerHTML = '<div class="hm-no-img mcrank-soon">📷 데이터를 불러오지 못했어요<br><span>미국 히트맵 데이터를 받지 못했습니다. 잠시 뒤 새로고침해 주세요.</span></div>';
+    } else {
+      body.innerHTML = '<div class="ushm-loading"><span class="spinner"></span>종목 데이터 불러오는 중…</div>';
+      if(usHmState !== 'loading') loadUsHeatmap(false);
+    }
+    return;
+  }
+  const list = mcRankList();
+  if(!list.length){
+    body.innerHTML = '<div class="hm-no-img mcrank-soon">📷 표시할 종목이 없어요<br><span>미국 히트맵 데이터가 비어 있습니다.</span></div>';
+    return;
+  }
+  const shown = list.slice(0, mcRankLimit);
+  let html = '<div class="mcrank-count">총 ' + list.length.toLocaleString('en-US') + '종목 중 상위 ' + shown.length + '개 · 박스 크기가 아니라 시가총액 순서입니다</div>';
+  html += '<table class="mcrank-table"><thead><tr><th style="text-align:center;">순위</th><th>종목</th><th style="text-align:right;">시가총액</th><th style="text-align:right;">등락률</th><th>섹터</th></tr></thead><tbody>';
+  shown.forEach(function(it, i){
+    const p = Number(it.p) || 0;
+    const pctStr = (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+    const cls = p > 0 ? 'up' : (p < 0 ? 'down' : 'neutral');
+    html += '<tr><td class="mcrank-rank">' + (i + 1) + '</td>'
+      + '<td><div class="mcrank-tk">' + escHtml(it.s) + '</div><div class="mcrank-nm">' + escHtml(it.n) + '</div></td>'
+      + '<td class="mcrank-cap">' + fmtMcCap(it.m) + '</td>'
+      + '<td class="mcrank-pct ' + cls + '">' + pctStr + '</td>'
+      + '<td class="mcrank-sec">' + escHtml((it.c != null && it.c !== '') ? it.c : '기타') + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  if(list.length > 50){
+    if(mcRankLimit <= 50) html += '<button class="mcrank-more" onclick="mcRankLimit=100;renderMcRank();">더보기 — 상위 100개까지 보기</button>';
+    else html += '<button class="mcrank-more" onclick="mcRankLimit=50;renderMcRank();">접기 — 상위 50개만 보기</button>';
+  }
+  body.innerHTML = html;
 }
 
 // ══════════════════════════════════════════
