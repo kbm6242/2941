@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v146</title>
+<title>산이네 자산관리 v147</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -777,7 +777,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">v146</span>
+    <span style="margin-left:auto;font-size:11px;">v147</span>
   </div>
 </nav>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
@@ -1329,7 +1329,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  산이네 자산관리 v146 (2026-12-17)
+//  산이네 자산관리 v147 (2026-12-17)
 //  ── v146 (2026-12-17)
 //   · 배당 캘린더를 실제 일정 달력으로: 서버(type=dividends)의 배당락일·지급일을 달력 그리드에
 //     색상 칩으로 표시(배당락일 하늘색·지급일 금색), 월 이동·오늘 표시, 지급일은 보유 수량×주당
@@ -1416,7 +1416,7 @@ function rowsToCsv(rows){
 }
 
 async function fetchSheetsDirect(timeout=15000){
-  const r=await fetchWithTimeout(`${SCRIPT_URL}?action=sheets&t=${Date.now()}`,timeout);
+  const r=await fetchWithTimeout(`${SCRIPT_URL}?action=sheets&token=a2bb871aa91798801c20039a1e32613d&t=${Date.now()}`,timeout);
   if(!r.ok) throw new Error('HTTP '+r.status);
   const j=await r.json();
   if(!j||j.ok!==true||!j.ranges) throw new Error((j&&j.error)||'빈 응답');
