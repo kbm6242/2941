@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v145</title>
+<title>산이네 자산관리 v146</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -468,6 +468,42 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .div-cal-tbl th,.div-cal-tbl td{padding:9px 10px;}
   .div-cal-detail-list{grid-template-columns:1fr;}
 }
+/* ══ v146: 배당 캘린더 — 실제 일정 달력 그리드 (배당락일=하늘색, 지급일=금색) ══ */
+.div-cal-grid-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.div-cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.div-cal-nav-btn{width:30px;height:30px;flex-shrink:0;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text-sub);font-size:17px;line-height:1;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.div-cal-nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.div-cal-month-lbl{font-size:16px;font-weight:800;color:var(--text);min-width:104px;text-align:center;font-family:'Noto Sans KR',sans-serif;}
+.div-cal-legend{margin-left:auto;display:flex;gap:14px;font-size:12px;color:var(--text-sub);font-family:'Noto Sans KR',sans-serif;}
+.div-cal-lg{display:inline-flex;align-items:center;gap:6px;}
+.div-cal-dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+.div-cal-dot.ex{background:var(--accent);}
+.div-cal-dot.pay{background:var(--gold);}
+.div-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+.div-cal-dow{text-align:center;font-size:12px;font-weight:700;color:var(--text-muted);padding:2px 0 4px;font-family:'Noto Sans KR',sans-serif;}
+.div-cal-dow.sun{color:var(--red);}
+.div-cal-dow.sat{color:var(--blue-txt);}
+.div-cal-day{min-height:74px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:5px 6px;min-width:0;overflow:hidden;}
+.div-cal-day.other{opacity:.38;}
+.div-cal-day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.div-cal-dnum{font-size:12px;font-weight:700;color:var(--text-sub);font-family:'DM Mono',monospace;margin-bottom:4px;}
+.div-cal-day.today .div-cal-dnum{color:var(--accent);}
+.div-cal-day.sun .div-cal-dnum{color:var(--red);}
+.div-cal-day.sat .div-cal-dnum{color:var(--blue-txt);}
+.div-cal-chip{display:block;font-size:11px;font-weight:700;line-height:1.35;border-radius:5px;padding:1px 5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'DM Mono',monospace;}
+.div-cal-chip.ex{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);}
+.div-cal-chip.pay{background:rgba(245,158,11,.16);color:#fbbf24;border:1px solid rgba(245,158,11,.45);}
+.div-cal-note{font-size:11px;color:var(--text-muted);margin-top:10px;line-height:1.55;font-family:'Noto Sans KR',sans-serif;}
+@media(max-width:600px){
+  .div-cal-grid-wrap{padding:10px 8px;}
+  .div-cal-grid{gap:3px;}
+  .div-cal-day{min-height:56px;padding:3px;border-radius:7px;}
+  .div-cal-dnum{font-size:11px;margin-bottom:2px;}
+  .div-cal-chip{font-size:9.5px;padding:1px 3px;margin-bottom:2px;border-radius:4px;white-space:normal;word-break:break-all;line-height:1.25;}
+  .div-cal-chip .amt{display:block;}
+  .div-cal-month-lbl{font-size:15px;min-width:92px;}
+  .div-cal-legend{gap:10px;font-size:11px;}
+}
 /* ══ v138: 배당 종목 · 계좌별 배당합계 연도 탭 — 자산추이 .period-tabs 와 같은 가로 탭 ══ */
 .div-year-head{flex-wrap:wrap;}
 .div-year-head .hold-section-title{flex:1 1 220px;min-width:0;}
@@ -496,6 +532,11 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .port-main-row>.port-donut-panel{padding:12px 8px 8px;}
   .port-donut-lead-pct{font-size:22px;}
   .port-main-row .port-donut-panel .hm-tab{padding:5px 7px;font-size:12px;}
+}
+/* ══ v146: 보유종목 히트맵·도넛 — 모바일(900px 이하) 상하 배열 (히트맵 위, 도넛 아래, 각 전체 폭) ══ */
+@media(max-width:900px){
+  .port-main-row{grid-template-columns:minmax(0,1fr);}
+  .port-main-row>#port-heatmap-wrap,.port-main-row>.port-donut-panel{width:100%;}
 }
 /* ══ v136: 목표 비중 리밸런싱 ══ */
 .rebal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;}
@@ -736,7 +777,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">v145</span>
+    <span style="margin-left:auto;font-size:11px;">v146</span>
   </div>
 </nav>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
@@ -1059,11 +1100,25 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
     <div class="bar-chart-box div-cal-box" id="div-cal-card">
       <div class="chart-header">
         <div class="chart-title">🗓️ 배당락일 · 예상 배당 캘린더
-          <span class="div-cal-badge">지급월 추정 · 실제 일정과 다를 수 있음</span></div>
-        <button class="refresh-btn" style="margin-left:auto;" onclick="renderDivCalendar()">🔄 다시 계산</button>
+          <span class="div-cal-badge" id="div-cal-badge">지급월 추정 · 실제 일정과 다를 수 있음</span></div>
+        <button class="refresh-btn" style="margin-left:auto;" onclick="renderDivCalendar(true)">🔄 다시 계산</button>
       </div>
       <div class="div-cal-sum" id="div-cal-sum"></div>
-      <div class="div-cal-tbl-wrap">
+      <!-- v146: 실제 배당 일정 달력 (서버 type=dividends 응답이 있을 때만 표시, 없으면 아래 추정 표 폴백) -->
+      <div class="div-cal-grid-wrap" id="div-cal-grid-wrap" style="display:none;">
+        <div class="div-cal-nav">
+          <button class="div-cal-nav-btn" onclick="divCalMoveMonth(-1)" aria-label="이전 달">‹</button>
+          <div class="div-cal-month-lbl" id="div-cal-month-lbl"></div>
+          <button class="div-cal-nav-btn" onclick="divCalMoveMonth(1)" aria-label="다음 달">›</button>
+          <div class="div-cal-legend">
+            <span class="div-cal-lg"><i class="div-cal-dot ex"></i>배당락일</span>
+            <span class="div-cal-lg"><i class="div-cal-dot pay"></i>지급일</span>
+          </div>
+        </div>
+        <div class="div-cal-grid" id="div-cal-grid"></div>
+        <div class="div-cal-note">금액은 세전 예상치예요. 보유 수량을 아는 종목은 지급일에 합계로, 모르는 종목은 주당 금액으로 표시해요.</div>
+      </div>
+      <div class="div-cal-tbl-wrap" id="div-cal-tbl-wrap">
         <table class="div-cal-tbl">
           <colgroup>
             <col style="width:152px;"><col style="width:118px;"><col style="width:110px;"><col><col style="width:150px;">
@@ -1274,7 +1329,12 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  산이네 자산관리 v145 (2026-12-10)
+//  산이네 자산관리 v146 (2026-12-17)
+//  ── v146 (2026-12-17)
+//   · 배당 캘린더를 실제 일정 달력으로: 서버(type=dividends)의 배당락일·지급일을 달력 그리드에
+//     색상 칩으로 표시(배당락일 하늘색·지급일 금색), 월 이동·오늘 표시, 지급일은 보유 수량×주당
+//     배당금 예상 합계. 서버 응답이 없으면 기존 시트 월별 추정 표로 폴백
+//   · 보유종목 히트맵·도넛: 모바일(900px 이하)에서 좌우 → 상하 배열 (히트맵 위, 도넛 아래)
 //  ── v145 (2026-12-10)
 //   · 탭 펼침 버그 수정: (hover:none) 블록의 .sidebar:hover{width:56px}가 .sidebar.expanded{width:220px}보다
 //     뒤에 있어 터치에서 탭하면 오버레이만 뜨고 사이드바가 안 펼쳐지던 문제 — hover 규칙에 :not(.expanded)
@@ -1373,6 +1433,9 @@ let   DIV2025_STATE='loading'; // ★ v137 — 2025 배당시트 로딩 상태: 
 const divYearTab={div:2026,divsum:2026};   // ★ v137 — 연도 전환 탭 상태
 let   divCalOpenMonth=0;    // ★ v137 — 캘린더 표에서 펼쳐 둔 월 (0 = 닫힘)
 let   divCalCache=null;     // ★ v137 — renderDivCalendar 가 계산한 최근 캘린더
+let   divCalSrvState='idle'; // ★ v146 — 서버 배당 일정(type=dividends) 상태: idle | loading | ok | fail
+let   divCalSrvItems=[];     // ★ v146 — [{s,ex,pay,amt}] 실제 배당락일·지급일
+let   divCalView=null;       // ★ v146 — 달력 그리드에 표시 중인 {y,m} (m: 1~12)
 
 // ══════════════════════════════════════════
 //  배당 데이터
@@ -4242,9 +4305,14 @@ function renderPortHeatmap(tab){
   // 도넛 패널 높이를 기준으로 H 고정 (wrap은 히트맵이 그려지면 늘어나므로 사용 X)
   // H: 탭별 최초 1회 도넛 자연높이 기준 계산 후 고정
   if(!portHmHMap[tab]){
-    var donutPanel=document.getElementById('port-donut-panel');
-    var naturalH=donutPanel?donutPanel.scrollHeight:0;
-    portHmHMap[tab]=naturalH>100?naturalH:Math.round(W*0.45);
+    if(window.innerWidth<=900){
+      // v146: 모바일 상하 배열에서는 도넛 높이와 맞추지 않고 폭 기준으로 히트맵 높이 결정
+      portHmHMap[tab]=Math.min(520,Math.round(W*0.85));
+    }else{
+      var donutPanel=document.getElementById('port-donut-panel');
+      var naturalH=donutPanel?donutPanel.scrollHeight:0;
+      portHmHMap[tab]=naturalH>100?naturalH:Math.round(W*0.45);
+    }
   }
   var H=portHmHMap[tab];
   var totalEval=0;
@@ -4666,7 +4734,7 @@ function toggleDivCalMonth(m){
   divCalOpenMonth=(divCalOpenMonth===m)?0:m;
   renderDivCalendar();
 }
-function renderDivCalendar(){
+function renderDivCalendar(force){
   const sumEl=document.getElementById('div-cal-sum');
   const body=document.getElementById('div-cal-body');
   if(!body) return;
@@ -4677,8 +4745,7 @@ function renderDivCalendar(){
     if(sumEl) sumEl.innerHTML='';
     body.innerHTML='<tr><td colspan="5" class="div-cal-empty">배당 종목을 불러오면 예상 스케줄이 표시됩니다.</td></tr>';
     renderDivCalDetail(0);
-    return;
-  }
+  }else{
   const nowMo=cal.months[curM-1]||{krw:0,items:[]};
   if(sumEl) sumEl.innerHTML=
       divCalSumCard('이번 달 예상 배당', nowMo.krw>0?fmtK(nowMo.krw):'—', curM+'월 · '+((nowMo.items||[]).length)+'종목', true)
@@ -4699,6 +4766,22 @@ function renderDivCalendar(){
       +'</tr>';
   }).join('');
   renderDivCalDetail(divCalOpenMonth);
+  }
+  // ★ v146: 실제 일정 달력 — 서버 응답이 있으면 그리드, 없으면 위 추정 표 폴백
+  fetchDivCalServer(!!force);
+  const gridOk=(divCalSrvState==='ok'&&divCalSrvItems.length>0);
+  const tblWrap=document.getElementById('div-cal-tbl-wrap');
+  if(tblWrap) tblWrap.style.display=gridOk?'none':'block';
+  const badge=document.getElementById('div-cal-badge');
+  if(badge) badge.textContent=gridOk?'실제 배당 일정 (미국 종목)':'지급월 추정 · 실제 일정과 다를 수 있음';
+  if(gridOk){
+    renderDivCalGrid();
+    const det=document.getElementById('div-cal-detail');
+    if(det) det.style.display='none';
+  }else{
+    const gw=document.getElementById('div-cal-grid-wrap');
+    if(gw) gw.style.display='none';
+  }
 }
 // 표에서 고른 월의 전체 종목·금액을 표 아래에 펼친다 ('외 N종목'으로 잘리지 않게)
 function renderDivCalDetail(m){
@@ -4718,6 +4801,128 @@ function renderDivCalDetail(m){
           +'<span class="tag">'+(x.paid?'실적':'추정')+'</span>'
           +'<span class="a">'+fmtK(x.amt)+'</span></div>';
       }).join('')+'</div>';
+}
+
+// ══════════════════════════════════════════
+//  ★ v146: 배당 캘린더 실제 일정 — 서버(type=dividends) 배당락일·지급일 달력 그리드
+//  · 응답 {ok:true, items:[{s:'TER',ex:'2026-11-23',pay:'2026-12-16',amt:0.13}]} (amt=주당 달러)
+//  · 배당락일 칩은 ex 날짜에, 지급일 칩은 pay 날짜에 표시. 지급 금액은 보유 수량을 알면 합계, 모르면 주당
+//  · 실패·ok:false·빈 items 이면 divCalSrvState='fail' → renderDivCalendar 가 기존 추정 표를 그대로 둔다
+// ══════════════════════════════════════════
+function divCalQtyMap(){
+  // 티커(대문자) → 보유 수량 합계. 전체 종목(HOLDINGS_ALL) 우선, 배당 시트(HOLDINGS_DIV)는 보완만
+  // (같은 주식을 두 곳에서 합산해 수량이 두 배가 되지 않게)
+  function build(list){
+    const map={};
+    (list||[]).forEach(function(sec){
+      (sec.items||[]).forEach(function(it){
+        const q=Number(it.qty)||0;
+        if(q<=0) return;
+        const clean=String(it.name==null?'':it.name).replace(/\s*\(.*?\)\s*$/,'').trim();
+        if(!clean) return;
+        map[clean.toUpperCase()]=(map[clean.toUpperCase()]||0)+q;
+        const tv=TICKER_MAP[clean];
+        if(typeof tv==='string'&&tv.indexOf(':')>0){
+          const t=tv.split(':')[1].toUpperCase();
+          if(t!==clean.toUpperCase()) map[t]=(map[t]||0)+q;   // 종목명이 티커 자체면 중복 합산 방지
+        }
+      });
+    });
+    return map;
+  }
+  const map=build(HOLDINGS_DIV);
+  const all=build(HOLDINGS_ALL);
+  Object.keys(all).forEach(function(k){ map[k]=all[k]; });
+  return map;
+}
+function fetchDivCalServer(force){
+  if(divCalSrvState==='loading') return;
+  if(!force&&(divCalSrvState==='ok'||divCalSrvState==='fail')) return;
+  divCalSrvState='loading';
+  fetchWithTimeout(SCRIPT_URL+'?type=dividends&t='+Date.now(),12000)
+    .then(function(r){ if(!r||!r.ok) throw new Error('HTTP'); return r.json(); })
+    .then(function(j){
+      if(!j||j.ok!==true||!Array.isArray(j.items)||!j.items.length) throw new Error((j&&j.error)||'빈 응답');
+      divCalSrvItems=j.items.filter(function(x){ return x&&x.s&&(x.ex||x.pay); });
+      if(!divCalSrvItems.length) throw new Error('빈 응답');
+      divCalSrvState='ok';
+    })
+    .catch(function(){ divCalSrvState='fail'; divCalSrvItems=[]; })
+    .then(function(){ if(currentPage==='dividend') renderDivCalendar(); });
+}
+function divCalMoveMonth(d){
+  if(!divCalView){
+    const k=getKST();
+    divCalView={y:k.getUTCFullYear(),m:k.getUTCMonth()+1};
+  }
+  let m=divCalView.m+d, y=divCalView.y;
+  while(m<1){ m+=12; y--; }
+  while(m>12){ m-=12; y++; }
+  divCalView={y:y,m:m};
+  renderDivCalGrid();
+}
+function fmtUsd2(n){
+  return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function renderDivCalGrid(){
+  const wrap=document.getElementById('div-cal-grid-wrap');
+  const grid=document.getElementById('div-cal-grid');
+  const lbl=document.getElementById('div-cal-month-lbl');
+  if(!wrap||!grid) return;
+  if(divCalSrvState!=='ok'||!divCalSrvItems.length){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  const kst=getKST();
+  if(!divCalView) divCalView={y:kst.getUTCFullYear(),m:kst.getUTCMonth()+1};
+  const y=divCalView.y, m=divCalView.m;
+  if(lbl) lbl.textContent=y+'년 '+m+'월';
+  const qty=divCalQtyMap();
+  // 날짜별 이벤트: 'YYYY-MM-DD' → [{kind:'ex'|'pay', s, amt}]
+  const byDate={};
+  divCalSrvItems.forEach(function(x){
+    const s=String(x.s||'').trim();
+    if(!s) return;
+    const amt=Number(x.amt);
+    if(x.ex) (byDate[x.ex]=byDate[x.ex]||[]).push({kind:'ex',s:s,amt:amt});
+    if(x.pay) (byDate[x.pay]=byDate[x.pay]||[]).push({kind:'pay',s:s,amt:amt});
+  });
+  const startDow=new Date(Date.UTC(y,m-1,1)).getUTCDay();       // 0=일
+  const daysInMonth=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const cells=Math.ceil((startDow+daysInMonth)/7)*7;
+  const pad=function(n){ return String(n).padStart(2,'0'); };
+  const todayStr=kst.getUTCFullYear()+'-'+pad(kst.getUTCMonth()+1)+'-'+pad(kst.getUTCDate());
+  const dowNames=['일','월','화','수','목','금','토'];
+  let html=dowNames.map(function(d,i){
+    return '<div class="div-cal-dow'+(i===0?' sun':i===6?' sat':'')+'">'+d+'</div>';
+  }).join('');
+  for(let i=0;i<cells;i++){
+    const dt=new Date(Date.UTC(y,m-1,1-startDow+i));
+    const dy=dt.getUTCFullYear(), dm=dt.getUTCMonth()+1, dd=dt.getUTCDate(), dow=dt.getUTCDay();
+    const key=dy+'-'+pad(dm)+'-'+pad(dd);
+    const evs=(byDate[key]||[]).slice().sort(function(a,b){
+      if(a.kind!==b.kind) return a.kind==='ex'?-1:1;
+      return a.s<b.s?-1:(a.s>b.s?1:0);
+    });
+    const chips=evs.map(function(ev){
+      const q=qty[ev.s.toUpperCase()]||0;
+      const hasAmt=isFinite(ev.amt)&&ev.amt>0;
+      let amtTxt='', title=ev.s+(ev.kind==='ex'?' 배당락일':' 지급일');
+      if(hasAmt){
+        if(ev.kind==='pay'&&q>0){
+          amtTxt=fmtUsd2(ev.amt*q);
+          title+=' · 주당 '+fmtUsd2(ev.amt)+' × '+q+'주 ≈ '+amtTxt+' (세전 예상)';
+        }else{
+          amtTxt=fmtUsd2(ev.amt);
+          title+=' · 주당 '+amtTxt;
+        }
+      }
+      return '<span class="div-cal-chip '+ev.kind+'" title="'+escHtml(title)+'">'+escHtml(ev.s)
+        +(amtTxt?' <span class="amt">'+amtTxt+'</span>':'')+'</span>';
+    }).join('');
+    html+='<div class="div-cal-day'+(dm!==m?' other':'')+(key===todayStr?' today':'')
+      +(dow===0?' sun':dow===6?' sat':'')+'">'
+      +'<div class="div-cal-dnum">'+dd+'</div>'+chips+'</div>';
+  }
+  grid.innerHTML=html;
 }
 
 // ══════════════════════════════════════════
