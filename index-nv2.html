@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>자산관리 nv2</title>
+<title>자산관리 nv3</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -840,6 +840,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .divrec-amt{font-family:'DM Mono',monospace;font-weight:800;color:var(--gold);white-space:nowrap;text-align:right;}
 .divrec-amt .eq{display:block;font-size:11px;color:var(--text-muted);font-weight:500;}
 .divrec-empty{text-align:center;color:var(--text-muted);padding:26px 10px;font-size:13px;line-height:1.7;}
+.divrec-stock-hint{font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.5;}
+#divrec-stock-manual{position:relative;}
 .divrec-record-btn{margin-left:8px;padding:2px 9px;background:var(--accent-dim);border:1px solid rgba(56,189,248,.45);border-radius:999px;color:var(--accent);font-size:11px;font-weight:800;cursor:pointer;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;}
 .divrec-record-btn:hover{background:rgba(56,189,248,.28);}
 .div-cal-chip.pay.recordable{cursor:pointer;}
@@ -890,7 +892,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">nv2</span>
+    <span style="margin-left:auto;font-size:11px;">nv3</span>
   </div>
 </nav>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
@@ -1204,9 +1206,13 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
           <input class="nv2-input" id="divrec-account-text" type="text" placeholder="계좌 이름 직접 입력" autocomplete="off" style="display:none;margin-top:6px;">
         </div>
         <div class="nv2-search-wrap divrec-stock-wrap">
-          <input class="nv2-input" id="divrec-stock" type="text" placeholder="종목 검색 — 예: 삼성, 005930, NVDA" autocomplete="off" oninput="divRecSearchInput()" onfocus="divRecSearchInput()">
-          <div class="nv2-candidates" id="divrec-candidates" style="display:none;"></div>
+          <select class="nv2-input" id="divrec-stock-select" onchange="divRecStockSelectChange()" aria-label="종목 선택"></select>
+          <div id="divrec-stock-manual" style="display:none;margin-top:6px;">
+            <input class="nv2-input" id="divrec-stock" type="text" placeholder="종목 검색 — 예: 삼성, 005930, NVDA" autocomplete="off" oninput="divRecSearchInput()" onfocus="divRecSearchInput()">
+            <div class="nv2-candidates" id="divrec-candidates" style="display:none;"></div>
+          </div>
           <div class="nv2-selected" id="divrec-selected"></div>
+          <div class="divrec-stock-hint" id="divrec-stock-hint" style="display:none;"></div>
         </div>
         <div class="divrec-amount-wrap">
           <input class="nv2-input num" id="divrec-amount" type="number" min="0" step="any" placeholder="실제 입금액">
@@ -1503,7 +1509,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  자산관리 nv2 — 직접입력 계좌관리 배포판
+//  자산관리 nv3 — 직접입력 계좌관리 배포판
 //  · 계좌·종목·일별 자산 기록은 이 브라우저의 localStorage에만 저장됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
@@ -3062,6 +3068,7 @@ function divRecAccountChange(){
   const sel=document.getElementById('divrec-account');
   const txt=document.getElementById('divrec-account-text');
   if(txt) txt.style.display=(sel&&sel.value==='__custom__')?'block':'none';
+  divRecRefreshStockOptions();
   if(sel&&sel.value==='__custom__'&&txt) txt.focus();
 }
 function divRecAccountValue(){
@@ -3078,6 +3085,61 @@ function divRecSetAccount(name){
   if(sel&&names.indexOf(name)>=0){ sel.value=name; if(txt){ txt.value=''; txt.style.display='none'; } }
   else if(sel){ sel.value='__custom__'; if(txt){ txt.value=name||''; txt.style.display='block'; } }
 }
+// ── 배당 기록 종목 선택: 계좌 보유종목 드롭다운 (nv3) ──
+function divRecAccountHoldings(){
+  const name=divRecAccountValue();
+  const acc=(nv2Accounts||[]).find(function(a){ return a.name===name; });
+  return acc?(acc.holdings||[]):[];
+}
+function divRecRefreshStockOptions(keepCode,manualIfMissing){
+  const sel=document.getElementById('divrec-stock-select');
+  const hint=document.getElementById('divrec-stock-hint');
+  if(!sel) return false;
+  const prev=sel.value;
+  const prevHolding=(prev&&prev!=='__manual__')?sel._divRecHoldings&&sel._divRecHoldings[parseInt(prev,10)]:null;
+  const holdings=divRecAccountHoldings();
+  sel._divRecHoldings=holdings;
+  sel.innerHTML=holdings.map(function(h,i){
+    return '<option value="'+i+'">'+escHtml(h.name)+' ('+escHtml(h.code)+')</option>';
+  }).join('')+'<option value="__manual__">직접 입력…</option>';
+  let idx=-1;
+  if(keepCode) idx=holdings.findIndex(function(h){ return h.code===keepCode; });
+  if(idx>=0) sel.value=String(idx);
+  else if(keepCode&&manualIfMissing) sel.value='__manual__';
+  else if(prev==='__manual__'&&!keepCode) sel.value='__manual__';
+  else if(prevHolding){
+    const pi=holdings.findIndex(function(h){ return h.code===prevHolding.code; });
+    sel.value=pi>=0?String(pi):(holdings.length?'0':'__manual__');
+  }
+  else sel.value=holdings.length?'0':'__manual__';
+  if(hint){
+    if(!holdings.length){ hint.textContent='이 계좌에 입력된 종목이 없어요. 종목을 검색해 직접 입력하세요.'; hint.style.display='block'; }
+    else hint.style.display='none';
+  }
+  divRecApplyStockSelection(false);
+  return idx>=0;
+}
+function divRecApplyStockSelection(focusManual){
+  const sel=document.getElementById('divrec-stock-select');
+  const manual=document.getElementById('divrec-stock-manual');
+  const input=document.getElementById('divrec-stock');
+  const selected=document.getElementById('divrec-selected');
+  if(!sel) return;
+  if(sel.value==='__manual__'){
+    if(manual) manual.style.display='block';
+    if(focusManual&&input) input.focus();
+    return;
+  }
+  if(manual) manual.style.display='none';
+  const h=divRecAccountHoldings()[parseInt(sel.value,10)];
+  if(!h) return;
+  divRecCandidate={code:h.code,name:h.name};
+  if(input) input.value=h.name+' ('+h.code+')';
+  if(selected&&!divRecEditingId) selected.textContent='선택됨: '+h.name+' · '+h.code;
+  const cur=document.getElementById('divrec-currency');
+  if(cur) cur.value=h.market==='US'?'USD':'KRW';
+}
+function divRecStockSelectChange(){ divRecApplyStockSelection(true); }
 function divRecSearchInput(){
   const input=document.getElementById('divrec-stock');
   const box=document.getElementById('divrec-candidates');
@@ -3164,7 +3226,12 @@ function divRecEditUI(id){
   const sel=document.getElementById('divrec-selected');
   if(date) date.value=r.date;
   divRecSetAccount(r.account);
-  if(stock) stock.value=r.code?r.name+' ('+r.code+')':r.name;
+  const found=r.code?divRecRefreshStockOptions(r.code,true):false;
+  if(!found){
+    const ssel=document.getElementById('divrec-stock-select');
+    if(ssel){ ssel.value='__manual__'; divRecApplyStockSelection(false); }
+    if(stock) stock.value=r.code?r.name+' ('+r.code+')':r.name;
+  }
   if(amount) amount.value=r.amount;
   if(currency) currency.value=r.currency;
   if(save) save.textContent='기록 수정';
@@ -3197,6 +3264,7 @@ function divRecCancelEdit(){
   if(cancel) cancel.style.display='none';
   if(sel) sel.textContent='';
   if(box){ box.style.display='none'; box.innerHTML=''; }
+  divRecRefreshStockOptions();
 }
 function setDivPageYear(y){
   divPageYear=parseInt(y,10)||currentYear;
@@ -3212,6 +3280,7 @@ function renderDivRecManager(){
     }).join('');
   }
   divRecAccountOptions();
+  divRecRefreshStockOptions();
   const date=document.getElementById('divrec-date');
   if(date&&!date.value) date.value=kstDate();
   const list=document.getElementById('divrec-list');
@@ -3248,13 +3317,19 @@ function divRecPrefillFromCalendar(code,payDate,estKrw){
   const currency=document.getElementById('divrec-currency');
   const sel=document.getElementById('divrec-selected');
   if(date&&nv2ValidDateStr(payDate)) date.value=payDate;
+  if(info&&info.accounts.length===1) divRecSetAccount(info.accounts[0].name);
+  else divRecAccountOptions();
+  divRecCandidate={code:ticker,name:(info&&info.name)||ticker};
+  const found=divRecRefreshStockOptions(ticker,true);
+  if(!found){
+    const ssel=document.getElementById('divrec-stock-select');
+    if(ssel){ ssel.value='__manual__'; divRecApplyStockSelection(false); }
+  }
   divRecCandidate={code:ticker,name:(info&&info.name)||ticker};
   if(stock) stock.value=divRecCandidate.name+' ('+ticker+')';
   if(sel) sel.textContent='선택됨: '+divRecCandidate.name+' · '+ticker+' — 실제 입금액으로 고쳐서 기록하세요';
   if(amount) amount.value=(estKrw>0)?Math.round(estKrw):'';
   if(currency) currency.value='KRW';
-  if(info&&info.accounts.length===1) divRecSetAccount(info.accounts[0].name);
-  else divRecAccountOptions();
   const dup=nv2DividendDuplicate(nv2Dividends,{date:payDate,account:divRecAccountValue(),code:ticker,name:divRecCandidate.name},null);
   if(dup) alert('같은 날짜·종목·계좌의 배당 기록이 이미 있어요. 중복인지 확인해 주세요.');
   const box=document.getElementById('divrec-box');
