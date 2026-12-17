@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>자산관리 페이지 by 봉봉 · nv3</title>
+<title>자산관리 페이지 by 봉봉 · nv4</title>
 <meta name="description" content="자산관리 페이지 — 직접입력 계좌관리">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -867,7 +867,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 <nav class="sidebar">
   <div class="brand">
     <div class="brand-icon">🏡</div>
-    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv3</span></div>
+    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv4</span></div>
     <div class="brand-sub">직접입력 계좌관리</div>
   </div>
   <div class="nav-section">
@@ -1209,7 +1209,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="nv2-search-wrap divrec-stock-wrap">
           <select class="nv2-input" id="divrec-stock-select" onchange="divRecStockSelectChange()" aria-label="종목 선택"></select>
           <div id="divrec-stock-manual" style="display:none;margin-top:6px;">
-            <input class="nv2-input" id="divrec-stock" type="text" placeholder="종목 검색 — 예: 삼성, 005930, NVDA" autocomplete="off" oninput="divRecSearchInput()" onfocus="divRecSearchInput()">
+            <input class="nv2-input" id="divrec-stock" type="text" placeholder="종목 검색 — 예: 삼성, 엔비디아, NVDA" autocomplete="off" oninput="divRecSearchInput()" onfocus="divRecSearchInput()">
             <div class="nv2-candidates" id="divrec-candidates" style="display:none;"></div>
           </div>
           <div class="nv2-selected" id="divrec-selected"></div>
@@ -1325,7 +1325,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
           <div class="nv2-form-title" id="nv2-form-title">종목 추가</div>
           <div class="nv2-form-grid">
             <div class="nv2-search-wrap">
-              <input class="nv2-input" id="nv2-stock-search" type="text" placeholder="종목 검색 — 예: 삼성, 005930, NVDA" autocomplete="off" oninput="nv2SearchInput()" onfocus="nv2SearchInput()">
+              <input class="nv2-input" id="nv2-stock-search" type="text" placeholder="종목 검색 — 예: 삼성, 엔비디아, NVDA" autocomplete="off" oninput="nv2SearchInput()" onfocus="nv2SearchInput()">
               <div class="nv2-candidates" id="nv2-candidates" style="display:none;"></div>
               <div class="nv2-selected" id="nv2-selected-stock"></div>
             </div>
@@ -1510,7 +1510,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  자산관리 페이지 (nv3) — 직접입력 계좌관리 배포판
+//  자산관리 페이지 (nv4) — 직접입력 계좌관리 배포판
 //  · 계좌·종목·일별 자산 기록은 이 브라우저의 localStorage에만 저장됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
@@ -1773,6 +1773,88 @@ function nv2SearchStocks(query,usItems){
     if(out.length>12) out.length=12;
   }
   return out;
+}
+
+// ── nv4: 서버 종목 검색 (한글명 미국 종목: 엔비디아→NVDA, 엔트로픽→ANT) ──
+//  · 로컬 후보를 즉시 보여주고, 디바운스 후 서버 결과를 병합한다.
+//  · 서버 실패/시간초과 시 조용히 로컬 결과만 유지한다.
+const nv2RemoteSearchState={nv2:{timer:null,seq:0},divrec:{timer:null,seq:0}};
+function nv2ShouldRemoteSearch(query){
+  const q=nv2CleanText(query);
+  if(!q) return false;
+  if(/[가-힣]/.test(q)) return true;
+  return q.length>=2;
+}
+function nv2NormalizeRemoteItems(items){
+  if(!Array.isArray(items)) return [];
+  const out=[], seen={};
+  items.forEach(function(raw){
+    const code=nv2CleanText(raw&&raw.code).toUpperCase();
+    const name=nv2CleanText(raw&&raw.name);
+    let market=nv2CleanText(raw&&raw.market).toUpperCase();
+    if(market!=='US'&&market!=='KR') market=/^[0-9A-Z]{6}$/.test(code)?'KR':'US';
+    if(!code||seen[code]) return;
+    seen[code]=1;
+    out.push({code:code,name:name||code,market:market});
+  });
+  return out;
+}
+function nv2MergeCandidates(local,remote,query){
+  const qn=nv2CleanText(query).replace(/\s+/g,'').toLowerCase();
+  const exact=[], restRemote=[];
+  (remote||[]).forEach(function(c){
+    if(String(c.name).replace(/\s+/g,'').toLowerCase()===qn) exact.push(c);
+    else restRemote.push(c);
+  });
+  const out=[], pos={};
+  function add(c){
+    const key=String(c.code).toUpperCase();
+    if(pos[key]!=null){
+      // 수동 티커 후보는 서버의 정식 종목명으로 교체한다
+      if(out[pos[key]].manual&&!c.manual) out[pos[key]]={code:c.code,name:c.name,market:c.market};
+      return;
+    }
+    if(out.length>=12) return;
+    pos[key]=out.length;
+    out.push(c.manual?{code:c.code,name:c.name,market:c.market,manual:true}:{code:c.code,name:c.name,market:c.market});
+  }
+  exact.forEach(add);
+  (local||[]).forEach(add);
+  restRemote.forEach(add);
+  return out;
+}
+function nv2CancelRemoteSearch(kind){
+  const st=nv2RemoteSearchState[kind];
+  if(!st) return;
+  st.seq++;
+  if(st.timer){ clearTimeout(st.timer); st.timer=null; }
+}
+function nv2ScheduleRemoteSearch(kind,query,localList,renderFn){
+  const st=nv2RemoteSearchState[kind];
+  if(!st) return false;
+  nv2CancelRemoteSearch(kind);
+  const q=nv2CleanText(query);
+  if(!nv2ShouldRemoteSearch(q)) return false;
+  const seq=st.seq;
+  st.timer=setTimeout(function(){
+    st.timer=null;
+    const url=SCRIPT_URL+'?type=search&q='+encodeURIComponent(q);
+    let req;
+    try{ req=(typeof fetchWithTimeout==='function')?fetchWithTimeout(url,6000):fetch(url); }
+    catch(e){ if(seq===st.seq) renderFn(localList,false); return; }
+    Promise.resolve(req)
+      .then(function(r){ if(!r||!r.ok) throw new Error('HTTP'); return r.json(); })
+      .then(function(j){
+        if(seq!==st.seq) return; // 오래된 응답 무시
+        if(!j||j.ok!==true) throw new Error('bad response');
+        renderFn(nv2MergeCandidates(localList,nv2NormalizeRemoteItems(j.items),q),false);
+      })
+      .catch(function(){
+        if(seq!==st.seq) return;
+        renderFn(localList,false); // 실패 시 로컬 결과 유지
+      });
+  },300);
+  return true;
 }
 function nv2Fx(){ return (typeof SD!=='undefined'&&SD&&SD.fxRate>0)?SD.fxRate:1300; }
 function nv2PriceOf(h,prices){
@@ -2220,11 +2302,18 @@ function nv2SearchInput(){
     const sel=document.getElementById('nv2-selected-stock');
     if(sel) sel.textContent='';
   }
-  if(!nv2CleanText(q)){ box.style.display='none'; box.innerHTML=''; return; }
+  if(!nv2CleanText(q)){ nv2CancelRemoteSearch('nv2'); box.style.display='none'; box.innerHTML=''; return; }
   try{ if(typeof loadUsHeatmap==='function') loadUsHeatmap(false); }catch(e){}
   const list=nv2SearchStocks(q);
+  const pending=nv2ScheduleRemoteSearch('nv2',q,list,function(merged){ nv2RenderCandidates(merged,false); });
+  nv2RenderCandidates(list,pending);
+}
+function nv2RenderCandidates(list,remotePending){
+  const box=document.getElementById('nv2-candidates');
+  if(!box) return;
   if(!list.length){
-    box.innerHTML='<div style="padding:11px 12px;color:var(--text-muted);font-size:13px;">검색 결과가 없습니다. 미국 종목은 티커를 그대로 입력하세요.</div>';
+    box.innerHTML='<div style="padding:11px 12px;color:var(--text-muted);font-size:13px;">'+(remotePending?'검색 중이에요…':'검색 결과가 없습니다. 미국 종목은 티커를 그대로 입력하세요.')+'</div>';
+    box._nv2List=[];
     box.style.display='block'; return;
   }
   box.innerHTML=list.map(function(c,i){
@@ -2237,6 +2326,7 @@ function nv2PickCandidate(i){
   const box=document.getElementById('nv2-candidates');
   const list=box?box._nv2List:null;
   if(!list||!list[i]) return;
+  nv2CancelRemoteSearch('nv2');
   nv2SelectedCandidate={code:list[i].code,name:list[i].name,market:list[i].market};
   const input=document.getElementById('nv2-stock-search');
   if(input) input.value=list[i].name+' ('+list[i].code+')';
@@ -2300,6 +2390,7 @@ function nv2DeleteHoldingUI(index){
   nv2AfterDataChange();
 }
 function nv2CancelEdit(){
+  nv2CancelRemoteSearch('nv2');
   nv2EditingIndex=-1; nv2SelectedCandidate=null;
   ['nv2-stock-search','nv2-holding-qty','nv2-holding-buy'].forEach(function(id){
     const el=document.getElementById(id); if(el) el.value='';
@@ -3135,11 +3226,18 @@ function divRecSearchInput(){
     const sel=document.getElementById('divrec-selected');
     if(sel) sel.textContent='';
   }
-  if(!nv2CleanText(q)){ box.style.display='none'; box.innerHTML=''; return; }
+  if(!nv2CleanText(q)){ nv2CancelRemoteSearch('divrec'); box.style.display='none'; box.innerHTML=''; return; }
   try{ if(typeof loadUsHeatmap==='function') loadUsHeatmap(false); }catch(e){}
   const list=nv2SearchStocks(q);
+  const pending=nv2ScheduleRemoteSearch('divrec',q,list,function(merged){ divRecRenderCandidates(merged,false); });
+  divRecRenderCandidates(list,pending);
+}
+function divRecRenderCandidates(list,remotePending){
+  const box=document.getElementById('divrec-candidates');
+  if(!box) return;
   if(!list.length){
-    box.innerHTML='<div style="padding:11px 12px;color:var(--text-muted);font-size:13px;">검색 결과가 없습니다. 종목명을 그대로 입력해도 기록할 수 있어요.</div>';
+    box.innerHTML='<div style="padding:11px 12px;color:var(--text-muted);font-size:13px;">'+(remotePending?'검색 중이에요…':'검색 결과가 없습니다. 종목명을 그대로 입력해도 기록할 수 있어요.')+'</div>';
+    box._divRecList=[];
     box.style.display='block'; return;
   }
   box.innerHTML=list.map(function(c,i){
@@ -3152,7 +3250,10 @@ function divRecPickCandidate(i){
   const box=document.getElementById('divrec-candidates');
   const list=box?box._divRecList:null;
   if(!list||!list[i]) return;
-  divRecCandidate={code:list[i].code,name:list[i].name};
+  nv2CancelRemoteSearch('divrec');
+  divRecCandidate={code:list[i].code,name:list[i].name,market:list[i].market};
+  const cur=document.getElementById('divrec-currency');
+  if(cur&&list[i].market) cur.value=list[i].market==='US'?'USD':'KRW';
   const input=document.getElementById('divrec-stock');
   if(input) input.value=list[i].name+' ('+list[i].code+')';
   const sel=document.getElementById('divrec-selected');
@@ -3234,6 +3335,7 @@ function divRecDeleteUI(id){
   divRecAfterChange();
 }
 function divRecCancelEdit(){
+  nv2CancelRemoteSearch('divrec');
   divRecEditingId=null; divRecCandidate=null;
   const date=document.getElementById('divrec-date');
   const stock=document.getElementById('divrec-stock');
