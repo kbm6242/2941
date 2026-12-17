@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>자산관리 nv3</title>
+<title>자산관리 페이지 by 봉봉 · nv3</title>
+<meta name="description" content="자산관리 페이지 — 직접입력 계좌관리">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +24,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .brand{padding:22px 18px 18px;border-bottom:1px solid var(--border);}
 .brand-icon{width:36px;height:36px;background:linear-gradient(135deg,#38bdf8,#a78bfa);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;box-shadow:0 0 20px rgba(56,189,248,.3);}
 .brand-title{font-size:17px;font-weight:700;line-height:1.4;}
+.ver-badge{display:inline-block;vertical-align:2px;margin-left:6px;padding:1px 7px;font-size:11px;font-weight:600;font-family:'DM Mono',monospace;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(56,189,248,.35);border-radius:999px;line-height:1.5;}
 .brand-sub{font-size:12px;color:var(--text-muted);margin-top:3px;font-family:'DM Mono',monospace;}
 .nav-section{padding:14px 10px 4px;}
 .nav-label{font-size:20px;font-weight:700;color:#fff;letter-spacing:1px;text-transform:uppercase;padding:0 8px;margin-bottom:4px;}
@@ -865,7 +867,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 <nav class="sidebar">
   <div class="brand">
     <div class="brand-icon">🏡</div>
-    <div class="brand-title">자산관리<br>페이지</div>
+    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv3</span></div>
     <div class="brand-sub">직접입력 계좌관리</div>
   </div>
   <div class="nav-section">
@@ -892,7 +894,6 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">nv3</span>
   </div>
 </nav>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
@@ -1509,7 +1510,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  자산관리 nv3 — 직접입력 계좌관리 배포판
+//  자산관리 페이지 (nv3) — 직접입력 계좌관리 배포판
 //  · 계좌·종목·일별 자산 기록은 이 브라우저의 localStorage에만 저장됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
@@ -1545,22 +1546,6 @@ function getFinanceUrl(name,code,market){
   if(c&&market==='KR') return 'https://www.google.com/finance/quote/'+encodeURIComponent(c)+':KRX';
   if(c&&market==='US') return 'https://www.google.com/finance/search?q='+encodeURIComponent(c);
   return clean?'https://www.google.com/finance/search?q='+encodeURIComponent(clean):null;
-}
-function cleanupLegacyLocalData(){
-  const exact=['sanine_snapshot_v1','sanine_daily_v3','sanine_divgoal_v1','sanine_rebal_targets_v1','sanine_fxbase_v1'];
-  try{
-    // 기존 사용자의 일반 설정(목표·리밸런싱·기준환율)만 새 키로 옮기고, 개인 자산 캐시는 버린다.
-    [['sanine_divgoal_v1','nv2_divgoal_v1'],['sanine_rebal_targets_v1','nv2_rebal_targets_v1'],['sanine_fxbase_v1','nv2_fxbase_v1']]
-      .forEach(function(pair){
-        const oldVal=localStorage.getItem(pair[0]);
-        if(oldVal!==null&&localStorage.getItem(pair[1])===null) localStorage.setItem(pair[1],oldVal);
-      });
-    exact.forEach(function(k){ localStorage.removeItem(k); });
-    for(let i=localStorage.length-1;i>=0;i--){
-      const k=localStorage.key(i);
-      if(k&&k.indexOf('sanine_hist_v1_')===0) localStorage.removeItem(k);
-    }
-  }catch(e){}
 }
 /* NV2_MODULE_START */
 // ══════════════════════════════════════════
@@ -5374,7 +5359,6 @@ setInterval(function(){
 },10*60*1000);
 
 // INIT
-cleanupLegacyLocalData();
 renderStartState();
 renderYearBtns();
 renderDivYearTabs();
