@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>자산관리 페이지 by 봉봉 · nv14</title>
+<title>자산관리 페이지 by 봉봉 · nv15</title>
 <meta name="description" content="자산관리 페이지 — 직접입력 계좌관리">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -930,7 +930,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .nv2-candidate:hover,.nv2-candidate:focus{background:var(--accent-dim);outline:none;}
 .nv2-candidate .cd{color:var(--text-muted);font-family:'DM Mono',monospace;font-size:12px;white-space:nowrap;}
 .nv2-selected{font-size:12px;color:var(--accent);margin-top:6px;min-height:18px;}
-.nv2-import{display:none;margin-top:12px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.nv2-import{display:none;margin-top:12px;scroll-margin-top:68px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;}
 .nv2-import.open{display:block;}
 .nv2-import textarea{width:100%;min-height:110px;resize:vertical;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:10px;font-family:'DM Mono',monospace;font-size:12px;outline:none;}
 .nv2-file{color:var(--text-sub);font-size:12px;max-width:100%;}
@@ -1018,7 +1018,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="brand-icon">🏡</div>
       <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="화이트모드로 전환" aria-pressed="false" title="화이트모드로 전환">🌙<span class="theme-toggle-label">다크</span></button>
     </div>
-    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv14</span></div>
+    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv15</span></div>
     <div class="brand-sub">직접입력 계좌관리</div>
   </div>
   <div class="nav-section">
@@ -1491,6 +1491,26 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         </div>
         <div class="nv2-sync-status" id="nv2-sync-status">연결 안 됨</div>
       </div>
+      <div class="nv2-import" id="nv2-import-panel">
+        <div class="nv2-form-title">백업 데이터 가져오기</div>
+        <textarea id="nv2-import-text" placeholder="내보낸 JSON을 붙여넣으세요" oninput="nv2ImportTextChanged()"></textarea>
+        <div class="nv2-import-modes" role="radiogroup" aria-label="가져오기 방식">
+          <label class="nv2-import-mode">
+            <input type="radio" name="nv2-import-mode" value="overwrite" onchange="nv2SetImportMode('overwrite',true)">
+            <span><b>덮어쓰기 (기존 데이터 전부 교체)</b><br>계좌·배당·자산 기록을 파일 내용으로 전부 바꿉니다.</span>
+          </label>
+          <label class="nv2-import-mode">
+            <input type="radio" name="nv2-import-mode" value="merge" checked onchange="nv2SetImportMode('merge',true)">
+            <span><b>합치기 (기존 기록 유지)</b><br>자산 기록은 날짜별로 합치고, 같은 날짜는 기존 기록을 유지합니다.</span>
+          </label>
+        </div>
+        <p class="nv2-import-warning" id="nv2-import-warning">합치기를 선택하면 자산 기록은 날짜별로 합쳐지고 같은 날짜는 기존 기록을 유지합니다. 파일에 계좌나 배당 기록이 있으면 해당 항목은 파일 내용으로 교체됩니다.</p>
+        <div class="nv2-row" style="margin-top:8px;">
+          <input class="nv2-file" id="nv2-import-file" type="file" accept="application/json,.json" onchange="nv2ImportFile(event)">
+          <button type="button" class="nv2-btn primary" id="nv2-import-apply" onclick="nv2ImportTextUI()">선택한 방식으로 적용</button>
+        </div>
+        <div class="nv2-import-status" id="nv2-import-status" aria-live="polite"></div>
+      </div>
       <div class="nv2-grand" id="nv2-grand"></div>
       <div class="nv2-group-cards" id="nv2-group-cards" style="display:none;"></div>
       <div class="nv2-group-manager" id="nv2-group-manager"></div>
@@ -1531,26 +1551,6 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
             <span style="font-size:12px;color:var(--text-muted);">국내 종목은 원화, 미국 종목은 달러 매입가로 입력하세요. 검색에 없는 미국 종목은 티커를 그대로 입력할 수 있어요.</span>
           </div>
         </div>
-      </div>
-      <div class="nv2-import" id="nv2-import-panel">
-        <div class="nv2-form-title">백업 데이터 가져오기</div>
-        <textarea id="nv2-import-text" placeholder="내보낸 JSON을 붙여넣으세요" oninput="nv2ImportTextChanged()"></textarea>
-        <div class="nv2-import-modes" role="radiogroup" aria-label="가져오기 방식">
-          <label class="nv2-import-mode">
-            <input type="radio" name="nv2-import-mode" value="overwrite" onchange="nv2SetImportMode('overwrite',true)">
-            <span><b>덮어쓰기 (기존 데이터 전부 교체)</b><br>계좌·배당·자산 기록을 파일 내용으로 전부 바꿉니다.</span>
-          </label>
-          <label class="nv2-import-mode">
-            <input type="radio" name="nv2-import-mode" value="merge" checked onchange="nv2SetImportMode('merge',true)">
-            <span><b>합치기 (기존 기록 유지)</b><br>자산 기록은 날짜별로 합치고, 같은 날짜는 기존 기록을 유지합니다.</span>
-          </label>
-        </div>
-        <p class="nv2-import-warning" id="nv2-import-warning">합치기를 선택하면 자산 기록은 날짜별로 합쳐지고 같은 날짜는 기존 기록을 유지합니다. 파일에 계좌나 배당 기록이 있으면 해당 항목은 파일 내용으로 교체됩니다.</p>
-        <div class="nv2-row" style="margin-top:8px;">
-          <input class="nv2-file" id="nv2-import-file" type="file" accept="application/json,.json" onchange="nv2ImportFile(event)">
-          <button type="button" class="nv2-btn primary" id="nv2-import-apply" onclick="nv2ImportTextUI()">선택한 방식으로 적용</button>
-        </div>
-        <div class="nv2-import-status" id="nv2-import-status" aria-live="polite"></div>
       </div>
       </div>
     </div>
@@ -1716,7 +1716,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  자산관리 페이지 (nv14) — 직접입력 계좌관리 배포판
+//  자산관리 페이지 (nv15) — 직접입력 계좌관리 배포판
 //  · 계좌·종목·일별 자산 기록은 이 브라우저에 저장되고, 동기화 코드를 연결하면 기기 간에 공유됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
@@ -3198,7 +3198,15 @@ function nv2ExportData(){
     const ta=document.getElementById('nv2-import-text');
     if(panel) panel.classList.add('open');
     if(ta) ta.value=text;
-    alert('다운로드가 막혀 아래 입력칸에 백업 JSON을 넣었습니다. 복사해 보관하세요.');
+    nv2OpenManager();
+    nv2ScrollImportIntoView();
+    alert('다운로드가 막혀 가져오기 입력칸에 백업 JSON을 넣었습니다. 복사해 보관하세요.');
+  }
+}
+function nv2ScrollImportIntoView(){
+  const panel=document.getElementById('nv2-import-panel');
+  if(panel&&panel.classList.contains('open')){
+    setTimeout(function(){ panel.scrollIntoView({behavior:'smooth',block:'start'}); },50);
   }
 }
 function nv2ToggleImport(){
@@ -3207,6 +3215,7 @@ function nv2ToggleImport(){
   if(panel) panel.classList.toggle('open');
   const ta=document.getElementById('nv2-import-text');
   nv2UpdateImportDefaultMode(ta?ta.value:'');
+  nv2ScrollImportIntoView();
 }
 function nv2ImportTextUI(){
   const ta=document.getElementById('nv2-import-text');
@@ -3268,7 +3277,8 @@ function nv2StartImport(){
   if(panel) panel.classList.add('open');
   const ta=document.getElementById('nv2-import-text');
   nv2UpdateImportDefaultMode(ta?ta.value:'');
-  setTimeout(function(){ const el=document.getElementById('nv2-import-text'); if(el){ el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'}); } },50);
+  nv2ScrollImportIntoView();
+  setTimeout(function(){ const el=document.getElementById('nv2-import-text'); if(el) el.focus({preventScroll:true}); },80);
 }
 
 /* NV6_SYNC_START */
