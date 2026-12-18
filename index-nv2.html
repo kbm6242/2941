@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>자산관리 페이지 by 봉봉 · nv13</title>
+<title>자산관리 페이지 by 봉봉 · nv14</title>
 <meta name="description" content="자산관리 페이지 — 직접입력 계좌관리">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -877,6 +877,28 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .nv2-group-members{font-size:12px;color:var(--text-muted);margin-bottom:8px;line-height:1.6;}
 .nv2-group-empty{color:var(--text-muted);font-size:13px;line-height:1.7;}
 .monthend-table th.monthend-group,.monthend-table td.monthend-group{background:var(--accent-dim);color:var(--text);font-weight:700;}
+/* nv14: 현재 그룹 상시 목록 · 자산 기록 관리 */
+.nv2-current-groups{margin:0 0 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px 12px;}
+.nv2-current-groups-title{font-size:12px;font-weight:800;color:var(--text-muted);margin-bottom:8px;}
+.nv2-current-group-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--border);}
+.nv2-current-group-row:first-of-type{border-top:0;}
+.nv2-current-group-name{font-weight:800;color:var(--text);}
+.nv2-current-group-members{flex:1 1 180px;color:var(--text-muted);font-size:12px;line-height:1.5;}
+.nv2-group-hint{margin:0 0 12px;padding:10px 12px;border:1px solid rgba(245,158,11,.45);border-radius:10px;background:rgba(245,158,11,.08);color:var(--text-sub);font-size:12px;line-height:1.65;}
+.snapshot-manager{margin-bottom:18px;}
+.snapshot-manager-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.snapshot-manager-title{font-size:15px;font-weight:800;color:var(--text);}
+.snapshot-manager-count{font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;}
+.snapshot-manager-head .nv2-btn{margin-left:auto;}
+.snapshot-manager-note{margin:8px 0 0;color:var(--text-muted);font-size:12px;line-height:1.65;}
+.snapshot-manager-body{margin-top:12px;border-top:1px solid var(--border);max-height:420px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.snapshot-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 2px;border-bottom:1px solid var(--border);font-size:13px;}
+.snapshot-date{font-family:'DM Mono',monospace;color:var(--text);font-weight:700;white-space:nowrap;}
+.snapshot-total{font-family:'DM Mono',monospace;color:var(--text-sub);white-space:nowrap;}
+.snapshot-meta{flex:1 1 160px;color:var(--text-muted);font-size:12px;line-height:1.5;}
+.snapshot-outlier{color:var(--gold);border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.08);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap;}
+.snapshot-empty{text-align:center;color:var(--text-muted);padding:24px 10px;font-size:13px;line-height:1.7;}
+@media(max-width:640px){.snapshot-manager-head .nv2-btn{margin-left:0}.snapshot-row{gap:7px}.snapshot-meta{flex-basis:100%}}
 .nv2-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 .nv2-input{min-height:38px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:14px;padding:7px 10px;outline:none;min-width:0;}
 .nv2-input:focus{border-color:var(--accent);}
@@ -912,6 +934,14 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .nv2-import.open{display:block;}
 .nv2-import textarea{width:100%;min-height:110px;resize:vertical;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:10px;font-family:'DM Mono',monospace;font-size:12px;outline:none;}
 .nv2-file{color:var(--text-sub);font-size:12px;max-width:100%;}
+.nv2-import-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;}
+.nv2-import-mode{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--border2);background:var(--surface);border-radius:10px;padding:11px 12px;cursor:pointer;color:var(--text-sub);font-size:13px;line-height:1.55;}
+.nv2-import-mode input{accent-color:var(--accent);width:17px;height:17px;margin:1px 0 0;flex:0 0 auto;}
+.nv2-import-mode b{color:var(--text);}
+.nv2-import-warning{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.65;color:var(--text-sub);background:var(--surface);border:1px solid var(--border);}
+.nv2-import-warning.danger{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.08);color:var(--text);}
+.nv2-import-status{min-height:18px;margin-top:8px;color:var(--accent);font-size:12px;line-height:1.6;}
+@media(max-width:640px){.nv2-import-modes{grid-template-columns:1fr;}}
 .nv2-sync{margin:0 0 14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;}
 .nv2-sync-note{margin:0 0 10px;color:var(--text-muted);font-size:12px;line-height:1.65;}
 .nv2-sync .nv2-input{flex:1 1 220px;}
@@ -988,7 +1018,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="brand-icon">🏡</div>
       <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="화이트모드로 전환" aria-pressed="false" title="화이트모드로 전환">🌙<span class="theme-toggle-label">다크</span></button>
     </div>
-    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv13</span></div>
+    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv14</span></div>
     <div class="brand-sub">직접입력 계좌관리</div>
   </div>
   <div class="nav-section">
@@ -1252,6 +1282,17 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="chart-wrap"><canvas id="trend-chart"></canvas></div>
     </div>
 
+    <!-- nv14: 잘못 기록된 날짜를 지울 수 있는 자산 기록 관리 -->
+    <div class="info-box snapshot-manager" id="snapshot-manager">
+      <div class="snapshot-manager-head">
+        <div class="snapshot-manager-title">🗂️ 자산 기록 관리</div>
+        <span class="snapshot-manager-count" id="snapshot-manager-count">기록 0개</span>
+        <button type="button" class="nv2-btn small" id="snapshot-manager-toggle" onclick="nv2ToggleSnapshotManager()" aria-expanded="false">펼치기</button>
+      </div>
+      <p class="snapshot-manager-note">그래프에 잘못 들어간 날짜가 있으면 펼쳐서 해당 날짜 기록만 삭제할 수 있어요. 삭제한 내용은 동기화에도 반영됩니다.</p>
+      <div class="snapshot-manager-body" id="snapshot-manager-body" style="display:none;"></div>
+    </div>
+
     <!-- ★ v141: 총수익 요약 — 그래프 아래 결론 자리 -->
     <div class="ret-fx-row ret-fx-single">
 <div class="ret-box">
@@ -1493,11 +1534,23 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       </div>
       <div class="nv2-import" id="nv2-import-panel">
         <div class="nv2-form-title">백업 데이터 가져오기</div>
-        <textarea id="nv2-import-text" placeholder="내보낸 JSON을 붙여넣으세요"></textarea>
+        <textarea id="nv2-import-text" placeholder="내보낸 JSON을 붙여넣으세요" oninput="nv2ImportTextChanged()"></textarea>
+        <div class="nv2-import-modes" role="radiogroup" aria-label="가져오기 방식">
+          <label class="nv2-import-mode">
+            <input type="radio" name="nv2-import-mode" value="overwrite" onchange="nv2SetImportMode('overwrite',true)">
+            <span><b>덮어쓰기 (기존 데이터 전부 교체)</b><br>계좌·배당·자산 기록을 파일 내용으로 전부 바꿉니다.</span>
+          </label>
+          <label class="nv2-import-mode">
+            <input type="radio" name="nv2-import-mode" value="merge" checked onchange="nv2SetImportMode('merge',true)">
+            <span><b>합치기 (기존 기록 유지)</b><br>자산 기록은 날짜별로 합치고, 같은 날짜는 기존 기록을 유지합니다.</span>
+          </label>
+        </div>
+        <p class="nv2-import-warning" id="nv2-import-warning">합치기를 선택하면 자산 기록은 날짜별로 합쳐지고 같은 날짜는 기존 기록을 유지합니다. 파일에 계좌나 배당 기록이 있으면 해당 항목은 파일 내용으로 교체됩니다.</p>
         <div class="nv2-row" style="margin-top:8px;">
           <input class="nv2-file" id="nv2-import-file" type="file" accept="application/json,.json" onchange="nv2ImportFile(event)">
-          <button type="button" class="nv2-btn primary" onclick="nv2ImportTextUI()">붙여넣은 데이터 적용</button>
+          <button type="button" class="nv2-btn primary" id="nv2-import-apply" onclick="nv2ImportTextUI()">선택한 방식으로 적용</button>
         </div>
+        <div class="nv2-import-status" id="nv2-import-status" aria-live="polite"></div>
       </div>
       </div>
     </div>
@@ -1663,7 +1716,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  자산관리 페이지 (nv13) — 직접입력 계좌관리 배포판
+//  자산관리 페이지 (nv14) — 직접입력 계좌관리 배포판
 //  · 계좌·종목·일별 자산 기록은 이 브라우저에 저장되고, 동기화 코드를 연결하면 기기 간에 공유됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
@@ -1845,6 +1898,30 @@ function nv2SnapshotGroupNames(snapshots,accounts){
   });
   return names;
 }
+function nv2HistoricalSnapshotGroupNames(snapshots,accounts){
+  const accs=Array.isArray(accounts)?accounts:(nv2Accounts||[]);
+  const current={};
+  nv2GroupNames(accs).forEach(function(g){ current[g]=1; });
+  return nv2SnapshotGroupNames(snapshots||nv2LoadSnapshots(),accs).filter(function(g){ return !current[g]; });
+}
+function nv2SnapshotOutlierDates(snapshots){
+  const list=nv2SanitizeSnapshots(snapshots||nv2LoadSnapshots());
+  const out={};
+  list.forEach(function(x,i){
+    const prev=list[i-1],next=list[i+1];
+    if(!prev||!next||!(prev.total>0)||!(next.total>0)||!(x.total>=0)) return;
+    const prevRatio=x.total/prev.total,nextRatio=x.total/next.total;
+    if((prevRatio<0.7||prevRatio>1.3)&&(nextRatio<0.7||nextRatio>1.3)) out[x.date]=1;
+  });
+  return out;
+}
+function nv2DeleteSnapshot(date,existing){
+  const target=String(date||'');
+  const list=nv2SanitizeSnapshots(existing||nv2LoadSnapshots());
+  const next=list.filter(function(x){ return x.date!==target; });
+  if(next.length===list.length) return {deleted:false,snapshots:list};
+  return {deleted:true,snapshots:nv2SaveSnapshots(next)};
+}
 function nv2SnapshotKeyGroup(key,accounts,groupNames){
   const accs=Array.isArray(accounts)?accounts:(nv2Accounts||[]);
   const groups=groupNames||nv2SnapshotGroupNames([],accs);
@@ -1981,11 +2058,12 @@ function nv2RecordSnapshot(date,total,principal,accounts,existing){
 }
 function nv2TrendPoints(period,snapshots){
   const list=nv2SanitizeSnapshots(snapshots||nv2LoadSnapshots());
-  if(period==='monthly'||period==='yearly'){
+  if(period==='yearly'){
     const byKey={};
-    list.forEach(function(x){ byKey[period==='monthly'?x.date.slice(0,7):x.date.slice(0,4)]=x; });
+    list.forEach(function(x){ byKey[x.date.slice(0,4)]=x; });
     return Object.keys(byKey).sort().map(function(k){ return byKey[k]; });
   }
+  // nv14: 월별 그래프도 시트 버전처럼 한 해의 일별 기록을 모두 그린다.
   return list;
 }
 function nv2MaybeRecordSnapshot(){
@@ -2603,6 +2681,70 @@ function nv2ApplyImportedAccounts(accounts){
   nv2EditingIndex=-1; nv2SelectedCandidate=null;
   nv2SaveAccounts();
 }
+// ── 가져오기 방식 (nv14): 덮어쓰기 vs 합치기 ──
+let nv2ImportMode='merge';
+let nv2ImportModeTouched=false;
+function nv2DefaultImportMode(payload){
+  return (payload&&Array.isArray(payload.accounts)&&payload.accounts.length)?'overwrite':'merge';
+}
+function nv2SetImportMode(mode,touched){
+  nv2ImportMode=(mode==='overwrite')?'overwrite':'merge';
+  if(touched) nv2ImportModeTouched=true;
+  if(typeof document!=='undefined'){
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="nv2-import-mode"]'),function(el){
+      el.checked=(el.value===nv2ImportMode);
+    });
+    const warning=document.getElementById('nv2-import-warning');
+    if(warning){
+      warning.className='nv2-import-warning'+(nv2ImportMode==='overwrite'?' danger':'');
+      warning.textContent=nv2ImportMode==='overwrite'
+        ? '⚠ 덮어쓰기를 선택하면 현재 계좌·배당 기록·자산 기록이 모두 지워지고 파일 내용으로 교체됩니다. 테스트 데이터도 남지 않습니다. 파일에 없는 항목은 빈 데이터가 됩니다.'
+        : '합치기를 선택하면 자산 기록은 날짜별로 합쳐지고 같은 날짜는 기존 기록을 유지합니다. 파일에 계좌나 배당 기록이 있으면 해당 항목은 파일 내용으로 교체됩니다.';
+    }
+  }
+  return nv2ImportMode;
+}
+function nv2SelectedImportMode(){
+  if(typeof document!=='undefined'){
+    const checked=document.querySelector('input[name="nv2-import-mode"]:checked');
+    if(checked) nv2ImportMode=(checked.value==='overwrite')?'overwrite':'merge';
+  }
+  return nv2ImportMode;
+}
+function nv2UpdateImportDefaultMode(text){
+  try{
+    const payload=nv2ParseImportPayload(text);
+    if(!nv2ImportModeTouched) nv2SetImportMode(nv2DefaultImportMode(payload),false);
+    return payload;
+  }catch(e){
+    nv2SetImportMode(nv2ImportMode,false);
+    return null;
+  }
+}
+function nv2ImportTextChanged(){
+  const ta=document.getElementById('nv2-import-text');
+  const status=document.getElementById('nv2-import-status');
+  if(status) status.textContent='';
+  nv2UpdateImportDefaultMode(ta?ta.value:'');
+}
+function nv2ApplyImportPayload(payload,mode){
+  const selected=(mode==='overwrite')?'overwrite':'merge';
+  if(selected==='overwrite'){
+    // 파일에 없는 항목까지 비워 기존 테스트 데이터가 남지 않게 한다.
+    nv2ApplyImportedAccounts(payload.accounts||[]);
+    nv2SaveDividends(payload.dividends||[]);
+    nv2SaveSnapshots(payload.snapshots||[]);
+  }else{
+    if(payload.accounts&&payload.accounts.length) nv2ApplyImportedAccounts(payload.accounts);
+    if(payload.dividends!==null&&payload.dividends!==undefined) nv2SaveDividends(payload.dividends);
+    if(payload.snapshots!==null&&payload.snapshots!==undefined){
+      nv2SaveSnapshots(nv2MergeSnapshots(nv2LoadSnapshots(),payload.snapshots));
+    }
+  }
+  nv2SnapshotManagerSig='';
+  nv2GroupManagerSig='';
+  return selected;
+}
 function nv2RefreshCalculations(){
   nv2RenderManager();
   if(typeof renderStartState==='function') renderStartState();
@@ -2707,13 +2849,31 @@ function nv2GroupChecksHtml(cls,checkedIds){
 function nv2RenderGroupManager(){
   const wrap=document.getElementById('nv2-group-manager');
   if(!wrap) return;
-  const sig=(nv2Accounts||[]).map(function(a){ return a.id+'|'+a.name+'|'+nv2GroupOf(a); }).join(';');
+  const historicalGroups=nv2HistoricalSnapshotGroupNames();
+  const sig=(nv2Accounts||[]).map(function(a){ return a.id+'|'+a.name+'|'+nv2GroupOf(a); }).join(';')
+    +'#'+historicalGroups.join('|');
   if(sig===nv2GroupManagerSig&&wrap.innerHTML) return;
   nv2GroupManagerSig=sig;
   const groups=nv2GroupNames();
   let html='<div class="nv2-form-title">👨‍👩‍👧 그룹 관리</div>'
-    +'<p class="nv2-group-note">그룹명을 정하고 계좌를 선택해 그룹을 만드세요. 그룹은 자산 추이 카드·보유종목·월말 자산 표에 바로 반영됩니다.</p>'
-    +'<div class="nv2-group-create"><input class="nv2-input" id="nv2-new-group-name" type="text" placeholder="새 그룹명 (예: 내자산)" autocomplete="off">'
+    +'<p class="nv2-group-note">그룹명을 정하고 계좌를 선택해 그룹을 만드세요. 그룹은 자산 추이 카드·보유종목·월말 자산 표에 바로 반영됩니다.</p>';
+  // nv14: 현재 그룹은 접힌 편집 영역과 무관하게 항상 먼저 보여준다.
+  html+='<div class="nv2-current-groups"><div class="nv2-current-groups-title">현재 그룹</div>';
+  if(!groups.length){
+    html+='<div class="nv2-group-empty">현재 계좌에 지정된 그룹이 없습니다.</div>';
+  }else{
+    groups.forEach(function(g,gi){
+      const members=nv2Accounts.filter(function(a){ return nv2GroupOf(a)===g; });
+      html+='<div class="nv2-current-group-row"><span class="nv2-current-group-name">'+escHtml(g)+'</span>'
+        +'<span class="nv2-current-group-members">'+members.map(function(a){ return escHtml(a.name); }).join(', ')+'</span>'
+        +'<button type="button" class="nv2-btn small danger" onclick="nv2DeleteGroupUI('+gi+')">삭제</button></div>';
+    });
+  }
+  html+='</div>';
+  if(historicalGroups.length){
+    html+='<p class="nv2-group-hint">과거 자산 기록에는 <b>'+historicalGroups.map(escHtml).join(', ')+'</b> 그룹명이 있지만, 현재 계좌에는 아직 같은 그룹이 지정되지 않았어요. 아래에서 같은 이름으로 그룹을 만들고 계좌를 선택하면 자산 추이 카드가 현재 금액 기준으로 바뀝니다.</p>';
+  }
+  html+='<div class="nv2-group-create"><input class="nv2-input" id="nv2-new-group-name" type="text" placeholder="새 그룹명 (예: 내자산)" autocomplete="off">'
     +'<button type="button" class="nv2-btn primary" onclick="nv2CreateGroupUI()">그룹 만들기</button></div>'
     +'<div class="nv2-group-checks" id="nv2-new-group-checks">'+nv2GroupChecksHtml('nv2-new-group-acc',[])+'</div>';
   if(!groups.length){
@@ -3045,25 +3205,35 @@ function nv2ToggleImport(){
   nv2OpenManager();
   const panel=document.getElementById('nv2-import-panel');
   if(panel) panel.classList.toggle('open');
+  const ta=document.getElementById('nv2-import-text');
+  nv2UpdateImportDefaultMode(ta?ta.value:'');
 }
 function nv2ImportTextUI(){
   const ta=document.getElementById('nv2-import-text');
   try{
     const payload=nv2ParseImportPayload(ta?ta.value:'');
+    if(!nv2ImportModeTouched) nv2SetImportMode(nv2DefaultImportMode(payload),false);
+    const mode=nv2SelectedImportMode();
     const parts=[];
     if(payload.accounts.length) parts.push(payload.accounts.length+'개 계좌');
     if(payload.dividends!==null) parts.push('배당 기록 '+payload.dividends.length+'건');
     if(payload.snapshots!==null) parts.push('자산 기록 '+payload.snapshots.length+'건');
-    const hasExisting=(payload.accounts.length&&nv2Accounts.length)
-      ||(payload.dividends!==null&&nv2Dividends.length);
-    if(hasExisting&&!confirm('현재 계좌·배당 데이터를 가져온 데이터('+parts.join(', ')+')로 덮어쓸까요? 자산 기록은 날짜별로 합쳐지며 같은 날짜는 현재 기록을 유지합니다.')) return;
-    if(payload.accounts.length) nv2ApplyImportedAccounts(payload.accounts);
-    if(payload.dividends!==null) nv2SaveDividends(payload.dividends);
-    if(payload.snapshots!==null) nv2SaveSnapshots(nv2MergeSnapshots(nv2LoadSnapshots(),payload.snapshots));
+    const existingSnapshots=nv2LoadSnapshots();
+    if(mode==='overwrite'){
+      const hasExisting=nv2Accounts.length||nv2Dividends.length||existingSnapshots.length;
+      if(hasExisting&&!confirm('덮어쓰기로 가져올까요?\n\n현재 계좌·배당 기록·자산 기록이 모두 지워지고 파일 내용('+parts.join(', ')+')으로 교체됩니다. 테스트 데이터도 남지 않으며, 동기화에도 교체된 상태가 저장됩니다.')) return;
+    }else{
+      const hasExisting=(payload.accounts.length&&nv2Accounts.length)
+        ||(payload.dividends!==null&&nv2Dividends.length);
+      if(hasExisting&&!confirm('합치기로 가져올까요?\n\n파일의 계좌·배당 데이터('+parts.join(', ')+')가 적용되고, 자산 기록은 날짜별로 합쳐지며 같은 날짜는 현재 기록을 유지합니다.')) return;
+    }
+    nv2ApplyImportPayload(payload,mode);
     nv2AfterDataChange();
     if(typeof renderHoldingsDiv==='function') renderHoldingsDiv();
     if(typeof renderHoldingsDivSum==='function') renderHoldingsDivSum();
-    alert('가져오기 완료: '+parts.join(', '));
+    const status=document.getElementById('nv2-import-status');
+    if(status) status.textContent='가져오기 완료: '+(mode==='overwrite'?'덮어쓰기':'합치기')+' · '+parts.join(', ');
+    alert('가져오기 완료: '+(mode==='overwrite'?'덮어쓰기':'합치기')+' · '+parts.join(', '));
   }catch(e){ alert('가져오기 실패: '+e.message); }
 }
 function nv2ImportFile(event){
@@ -3073,7 +3243,16 @@ function nv2ImportFile(event){
   reader.onload=function(){
     const ta=document.getElementById('nv2-import-text');
     if(ta) ta.value=String(reader.result||'');
-    nv2ImportTextUI();
+    nv2ImportModeTouched=false;
+    const payload=nv2UpdateImportDefaultMode(ta?ta.value:'');
+    const status=document.getElementById('nv2-import-status');
+    if(status){
+      status.textContent=payload
+        ? '파일을 불러왔어요. 가져오기 방식을 확인한 뒤 “선택한 방식으로 적용”을 눌러주세요.'
+        : '파일 내용을 읽지 못했어요. JSON 파일인지 확인해주세요.';
+    }
+    const apply=document.getElementById('nv2-import-apply');
+    if(apply) apply.focus();
   };
   reader.readAsText(file);
 }
@@ -3087,6 +3266,8 @@ function nv2StartImport(){
   if(typeof switchHoldings==='function') switchHoldings('all');
   const panel=document.getElementById('nv2-import-panel');
   if(panel) panel.classList.add('open');
+  const ta=document.getElementById('nv2-import-text');
+  nv2UpdateImportDefaultMode(ta?ta.value:'');
   setTimeout(function(){ const el=document.getElementById('nv2-import-text'); if(el){ el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'}); } },50);
 }
 
@@ -3719,8 +3900,69 @@ function loadDailyEntries(){ return nv2LoadSnapshots(); }
 function updateDailyInfo(){
   const arr=nv2LoadSnapshots(),last=arr.slice(-1)[0];
   setEl('daily-count',arr.length+'개'+(last?' (최신: '+last.date+')':''));
+  if(typeof renderSnapshotManager==='function') renderSnapshotManager();
 }
 function calcTotalBuy(){ const t=nv2GrandTotals(); return t.buyKrw>0?t.buyKrw:null; }
+// ── 자산 기록 관리 (nv14): 날짜별 기록 확인/삭제 ──
+const NV2_SNAPSHOT_MANAGER_KEY='nv2_snapshot_manager_open';
+let nv2SnapshotManagerSig='';
+function nv2SnapshotManagerOpen(){
+  try{ return localStorage.getItem(NV2_SNAPSHOT_MANAGER_KEY)==='1'; }catch(e){ return false; }
+}
+function nv2ToggleSnapshotManager(){
+  try{ localStorage.setItem(NV2_SNAPSHOT_MANAGER_KEY,nv2SnapshotManagerOpen()?'0':'1'); }catch(e){}
+  renderSnapshotManager();
+}
+function renderSnapshotManager(){
+  const body=document.getElementById('snapshot-manager-body');
+  const count=document.getElementById('snapshot-manager-count');
+  const btn=document.getElementById('snapshot-manager-toggle');
+  if(!body&&!count&&!btn) return;
+  const list=nv2LoadSnapshots();
+  const outliers=nv2SnapshotOutlierDates(list);
+  const outlierCount=Object.keys(outliers).length;
+  const open=nv2SnapshotManagerOpen();
+  if(count) count.textContent='기록 '+list.length+'개'+(outlierCount?' · 확인 필요 '+outlierCount+'개':'');
+  if(btn){ btn.textContent=open?'접기':'펼치기'; btn.setAttribute('aria-expanded',open?'true':'false'); }
+  if(!body) return;
+  body.style.display=open?'':'none';
+  if(!open){ nv2SnapshotManagerSig=''; return; }
+  const sig=JSON.stringify(list);
+  if(sig===nv2SnapshotManagerSig&&body.innerHTML) return;
+  nv2SnapshotManagerSig=sig;
+  if(!list.length){
+    body.innerHTML='<div class="snapshot-empty">아직 자산 기록이 없습니다.</div>';
+    return;
+  }
+  body.innerHTML=list.slice().reverse().map(function(x){
+    const accountNames=x.accounts?Object.keys(x.accounts):[];
+    const meta=[];
+    if(x.principal>0) meta.push('원금 '+fmtFull(x.principal));
+    if(accountNames.length) meta.push(accountNames.join(', '));
+    return '<div class="snapshot-row"><span class="snapshot-date">'+escHtml(x.date)+'</span>'
+      +'<span class="snapshot-total">'+fmtFull(x.total)+'</span>'
+      +(outliers[x.date]?'<span class="snapshot-outlier" title="앞뒤 날짜와 30% 넘게 달라 확인이 필요해요">⚠ 확인 필요</span>':'')
+      +'<span class="snapshot-meta">'+escHtml(meta.join(' · '))+'</span>'
+      +'<button type="button" class="nv2-btn small danger" data-date="'+escHtml(x.date)+'" onclick="nv2DeleteSnapshotUI(this.dataset.date)">삭제</button></div>';
+  }).join('');
+}
+function nv2DeleteSnapshotUI(date){
+  const target=String(date||'');
+  const found=nv2LoadSnapshots().find(function(x){ return x.date===target; });
+  if(!found) return;
+  if(!confirm(target+' 자산 기록('+fmtFull(found.total)+')을 삭제할까요?\n그래프와 월말 자산 표에서 이 날짜 기록이 사라지고, 동기화에도 반영됩니다.')) return;
+  const result=nv2DeleteSnapshot(target);
+  if(!result.deleted) return;
+  nv2SnapshotManagerSig='';
+  nv2GroupManagerSig='';
+  updateDailyInfo();
+  if(typeof nv2RefreshCalculations==='function') nv2RefreshCalculations();
+  else{
+    if(typeof updateCards==='function') updateCards();
+    if(typeof renderTrend==='function') renderTrend();
+    if(typeof renderMonthEnd==='function') renderMonthEnd();
+  }
+}
 function toggleSeries(key){
   if(!Object.prototype.hasOwnProperty.call(seriesOn,key)) return;
   seriesOn[key]=!seriesOn[key];
@@ -3920,7 +4162,7 @@ function renderTrend(){
     setChartTitle(currentYear+'년 '+dailyViewMonth+'월 일별 자산 변화');
   }else if(currentPeriod==='monthly'){
     points=points.filter(function(x){ return x.date.slice(0,4)===String(currentYear); });
-    setChartTitle(currentYear+'년 월별 자산 변화');
+    setChartTitle(currentYear+'년 월별 자산 변화 (일별 추이)');
   }else{
     setChartTitle('연도별 자산 추이');
   }
@@ -3931,17 +4173,21 @@ function renderTrend(){
   }
   const trendGroups=nv2SnapshotGroupNames(points);
   renderTrendGroupChips(trendGroups);
-  const labels=points.map(function(x){
+  const labels=points.map(function(x,i){
     if(currentPeriod==='yearly') return x.date.slice(0,4)+'년';
-    if(currentPeriod==='monthly') return parseInt(x.date.slice(5,7),10)+'월';
+    if(currentPeriod==='monthly'){
+      const month=x.date.slice(0,7);
+      return (i===0||points[i-1].date.slice(0,7)!==month)?parseInt(x.date.slice(5,7),10)+'월':'';
+    }
     return parseInt(x.date.slice(5,7),10)+'.'+x.date.slice(8,10);
   });
+  const totalPointRadius=points.length>80?0:4;
   const dates=points.map(function(x){ return x.date; });
   const totalArr=points.map(function(x){ return x.total; });
   const buyArr=points.map(function(x){ return (x.principal>0)?x.principal:null; });
   let datasets;
   if(chartMode==='index'){
-    datasets=[{_key:'total',label:'내 자산',data:pctFromFirst(totalArr),borderColor:nv2ThemeColors().gold,backgroundColor:'transparent',borderWidth:2.5,pointRadius:4,pointHoverRadius:6,tension:0.35,spanGaps:true,hidden:!seriesOn.total}];
+    datasets=[{_key:'total',label:'내 자산',data:pctFromFirst(totalArr),borderColor:nv2ThemeColors().gold,backgroundColor:'transparent',borderWidth:2.5,pointRadius:totalPointRadius,pointHoverRadius:6,tension:0.35,spanGaps:true,hidden:!seriesOn.total}];
     trendGroups.forEach(function(g,i){
       if(!nv2TrendGroupVisible(g)) return;
       const arr=points.map(function(x){ return nv2SnapshotGroupValue(x,g); });
@@ -3960,7 +4206,7 @@ function renderTrend(){
     }
   }else{
     datasets=[
-      {_key:'total',label:'총자산',data:totalArr,borderColor:nv2ThemeColors().gold,backgroundColor:'transparent',borderWidth:2.5,pointRadius:4,pointHoverRadius:6,tension:0.35,spanGaps:false,hidden:!seriesOn.total}
+      {_key:'total',label:'총자산',data:totalArr,borderColor:nv2ThemeColors().gold,backgroundColor:'transparent',borderWidth:2.5,pointRadius:totalPointRadius,pointHoverRadius:6,tension:0.35,spanGaps:false,hidden:!seriesOn.total}
     ];
     if(buyArr.some(function(v){ return v!==null; })){
       datasets.push({_key:'buy',label:'총원금',data:buyArr,borderColor:'rgba(245,158,11,0.6)',backgroundColor:'transparent',borderWidth:1.5,borderDash:[5,4],pointRadius:0,pointHoverRadius:4,tension:0,spanGaps:true,hidden:!seriesOn.buy});
@@ -3983,13 +4229,16 @@ function renderTrend(){
       plugins:{legend:{display:true,position:'top',align:'end',labels:{color:tc.textSub,font:{size:12,family:'DM Mono, monospace'},padding:16,boxWidth:16,boxHeight:3,
         filter:function(item,data){ const ds=data&&data.datasets?data.datasets[item.datasetIndex]:null; return !!item.text&&!(ds&&ds.hidden); }}},
         tooltip:{backgroundColor:tc.sidebar,borderColor:tc.border,borderWidth:1,titleColor:tc.text,bodyColor:tc.textSub,padding:14,
-          callbacks:{label:function(c){
+          callbacks:{title:function(items){
+            const item=items&&items[0];
+            return item?(dates[item.dataIndex]||item.label||''):'';
+          },label:function(c){
             if(c.raw===null||c.raw===undefined) return null;
             return chartMode==='index'
               ? ' '+c.dataset.label+': '+(c.raw>0?'+':'')+Number(c.raw).toFixed(2)+'%'
               : ' '+c.dataset.label+': '+Number(c.raw).toLocaleString('ko-KR')+'원';
           }}}},
-      scales:{x:{ticks:{color:tc.textMuted,font:{size:13},maxRotation:0,autoSkip:true,maxTicksLimit:10},grid:{color:tc.surface}},
+      scales:{x:{ticks:{color:tc.textMuted,font:{size:13},maxRotation:0,autoSkip:currentPeriod!=='monthly',maxTicksLimit:10},grid:{color:tc.surface}},
         y:{ticks:{color:tc.textMuted,font:{size:13},callback:chartMode==='index'
           ?function(v){ return (v>0?'+':'')+Number(v).toFixed(1)+'%'; }
           :function(v){ const a=Math.abs(v); if(a>=100000000)return (v/100000000).toFixed(1)+'억'; if(a>=10000)return Math.round(v/10000).toLocaleString('ko-KR')+'만'; return Math.round(v).toLocaleString('ko-KR'); }},
