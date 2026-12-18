@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>자산관리 페이지 by 봉봉 · nv6</title>
+<title>자산관리 페이지 by 봉봉 · nv7</title>
 <meta name="description" content="자산관리 페이지 — 직접입력 계좌관리">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -871,7 +871,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 <nav class="sidebar">
   <div class="brand">
     <div class="brand-icon">🏡</div>
-    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv6</span></div>
+    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv7</span></div>
     <div class="brand-sub">직접입력 계좌관리</div>
   </div>
   <div class="nav-section">
@@ -1084,7 +1084,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
     <div class="daily-info" id="daily-info" style="display:none;">
       <span>📅 저장된 일별 기록:</span>
       <span style="font-family:'DM Mono',monospace;color:var(--accent);font-weight:700;" id="daily-count">0개</span>
-      <span style="font-size:12px;color:var(--text-muted);">· 방문할 때 오늘 기록이 자동 갱신됩니다</span>
+      <span style="font-size:12px;color:var(--text-muted);">· 동기화 연결 시 매일 아침 서버에서 자동 기록되고, 방문할 때도 오늘 기록이 갱신됩니다</span>
       <button class="refresh-btn" style="padding:4px 11px;" onclick="refreshPublicData(true)">오늘 기록 갱신</button>
     </div>
 
@@ -1309,7 +1309,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="nv2-status" id="nv2-status">직접입력 데이터를 불러오는 중…</div>
       <div class="nv2-sync" id="nv2-sync-panel">
         <div class="nv2-form-title">☁️ 기기 동기화</div>
-        <p class="nv2-sync-note">같은 코드를 폰/컴퓨터에 입력하면 같은 데이터를 봅니다. 코드를 아는 사람은 데이터를 볼 수 있으니 길게 정하세요. (6자 이상)</p>
+        <p class="nv2-sync-note">같은 코드를 폰/컴퓨터에 입력하면 같은 데이터를 봅니다. 코드를 아는 사람은 데이터를 볼 수 있으니 길게 정하세요. (6자 이상)<br>동기화를 연결하면 매일 아침 서버에서 자산 기록이 자동으로 쌓입니다.</p>
         <div class="nv2-row">
           <input class="nv2-input" id="nv2-sync-code" type="password" placeholder="동기화 코드 (6자 이상)" autocomplete="off" onkeydown="if(event.key==='Enter')nv2SyncConnect()">
           <button type="button" class="nv2-btn primary" id="nv2-sync-connect" onclick="nv2SyncConnect()">연결</button>
@@ -1527,7 +1527,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  자산관리 페이지 (nv6) — 직접입력 계좌관리 배포판
+//  자산관리 페이지 (nv7) — 직접입력 계좌관리 배포판
 //  · 계좌·종목·일별 자산 기록은 이 브라우저에 저장되고, 동기화 코드를 연결하면 기기 간에 공유됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
