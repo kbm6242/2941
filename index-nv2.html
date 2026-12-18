@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>자산관리 페이지 by 봉봉 · nv7</title>
+<title>자산관리 페이지 by 봉봉 · nv8</title>
 <meta name="description" content="자산관리 페이지 — 직접입력 계좌관리">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -871,7 +871,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 <nav class="sidebar">
   <div class="brand">
     <div class="brand-icon">🏡</div>
-    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv7</span></div>
+    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv8</span></div>
     <div class="brand-sub">직접입력 계좌관리</div>
   </div>
   <div class="nav-section">
@@ -1342,7 +1342,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
           <div class="nv2-form-title" id="nv2-form-title">종목 추가</div>
           <div class="nv2-form-grid">
             <div class="nv2-search-wrap">
-              <input class="nv2-input" id="nv2-stock-search" type="text" placeholder="종목 검색 — 예: 삼성, 엔비디아, NVDA" autocomplete="off" oninput="nv2SearchInput()" onfocus="nv2SearchInput()">
+              <input class="nv2-input" id="nv2-stock-search" type="text" placeholder="종목 검색 — 예: 삼성, 엔비디아, 금현물" autocomplete="off" oninput="nv2SearchInput()" onfocus="nv2SearchInput()">
               <div class="nv2-candidates" id="nv2-candidates" style="display:none;"></div>
               <div class="nv2-selected" id="nv2-selected-stock"></div>
             </div>
@@ -1527,7 +1527,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  자산관리 페이지 (nv7) — 직접입력 계좌관리 배포판
+//  자산관리 페이지 (nv8) — 직접입력 계좌관리 배포판
 //  · 계좌·종목·일별 자산 기록은 이 브라우저에 저장되고, 동기화 코드를 연결하면 기기 간에 공유됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
@@ -1560,6 +1560,7 @@ const dbgLog=[];
 function getFinanceUrl(name,code,market){
   const clean=String(name==null?'':name).replace(/\r/g,'').replace(/\s*\(.*?\)\s*$/,'').trim();
   const c=String(code==null?'':code).trim().toUpperCase();
+  if(c==='KRXGOLD') return null;
   if(c&&market==='KR') return 'https://www.google.com/finance/quote/'+encodeURIComponent(c)+':KRX';
   if(c&&market==='US') return 'https://www.google.com/finance/search?q='+encodeURIComponent(c);
   return clean?'https://www.google.com/finance/search?q='+encodeURIComponent(clean):null;
@@ -1595,6 +1596,23 @@ let nv2PriceBusy=false;
 let nv2PricesLoaded=false;
 let nv2LastRenderedAccountId=null;
 const NV2_SEARCH_PRIORITY={'005930':500,'000660':420,'005380':300,'000270':280,'035420':260,'035720':240,'373220':230,'207940':220,'006400':210,'068270':200};
+const NV2_GOLD_CANDIDATE={code:'KRXGOLD',name:'금현물 (KRX)',market:'KR'};
+function nv2GoldQueryScore(query){
+  const q=nv2CleanText(query), qn=q.replace(/\s+/g,'').toLowerCase(), qu=q.toUpperCase();
+  if(qn==='금현물'||qn==='krx금'||qn==='krx금현물'||qn==='금현물krx'||qu==='KRXGOLD') return 1200;
+  if(qn==='금현') return 1100;
+  if(qn.indexOf('금현물')===0) return 1000;
+  if(qu.length>=3&&'KRXGOLD'.indexOf(qu)===0) return 1050;
+  if(qn==='금') return 920;
+  return 0;
+}
+function nv2GoldIndexPrice(){
+  try{
+    const x=(SD.marketIndex||[]).find(function(v){ return v&&v.id==='krxgold'; });
+    const v=Number(x&&x.price);
+    return (isFinite(v)&&v>0)?v:null;
+  }catch(e){ return null; }
+}
 
 function nv2Id(){ return 'acc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8); }
 function nv2CleanText(v){ return String(v==null?'':v).replace(/\r/g,'').trim(); }
@@ -1605,6 +1623,7 @@ function nv2SanitizeHolding(h){
   const qty=Number(h.qty), buyPrice=Number(h.buyPrice);
   if(!code||!name||!isFinite(qty)||qty<=0||!isFinite(buyPrice)||buyPrice<0) return null;
   let market=String(h.market||'').toUpperCase();
+  if(code==='KRXGOLD') return {code:code,name:'금현물',market:'KR',qty:qty,buyPrice:buyPrice};
   if(market!=='KR'&&market!=='US') market=/^[0-9A-Z]{6}$/.test(code)?'KR':'US';
   return {code:code,name:name,market:market,qty:qty,buyPrice:buyPrice};
 }
@@ -1770,6 +1789,8 @@ function nv2SearchStocks(query,usItems){
   const qu=q.toUpperCase();
   const scored=[];
   function push(c,score){ if(score>0) scored.push({code:c.code,name:c.name,market:c.market,score:score}); }
+  const goldScore=nv2GoldQueryScore(q);
+  if(goldScore>0) push(NV2_GOLD_CANDIDATE,goldScore);
   nv2StockList().forEach(function(c){
     const nameN=c.name.replace(/\s+/g,'').toLowerCase();
     let score=0;
@@ -1805,7 +1826,7 @@ function nv2SearchStocks(query,usItems){
     if(!used[k]&&out.length<12){ used[k]=1; out.push({code:c.code,name:c.name,market:c.market}); }
   });
   const exact=out.some(function(c){ return c.code===qu; });
-  if(!exact&&/^[A-Za-z][A-Za-z0-9.\-]{0,9}$/.test(q)){
+  if(!exact&&goldScore===0&&/^[A-Za-z][A-Za-z0-9.\-]{0,9}$/.test(q)){
     out.unshift({code:qu,name:qu,market:'US',manual:true});
     if(out.length>12) out.length=12;
   }
@@ -1829,10 +1850,11 @@ function nv2NormalizeRemoteItems(items){
     const code=nv2CleanText(raw&&raw.code).toUpperCase();
     const name=nv2CleanText(raw&&raw.name);
     let market=nv2CleanText(raw&&raw.market).toUpperCase();
-    if(market!=='US'&&market!=='KR') market=/^[0-9A-Z]{6}$/.test(code)?'KR':'US';
+    if(code==='KRXGOLD') market='KR';
+    else if(market!=='US'&&market!=='KR') market=/^[0-9A-Z]{6}$/.test(code)?'KR':'US';
     if(!code||seen[code]) return;
     seen[code]=1;
-    out.push({code:code,name:name||code,market:market});
+    out.push({code:code,name:code==='KRXGOLD'?'금현물 (KRX)':(name||code),market:market});
   });
   return out;
 }
@@ -1855,6 +1877,8 @@ function nv2MergeCandidates(local,remote,query){
     pos[key]=out.length;
     out.push(c.manual?{code:c.code,name:c.name,market:c.market,manual:true}:{code:c.code,name:c.name,market:c.market});
   }
+  const goldLocal=(local||[]).find(function(c){ return String(c.code).toUpperCase()==='KRXGOLD'; });
+  if(goldLocal&&nv2GoldQueryScore(query)>=1000) add(goldLocal);
   exact.forEach(add);
   (local||[]).forEach(add);
   restRemote.forEach(add);
@@ -1897,7 +1921,14 @@ function nv2Fx(){ return (typeof SD!=='undefined'&&SD&&SD.fxRate>0)?SD.fxRate:13
 function nv2PriceOf(h,prices){
   const map=prices||nv2PriceCache.map||{};
   const v=Number(map[h.code]!=null?map[h.code]:map[String(h.code).toUpperCase()]);
-  return (isFinite(v)&&v>0)?v:null;
+  if(isFinite(v)&&v>0) return v;
+  if(String(h.code).toUpperCase()==='KRXGOLD') return nv2GoldIndexPrice();
+  return null;
+}
+function nv2HasCachedPrice(code,map){
+  const m=map||nv2PriceCache.map||{};
+  if(m[code]!=null&&Number(m[code])>0) return true;
+  return code==='KRXGOLD'&&nv2GoldIndexPrice()!==null;
 }
 function nv2HoldingCalc(h,prices,fx){
   const rate=(isFinite(Number(fx))&&Number(fx)>0)?Number(fx):nv2Fx();
@@ -1934,7 +1965,7 @@ function nv2GrandTotals(prices,fx){
 function nv2EnteredCodes(){
   const seen={}, out=[];
   (nv2Accounts||[]).forEach(function(a){ (a.holdings||[]).forEach(function(h){
-    const valid=(h.market==='KR'&&/^[0-9A-Z]{6}$/.test(h.code))||(h.market==='US'&&/^[A-Z][A-Z0-9.\-]{0,9}$/.test(h.code));
+    const valid=h.code==='KRXGOLD'||(h.market==='KR'&&/^[0-9A-Z]{6}$/.test(h.code))||(h.market==='US'&&/^[A-Z][A-Z0-9.\-]{0,9}$/.test(h.code));
     if(valid&&!seen[h.code]){ seen[h.code]=1; out.push(h.code); }
   }); });
   return out;
@@ -1942,7 +1973,7 @@ function nv2EnteredCodes(){
 function nv2EnteredUsTickers(){
   const seen={}, out=[];
   (nv2Accounts||[]).forEach(function(a){ (a.holdings||[]).forEach(function(h){
-    if(h.market==='US'&&h.qty>0&&!seen[h.code]){ seen[h.code]=1; out.push(h.code); }
+    if(h.market==='US'&&h.code!=='KRXGOLD'&&h.qty>0&&!seen[h.code]){ seen[h.code]=1; out.push(h.code); }
   }); });
   return out;
 }
@@ -2209,7 +2240,7 @@ function nv2RefreshPrices(force){
   const codes=nv2EnteredCodes();
   if(!codes.length){ nv2PricesLoaded=false; nv2RenderManager(); return Promise.resolve(false); }
   const fresh=(Date.now()-nv2PriceCache.at)<5*60*1000;
-  const allCached=codes.every(function(c){ return nv2PriceCache.map[c]!=null; });
+  const allCached=codes.every(function(c){ return nv2HasCachedPrice(c); });
   if(!force&&fresh&&allCached){ nv2PricesLoaded=true; nv2MaybeRecordSnapshot(); return Promise.resolve(true); }
   if(nv2PriceBusy) return Promise.resolve(false);
   nv2PriceBusy=true;
@@ -2226,20 +2257,20 @@ function nv2RefreshPrices(force){
       nv2PriceCache.map=next;
       nv2PriceCache.at=Date.now();
       nv2PriceCache.error=false;
-      nv2PriceCache.partial=codes.some(function(c){ return next[c]==null; });
+      nv2PriceCache.partial=codes.some(function(c){ return !nv2HasCachedPrice(c,next); });
       nv2PricesLoaded=true;
       return true;
     })
     .catch(function(){
-      nv2PricesLoaded=false;
-      nv2PriceCache.error=true;
+      nv2PricesLoaded=codes.length>0&&codes.every(function(c){ return nv2HasCachedPrice(c); });
+      nv2PriceCache.error=!nv2PricesLoaded;
       nv2PriceCache.partial=false;
       return false;
     })
     .then(function(ok){
       nv2PriceBusy=false;
       nv2RefreshCalculations();
-      if(ok) nv2MaybeRecordSnapshot();
+      if(ok||nv2PricesLoaded) nv2MaybeRecordSnapshot();
       return ok;
     });
 }
@@ -2299,7 +2330,7 @@ function nv2RenderManager(){
         const rate=(c.rate===null)?'—':((c.rate>0?'+':'')+c.rate.toFixed(2)+'%');
         const priceNote=(c.livePrice===null)?' <span style="color:var(--gold);font-size:11px;">매입가 표시</span>':'';
         return '<tr><td>'+escHtml(h.name)+'<span class="nv2-code">'+escHtml(h.code)+' · '+(h.market==='US'?'미국':'국내')+'</span></td>'+
-          '<td>'+Number(h.qty).toLocaleString('ko-KR')+'</td>'+
+          '<td>'+Number(h.qty).toLocaleString('ko-KR')+(h.code==='KRXGOLD'?' g':'')+'</td>'+
           '<td>'+nv2FmtNative(h.buyPrice,h.market)+'</td>'+
           '<td>'+nv2FmtNative(c.currentPrice,h.market)+priceNote+'</td>'+
           '<td>'+nv2FmtKrw(c.buyKrw)+'</td>'+
@@ -2343,6 +2374,7 @@ function nv2SearchInput(){
   const q=input.value;
   if(nv2SelectedCandidate&&q!==nv2SelectedCandidate.name+' ('+nv2SelectedCandidate.code+')'&&q!==nv2SelectedCandidate.code){
     nv2SelectedCandidate=null;
+    nv2UpdateHoldingUnitHints('');
     const sel=document.getElementById('nv2-selected-stock');
     if(sel) sel.textContent='';
   }
@@ -2366,12 +2398,20 @@ function nv2RenderCandidates(list,remotePending){
   box._nv2List=list;
   box.style.display='block';
 }
+function nv2UpdateHoldingUnitHints(code){
+  const qty=document.getElementById('nv2-holding-qty');
+  const buy=document.getElementById('nv2-holding-buy');
+  const gold=String(code||'').toUpperCase()==='KRXGOLD';
+  if(qty) qty.placeholder=gold?'보유수량 (g)':'보유수량';
+  if(buy) buy.placeholder=gold?'매입가 (원/g)':'매입가';
+}
 function nv2PickCandidate(i){
   const box=document.getElementById('nv2-candidates');
   const list=box?box._nv2List:null;
   if(!list||!list[i]) return;
   nv2CancelRemoteSearch('nv2');
   nv2SelectedCandidate={code:list[i].code,name:list[i].name,market:list[i].market};
+  nv2UpdateHoldingUnitHints(list[i].code);
   const input=document.getElementById('nv2-stock-search');
   if(input) input.value=list[i].name+' ('+list[i].code+')';
   const sel=document.getElementById('nv2-selected-stock');
@@ -2383,9 +2423,10 @@ function nv2CandidateFromInput(){
   const input=document.getElementById('nv2-stock-search');
   const q=input?nv2CleanText(input.value):'';
   if(!q) return null;
+  if(nv2GoldQueryScore(q)>=1000) return {code:'KRXGOLD',name:'금현물',market:'KR'};
   const list=nv2SearchStocks(q);
   const exact=list.find(function(c){ return c.code===q.toUpperCase()||c.name===q; });
-  if(exact) return {code:exact.code,name:exact.name,market:exact.market};
+  if(exact) return {code:exact.code,name:exact.code==='KRXGOLD'?'금현물':exact.name,market:exact.market};
   if(/^[A-Za-z][A-Za-z0-9.\-]{0,9}$/.test(q)) return {code:q.toUpperCase(),name:q.toUpperCase(),market:'US'};
   return null;
 }
@@ -2410,6 +2451,7 @@ function nv2EditHolding(index){
   const h=a.holdings[index];
   nv2EditingIndex=index;
   nv2SelectedCandidate={code:h.code,name:h.name,market:h.market};
+  nv2UpdateHoldingUnitHints(h.code);
   const search=document.getElementById('nv2-stock-search');
   const qty=document.getElementById('nv2-holding-qty');
   const buy=document.getElementById('nv2-holding-buy');
@@ -2436,6 +2478,7 @@ function nv2DeleteHoldingUI(index){
 function nv2CancelEdit(){
   nv2CancelRemoteSearch('nv2');
   nv2EditingIndex=-1; nv2SelectedCandidate=null;
+  nv2UpdateHoldingUnitHints('');
   ['nv2-stock-search','nv2-holding-qty','nv2-holding-buy'].forEach(function(id){
     const el=document.getElementById(id); if(el) el.value='';
   });
@@ -3587,7 +3630,7 @@ function divRecPickCandidate(i){
   const list=box?box._divRecList:null;
   if(!list||!list[i]) return;
   nv2CancelRemoteSearch('divrec');
-  divRecCandidate={code:list[i].code,name:list[i].name,market:list[i].market};
+  divRecCandidate={code:list[i].code,name:list[i].code==='KRXGOLD'?'금현물':list[i].name,market:list[i].market};
   const cur=document.getElementById('divrec-currency');
   if(cur&&list[i].market) cur.value=list[i].market==='US'?'USD':'KRW';
   const input=document.getElementById('divrec-stock');
@@ -3601,11 +3644,12 @@ function divRecStockFromInput(){
   const input=document.getElementById('divrec-stock');
   const q=input?nv2CleanText(input.value):'';
   if(!q) return null;
+  if(nv2GoldQueryScore(q)>=1000) return {code:'KRXGOLD',name:'금현물',market:'KR'};
   const m=q.match(/^(.*?)\s*\(([A-Za-z0-9.\-]{1,12})\)$/);
-  if(m) return {name:nv2CleanText(m[1])||m[2].toUpperCase(),code:m[2].toUpperCase()};
+  if(m) return m[2].toUpperCase()==='KRXGOLD'?{name:'금현물',code:'KRXGOLD',market:'KR'}:{name:nv2CleanText(m[1])||m[2].toUpperCase(),code:m[2].toUpperCase()};
   const list=nv2SearchStocks(q);
   const exact=list.find(function(c){ return c.code===q.toUpperCase()||c.name===q; });
-  if(exact) return {code:exact.code,name:exact.name};
+  if(exact) return {code:exact.code,name:exact.code==='KRXGOLD'?'금현물':exact.name,market:exact.market};
   if(/^[A-Za-z][A-Za-z0-9.\-]{0,9}$/.test(q)) return {code:q.toUpperCase(),name:q.toUpperCase()};
   return {code:'',name:q};
 }
@@ -3848,9 +3892,10 @@ function renderHoldingsAll(){
       const nameWithBadge = isZeroQty
         ? `${nameHtml} <span style="font-size:10px;background:#4a6480;color:#94afc8;padding:1px 6px;border-radius:3px;font-weight:700;vertical-align:middle;">정리됨</span>`
         : nameHtml;
+      const qtyText = item.qty.toLocaleString()+(item.code==='KRXGOLD'?' g':'');
       const qtyDisplay = isZeroQty
-        ? `<span style="color:var(--text-muted);">${item.qty.toLocaleString()}</span>`
-        : item.qty.toLocaleString();
+        ? `<span style="color:var(--text-muted);">${qtyText}</span>`
+        : qtyText;
       tr.innerHTML=`<td class="td-name">  ${nameWithBadge}</td><td class="td-qty">${qtyDisplay}</td><td class="td-price">${item.cur}</td><td class="td-price">${item.buy}</td><td class="td-price">${item.amt}</td><td class="${rateCls}">${item.rate}</td><td class="td-val">${item.val}</td>`;
       tbody.appendChild(tr);
     });
@@ -3887,9 +3932,9 @@ function fmtCur(n,cur){
   if(cur==='USD') return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   return '₩'+Math.round(n).toLocaleString('ko-KR');
 }
-function fmtQtySum(q){
+function fmtQtySum(q,code){
   if(q===null||q===undefined||isNaN(q)) return '—';
-  return Number.isInteger(q)?q.toLocaleString('ko-KR'):q.toFixed(2);
+  return (Number.isInteger(q)?q.toLocaleString('ko-KR'):q.toFixed(2))+(code==='KRXGOLD'?' g':'');
 }
 function buildHoldingsSummary(){
   const map={};
@@ -3969,7 +4014,7 @@ function renderHoldingsAllSum(){
     const rateCls=(r.rate===null)?'td-price':(r.rate>0?'td-rate-pos':(r.rate<0?'td-rate-neg':'td-price'));
     const tr=document.createElement('tr');
     tr.innerHTML='<td class="td-name">'+nameHtml+chips+'</td>'+
-      '<td class="td-qty">'+fmtQtySum(r.qty)+'</td>'+
+      '<td class="td-qty">'+fmtQtySum(r.qty,r.code)+'</td>'+
       '<td class="td-price">'+curHtml+'</td>'+
       '<td class="td-price">'+fmtCur(r.avg,r.currency)+'</td>'+
       '<td class="td-price">'+fmtCur(r.buy,r.currency)+'</td>'+
@@ -4227,6 +4272,7 @@ async function loadIndices(force){
     if(!data.length) throw new Error('지수 데이터 없음');
     SD.marketIndex=data;
     renderMarketIndex();
+    try{ if(typeof nv2RefreshCalculations==='function') nv2RefreshCalculations(); if(typeof nv2MaybeRecordSnapshot==='function') nv2MaybeRecordSnapshot(); }catch(e){}
     const el=document.getElementById('idx-update-time');
     if(el) el.textContent='공개 지수 데이터 '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'});
     return true;
@@ -4236,7 +4282,7 @@ async function loadIndices(force){
     if(!res.ok) throw new Error('HTTP '+res.status);
     const data=await res.json();
     const list=normalizeIndexPayload(data);
-    if(list.length){ SD.marketIndex=list; renderMarketIndex(); }
+    if(list.length){ SD.marketIndex=list; renderMarketIndex(); try{ if(typeof nv2RefreshCalculations==='function') nv2RefreshCalculations(); if(typeof nv2MaybeRecordSnapshot==='function') nv2MaybeRecordSnapshot(); }catch(e){} }
     else IDX_LIST.forEach(function(ix){ renderIdxCard(ix,null); });
     const el=document.getElementById('idx-update-time');
     if(el) el.textContent=data.updated?'업데이트 '+data.updated:'공개 지수 데이터';
@@ -5082,7 +5128,7 @@ function divCalQtyMap(){
   const entered={};
   (nv2Accounts||[]).forEach(function(a){
     (a.holdings||[]).forEach(function(h){
-      if(h.market==='US'&&h.qty>0) entered[h.code]=(entered[h.code]||0)+Number(h.qty);
+      if(h.market==='US'&&h.code!=='KRXGOLD'&&h.qty>0) entered[h.code]=(entered[h.code]||0)+Number(h.qty);
     });
   });
   return entered;
@@ -5203,6 +5249,7 @@ function loadRebalTargets(){
   try{ const o=JSON.parse(localStorage.getItem(REBAL_KEY)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; }
 }
 function itemAssetClass(it, accLabel){
+  if(it&&String(it.code||'').toUpperCase()==='KRXGOLD') return '금·기타';
   const acc=String(accLabel||'');
   if(/연금/.test(acc)) return '연금';
   const n=String((it&&it.name)||'');
