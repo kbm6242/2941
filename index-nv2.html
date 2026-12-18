@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv17</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv18</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -1039,7 +1039,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv17</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv18</span></div>
     </div>
   </div>
   <div class="nav-section">
@@ -1296,7 +1296,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="bench-chips" id="bench-chips" style="display:none;">
         <div class="bench-chip active" id="bench-sp500" onclick="toggleBenchmark('sp500')">S&amp;P 500</div>
         <div class="bench-chip" id="bench-nasdaq" onclick="toggleBenchmark('nasdaq')">나스닥 종합</div>
-        <div class="bench-chip" id="bench-kospi" onclick="toggleBenchmark('kospi')">코스피</div>
+        <div class="bench-chip active" id="bench-kospi" onclick="toggleBenchmark('kospi')">코스피</div>
       </div>
       <div class="bench-chips" id="trend-group-chips" style="display:none;"></div>
       <div class="chart-notice" id="chart-notice" style="display:none;"></div>
@@ -1737,7 +1737,9 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv17) — 직접입력 계좌관리 배포판
+//  봉미노 · 자산관리 페이지 by 권봉 (nv18) — 직접입력 계좌관리 배포판
+//  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
+//        시장 뉴스 브리핑(action=news), 카드 증감 기간별 기준(전일/전월말/작년말), 코스피 지수선 기본 표시.
 //  · 계좌·종목·일별 자산 기록은 이 브라우저에 저장되고, 동기화 코드를 연결하면 기기 간에 공유됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
@@ -1751,7 +1753,7 @@ let currentYear=actualYear,currentPage='trend',currentPeriod='daily'; // current
 let dailyViewMonth=KST_NOW.getUTCMonth()+1;
 let dailyMonthPicked=false;
 let trendChart=null,holdingsPage='all',holdingsView='byacc',chartMode='value';
-const benchOn={sp500:true,nasdaq:false,kospi:false};
+const benchOn={sp500:true,nasdaq:false,kospi:true}; // nv18: 코스피 선도 기본 표시
 const INDEX_META=[
   {key:'sp500', label:'S&P 500',  color:'#ef4444'},
   {key:'nasdaq',label:'나스닥 종합',color:'#0891b2'},
@@ -1945,8 +1947,7 @@ function nv2HistoricalSnapshotGroupNames(snapshots,accounts){
     if(!x||!x.accounts) return;
     Object.keys(x.accounts).forEach(function(key){
       if(seen[key]||current[key]||accNames[key]) return;
-      const isSubAccount=accs.some(function(a){ return key.indexOf(a.name+'·')===0; });
-      if(isSubAccount) return;
+      // nv18: 하위계좌 키(예: 보연씌계좌·미국주배당, 내계좌·미국배당계좌)도 병합 대상으로 보여준다.
       seen[key]=1; names.push(key);
     });
   });
@@ -2015,7 +2016,8 @@ function nv2SnapshotGroupValue(snapshot,group,accounts){
   const accs=Array.isArray(accounts)?accounts:(nv2Accounts||[]);
   const map=(snapshot&&snapshot.accounts)||null;
   if(!map) return null;
-  if(Object.prototype.hasOwnProperty.call(map,group)) return map[group];
+  // nv18: 계좌/하위계좌 키 합산을 우선한다. 그룹명 키는 그 키들이 없을 때만 쓴다.
+  // (과거 기록에 그룹명 키와 하위계좌 키가 섞이면 합계가 어긋나던 문제 수정)
   let sum=null;
   const represented={};
   accs.forEach(function(a){
@@ -2031,7 +2033,9 @@ function nv2SnapshotGroupValue(snapshot,group,accounts){
     });
     if(hit) sum=(sum===null?0:sum)+map[key];
   });
-  return sum;
+  if(sum!==null) return sum;
+  if(Object.prototype.hasOwnProperty.call(map,group)) return map[group];
+  return null;
 }
 function nv2MonthEndData(snapshots,accounts,todayStr){
   const list=nv2SanitizeSnapshots(snapshots||nv2LoadSnapshots());
@@ -2083,7 +2087,11 @@ function nv2MonthEndData(snapshots,accounts,todayStr){
       return {month:month,date:x.date,values:values,total:nv2SnapshotGroupValue(x,g,accs)};
     }));
     if(rows.some(function(r){ return r.total!==null; })){
-      groups.push({group:g,label:g,columns:columns,rows:rows});
+      // nv18: 전 기간 비어 있는 열은 숨긴다 (과거 이름/현재 이름 중복 열 정리)
+      const visibleColumns=columns.filter(function(key){
+        return rows.some(function(r){ return Object.prototype.hasOwnProperty.call(r.values,key); });
+      });
+      groups.push({group:g,label:g,columns:visibleColumns,rows:rows});
     }
   });
   // 그룹 없음: 그룹이 없는 계좌 키 + 매핑 안 되는 키
@@ -2108,10 +2116,16 @@ function nv2MonthEndData(snapshots,accounts,todayStr){
       return {month:month,date:x.date,values:values,total:sum};
     }));
     if(rows.some(function(r){ return r.total!==null; })){
-      groups.push({group:'',label:'그룹 없음',columns:looseCols,rows:rows});
+      const visibleLoose=looseCols.filter(function(key){
+        return rows.some(function(r){ return Object.prototype.hasOwnProperty.call(r.values,key); });
+      });
+      groups.push({group:'',label:'그룹 없음',columns:visibleLoose,rows:rows});
     }
   }
-  return {groupNames:groupNames,groups:groups,totalRows:totalRows,rows:totalRows};
+  const totalColumns=groupNames.filter(function(g){
+    return totalRows.some(function(r){ return r.groups[g]!==null&&r.groups[g]!==undefined; });
+  });
+  return {groupNames:groupNames,totalColumns:totalColumns,groups:groups,totalRows:totalRows,rows:totalRows};
 }
 function nv2LoadSnapshots(){
   try{ return nv2SanitizeSnapshots(JSON.parse(localStorage.getItem(NV2_SNAPSHOT_KEY)||'[]')); }
@@ -2149,10 +2163,10 @@ function nv2TrendPoints(period,snapshots){
   // nv14: 월별 그래프도 시트 버전처럼 한 해의 일별 기록을 모두 그린다.
   return list;
 }
-function nv2TrendPointRadius(period){
-  if(period==='daily') return 3;
-  if(period==='monthly') return 1.8;
-  return 3;
+function nv2TrendPointRadius(period,count){
+  // nv18: v148 방식 — 점이 60개를 넘으면 동그라미를 숨기고 선만, hover/터치 시 점 표시
+  if(period==='yearly') return 4;
+  return (Number(count)||0)<=60?4:0;
 }
 function nv2LiveTodaySnapshot(){
   if(typeof nv2PricesLoaded==='undefined'||!nv2PricesLoaded||!nv2HasHoldings()) return null;
@@ -2994,16 +3008,17 @@ function nv2RenderGroupManager(){
   }
   html+='</div>';
   if(historicalGroups.length){
-    html+='<div class="nv2-historical-groups"><div class="nv2-historical-title">과거 기록 그룹명 병합</div>'
-      +'<p class="nv2-historical-note">과거 자산 기록에만 남아 있는 이름입니다. 현재 그룹으로 병합하면 그래프 선과 월말 자산 표가 하나로 이어집니다.</p>';
+    html+='<div class="nv2-historical-groups"><div class="nv2-historical-title">과거 기록 이름 병합</div>'
+      +'<p class="nv2-historical-note">과거 자산 기록에만 남아 있는 이름입니다. 현재 그룹이나 계좌로 병합하면 그래프 선과 월말 자산 표가 하나로 이어집니다. 예: 보연씌계좌·미국주배당 → 계좌: 보연이 계좌</p>';
     historicalGroups.forEach(function(oldName,hi){
       html+='<div class="nv2-historical-row"><span class="nv2-historical-name">'+escHtml(oldName)+'</span>';
-      if(groups.length){
-        html+='<select id="nv2-historical-target-'+hi+'" aria-label="'+escHtml(oldName)+' 병합 대상 그룹">'
-          +groups.map(function(g){ return '<option value="'+escHtml(g)+'">'+escHtml(g)+'</option>'; }).join('')
+      if(groups.length||(nv2Accounts||[]).length){
+        html+='<select id="nv2-historical-target-'+hi+'" aria-label="'+escHtml(oldName)+' 병합 대상">'
+          +groups.map(function(g){ return '<option value="g:'+escHtml(g)+'">그룹: '+escHtml(g)+'</option>'; }).join('')
+          +(nv2Accounts||[]).map(function(a){ return '<option value="a:'+escHtml(a.name)+'">계좌: '+escHtml(a.name)+'</option>'; }).join('')
           +'</select><button type="button" class="nv2-btn primary" onclick="nv2MergeHistoricalGroupUI('+hi+')">병합</button>';
       }else{
-        html+='<span class="nv2-group-empty">먼저 아래에서 현재 그룹을 만들어 주세요.</span>';
+        html+='<span class="nv2-group-empty">먼저 계좌와 그룹을 만들어 주세요.</span>';
       }
       html+='</div>';
     });
@@ -3051,9 +3066,10 @@ function nv2RenameGroupUI(gi){
 function nv2MergeHistoricalGroupUI(hi){
   const oldName=nv2HistoricalSnapshotGroupNames()[hi];
   const select=document.getElementById('nv2-historical-target-'+hi);
-  const target=select?select.value:'';
+  const rawTarget=select?select.value:'';
+  const target=rawTarget.replace(/^[ga]:/,'');
   if(!oldName||!target) return;
-  if(!confirm('"'+oldName+'" 과거 기록을 "'+target+'" 그룹으로 병합할까요?')) return;
+  if(!confirm('"'+oldName+'" 과거 기록을 "'+target+'"'+(rawTarget.indexOf('a:')===0?' 계좌':' 그룹')+'으로 병합할까요?')) return;
   nv2MergeHistoricalGroupName(oldName,target);
   nv2GroupManagerSig='';
   nv2AfterDataChange();
@@ -3825,7 +3841,26 @@ let nv2TrendCardGroups=[];
 function nv2CardChangeText(val,buy){
   if(!(buy>0)) return {text:'원금 정보 없음',cls:'neutral'};
   const d=val-buy, pct=d/buy*100, sign=d>=0?'+':'';
-  return {text:sign+fmtK(d)+' ('+sign+pct.toFixed(1)+'%)',cls:d>=0?'up':'down'};
+  return {text:'원금 대비 '+sign+fmtK(d)+' ('+sign+pct.toFixed(1)+'%)',cls:d>=0?'up':'down'};
+}
+// nv18: 카드 증감 기준 (v150 방식) — 일별 전일 기록, 월별 전월 말일 기록, 년도별 작년 말일 기록
+function nv2CardBasis(period,snapshots,todayStr){
+  const list=nv2SanitizeSnapshots(snapshots||nv2LoadSnapshots());
+  const today=todayStr||((typeof kstDate==='function')?kstDate():new Date(Date.now()+9*3600*1000).toISOString().slice(0,10));
+  let cutoff,label;
+  if(period==='monthly'){ cutoff=today.slice(0,7)+'-01'; label='전월말 대비'; }
+  else if(period==='yearly'){ cutoff=today.slice(0,4)+'-01-01'; label='작년말 대비'; }
+  else { cutoff=today; label='전일 대비'; }
+  let base=null;
+  list.forEach(function(x){ if(x.date<cutoff) base=x; });
+  return {snapshot:base,label:label};
+}
+function nv2CardChangeVs(val,baseVal,label,buy){
+  if(baseVal!==null&&baseVal!==undefined&&baseVal>0){
+    const d=val-baseVal, pct=d/baseVal*100, sign=d>=0?'+':'';
+    return {text:label+' '+sign+fmtK(d)+' ('+sign+pct.toFixed(1)+'%)',cls:d>=0?'up':'down'};
+  }
+  return nv2CardChangeText(val,buy);
 }
 function toggleTrendGroupCard(i){
   const g=nv2TrendCardGroups[i];
@@ -3839,7 +3874,9 @@ function updateCards(){
   if(!wrap) return;
   const grand=nv2GrandTotals();
   const snaps=nv2LoadSnapshots();
-  const totalChg=nv2HasHoldings()?nv2CardChangeText(grand.valKrw,grand.buyKrw)
+  const basis=nv2CardBasis(typeof currentPeriod!=='undefined'?currentPeriod:'daily',snaps);
+  const totalChg=nv2HasHoldings()
+    ?nv2CardChangeVs(grand.valKrw,basis.snapshot?basis.snapshot.total:null,basis.label,grand.buyKrw)
     :{text:'종목을 입력하면 표시됩니다',cls:'neutral'};
   let html='<div class="card total card-total-row'+(seriesOn.total?' card-on':'')+'" id="card-total" onclick="toggleSeries(\'total\')">'
     +'<div class="card-label">🏠 우리집 총 자산 <span class="card-on-badge">ON</span><span class="card-off-badge">OFF</span>'
@@ -3857,7 +3894,14 @@ function updateCards(){
     // 그룹이 전혀 없으면 계좌별 카드로 보여준다 (선 토글은 없음)
     (nv2Accounts||[]).forEach(function(a,i){
       const t=nv2AccountTotals(a);
-      const chg=nv2CardChangeText(t.valKrw,t.buyKrw);
+      const baseMap=basis.snapshot?(basis.snapshot.accounts||{}):{};
+      let baseVal=Object.prototype.hasOwnProperty.call(baseMap,a.name)?baseMap[a.name]:null;
+      if(baseVal===null){
+        Object.keys(baseMap).forEach(function(key){
+          if(key.indexOf(a.name+'·')===0) baseVal=(baseVal===null?0:baseVal)+baseMap[key];
+        });
+      }
+      const chg=nv2CardChangeVs(t.valKrw,baseVal,basis.label,t.buyKrw);
       html+='<div class="card card-on" style="border-color:'+colors[i%colors.length]+'"><div class="card-label"><div class="card-dot" style="background:'+colors[i%colors.length]+'"></div>'
         +escHtml(a.name)+'</div><div class="card-value">'+fmtCard(t.valKrw)+'</div>'
         +'<div class="card-change '+chg.cls+'">'+escHtml(chg.text)+'</div></div>';
@@ -3872,7 +3916,7 @@ function updateCards(){
       let val,chg;
       if(b){
         val=b.valKrw;
-        chg=nv2CardChangeText(b.valKrw,b.buyKrw);
+        chg=nv2CardChangeVs(b.valKrw,basis.snapshot?nv2SnapshotGroupValue(basis.snapshot,g):null,basis.label,b.buyKrw);
       }else{
         // 현재 계좌에는 없고 과거 기록에만 있는 그룹: 최신 기록값 표시
         val=null;
@@ -3947,7 +3991,7 @@ function renderMonthEnd(){
     });
   });
   html+='<div class="monthend-group-title">전체 합계</div>';
-  html+=tableHtml(data.groupNames,data.totalRows,'자산합',function(row,name){
+  html+=tableHtml(data.totalColumns||data.groupNames,data.totalRows,'자산합',function(row,name){
     const v=row.groups?row.groups[name]:null;
     return '<td class="monthend-group">'+(v===null||v===undefined?'—':fmtFull(v))+'</td>';
   });
@@ -4338,7 +4382,7 @@ function renderTrend(){
     }
     return parseInt(x.date.slice(5,7),10)+'.'+x.date.slice(8,10);
   });
-  const pointRadius=nv2TrendPointRadius(currentPeriod);
+  const pointRadius=nv2TrendPointRadius(currentPeriod,points.length);
   const pointHoverRadius=Math.max(5,pointRadius+2);
   const dates=points.map(function(x){ return x.date; });
   const totalArr=points.map(function(x){ return x.total; });
@@ -4367,7 +4411,7 @@ function renderTrend(){
       {_key:'total',label:'총자산',data:totalArr,borderColor:nv2ThemeColors().gold,backgroundColor:'transparent',borderWidth:2.5,pointRadius:pointRadius,pointHoverRadius:pointHoverRadius,tension:0.35,spanGaps:false,hidden:!seriesOn.total}
     ];
     if(buyArr.some(function(v){ return v!==null; })){
-      datasets.push({_key:'buy',label:'총원금',data:buyArr,borderColor:'rgba(245,158,11,0.6)',backgroundColor:'transparent',borderWidth:1.5,borderDash:[5,4],pointRadius:pointRadius,pointHoverRadius:pointHoverRadius,tension:0,spanGaps:true,hidden:!seriesOn.buy});
+      datasets.push({_key:'buy',label:'총원금',data:buyArr,borderColor:'rgba(245,158,11,0.6)',backgroundColor:'transparent',borderWidth:1.5,borderDash:[5,4],pointRadius:0,pointHoverRadius:4,tension:0,spanGaps:true,hidden:!seriesOn.buy});
     }
     trendGroups.forEach(function(g,i){
       if(!nv2TrendGroupVisible(g)) return;
@@ -5327,21 +5371,20 @@ const IDX_LIST = [
 let idxLastLoad = 0;
 
 // ══════════════════════════════════════════
-//  시장 뉴스 (Google News RSS → Apps Script → 구글입력 데이터 → HTML)
+//  시장 뉴스 브리핑 (nv18: 아침 7:30·저녁 10시 요약 업로드 → action=news)
 // ══════════════════════════════════════════
 let mnLastLoad = 0;
 
-function newsFallbackHtml(label,query){
-  const url='https://news.google.com/search?q='+encodeURIComponent(query)+'&hl=ko&gl=KR&ceid=KR:ko';
-  return '<div class="mn-empty">'+escHtml(label)+' 뉴스를 자동으로 불러오지 못했습니다.<br>'
-    +'<a href="'+url+'" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Google 뉴스에서 보기 ↗</a></div>';
+function newsEmptyHtml(){
+  return '<div class="mn-empty">아직 업데이트된 브리핑이 없습니다.<br>아침 7시 30분·저녁 10시에 주요 뉴스를 요약해 업데이트합니다.</div>';
 }
 function normalizeNewsItems(raw){
   const list=Array.isArray(raw)?raw:[];
   return list.map(function(x){
-    if(Array.isArray(x)) return {title:x[1]||x[0]||'',date:x[2]||'',link:x[3]||''};
+    if(Array.isArray(x)) return {title:x[1]||x[0]||'',summary:x[2]||'',source:x[3]||'',link:x[4]||''};
     if(!x||typeof x!=='object') return null;
-    return {title:x.title||x.headline||x.name||'',date:x.date||x.publishedAt||x.time||'',link:x.link||x.url||''};
+    return {title:x.title||x.headline||x.name||'',summary:x.summary||x.desc||x.description||'',
+      source:x.source||x.publisher||'',link:x.link||x.url||'',date:x.date||x.publishedAt||x.time||''};
   }).filter(function(x){ return x&&String(x.title).trim(); });
 }
 async function loadMarketNews(force=false){
@@ -5353,16 +5396,19 @@ async function loadMarketNews(force=false){
   const updateEl=document.getElementById('mn-update-time');
   if(usGrid) usGrid.innerHTML='<div class="mn-empty">로딩 중...</div>';
   if(asiaGrid) asiaGrid.innerHTML='<div class="mn-empty">로딩 중...</div>';
-  function renderCards(grid,items,label,query){
+  function renderCards(grid,items){
     if(!grid) return;
-    if(!items.length){ grid.innerHTML=newsFallbackHtml(label,query); return; }
+    if(!items.length){ grid.innerHTML=newsEmptyHtml(); return; }
     grid.innerHTML='<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">'
       +items.slice(0,8).map(function(item,i){
-        const title=String(item.title).replace(/\s*-\s*[^-]+$/,'').trim();
         const safeLink=/^https?:\/\//i.test(String(item.link||''))?String(item.link):'';
-        const inner='<div style="flex:1;font-size:14px;font-weight:600;color:var(--text);line-height:1.55;">'+escHtml(title)+'</div>'
-          +'<div style="font-size:11px;color:var(--text-muted);font-family:\'DM Mono\',monospace;white-space:nowrap;min-width:82px;text-align:right;flex-shrink:0;">'+escHtml(item.date||'')+'</div>';
-        const style='display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:'+(i===Math.min(items.length,8)-1?'none':'1px solid var(--border)')+';color:var(--text);text-decoration:none;';
+        const meta=[item.source,item.date].filter(Boolean).join(' · ');
+        const inner='<div style="flex:1;">'
+          +'<div style="font-size:14px;font-weight:700;color:var(--text);line-height:1.55;">'+escHtml(item.title)+'</div>'
+          +(item.summary?'<div style="font-size:13px;color:var(--text-sub);line-height:1.6;margin-top:4px;">'+escHtml(item.summary)+'</div>':'')
+          +(meta?'<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">'+escHtml(meta)+(safeLink?' · 원문 보기 ↗':'')+'</div>':'')
+          +'</div>';
+        const style='display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:'+(i===Math.min(items.length,8)-1?'none':'1px solid var(--border)')+';color:var(--text);text-decoration:none;';
         return safeLink?'<a href="'+escHtml(safeLink)+'" target="_blank" rel="noopener" style="'+style+'">'+inner+'</a>'
           :'<div style="'+style+'">'+inner+'</div>';
       }).join('')+'</div>';
@@ -5371,21 +5417,18 @@ async function loadMarketNews(force=false){
     const res=await fetchWithTimeout(SCRIPT_URL+'?action=news&t='+Date.now(),12000);
     if(!res.ok) throw new Error('HTTP '+res.status);
     const j=await res.json();
-    const data=(j&&j.data&&typeof j.data==='object')?j.data:j;
-    let us=normalizeNewsItems(data&&(data.us||data.america||data.items));
-    let asia=normalizeNewsItems(data&&(data.asia||data.korea));
-    if(Array.isArray(data&&data.rows)){
-      us=normalizeNewsItems(data.rows.slice(1,6));
-      asia=normalizeNewsItems(data.rows.slice(6,11));
-    }
-    if(!us.length&&!asia.length) throw new Error('뉴스 데이터 없음');
-    if(updateEl) updateEl.textContent=(data&&data.updatedAt)||new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
-    renderCards(usGrid,us,'미국 시장','미국 증시');
-    renderCards(asiaGrid,asia,'아시아 시장','한국 증시 아시아 증시');
+    if(!j||j.ok===false) throw new Error('뉴스 브리핑 없음');
+    const data=(j.data&&typeof j.data==='object')?j.data:j;
+    const us=normalizeNewsItems(data&&(data.us||data.america));
+    const asia=normalizeNewsItems(data&&(data.asia||data.korea));
+    const updatedAt=(data&&data.updatedAt)||j.updatedAt||'';
+    if(updateEl) updateEl.textContent=updatedAt?('업데이트: '+updatedAt):'브리핑 시간에 업데이트됩니다';
+    renderCards(usGrid,us);
+    renderCards(asiaGrid,asia);
   }catch(e){
-    if(updateEl) updateEl.textContent='자동 불러오기 실패';
-    renderCards(usGrid,[],'미국 시장','미국 증시');
-    renderCards(asiaGrid,[],'아시아 시장','한국 증시 아시아 증시');
+    if(updateEl) updateEl.textContent='브리핑 시간에 업데이트됩니다';
+    renderCards(usGrid,[]);
+    renderCards(asiaGrid,[]);
   }
 }
 
