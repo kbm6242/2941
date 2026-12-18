@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv19</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv20</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -216,14 +216,21 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 /* MONTH-END ASSETS */
 .monthend-note{font-size:13px;color:var(--text-muted);line-height:1.65;margin:-4px 0 14px;}
 .monthend-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border:1px solid var(--border);border-radius:10px;}
-.monthend-table{width:100%;border-collapse:collapse;font-size:14px;font-family:'DM Mono',monospace;}
+.monthend-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;font-family:'DM Mono',monospace;}
 .monthend-table th,.monthend-table td{padding:11px 13px;border-top:1px solid var(--border);text-align:right;white-space:nowrap;color:var(--text-sub);}
 .monthend-table thead th{border-top:0;background:var(--surface2);color:var(--text-muted);font-size:13px;font-weight:700;}
 .monthend-table th:first-child,.monthend-table td:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--surface);}
 .monthend-table thead th:first-child{background:var(--surface2);z-index:2;}
 .monthend-table td.monthend-month{font-family:'Noto Sans KR',sans-serif;font-weight:800;color:var(--text);}
 .monthend-table td.monthend-total{color:var(--text);font-weight:800;}
+.monthend-table th:first-child{width:84px;}
 .monthend-table th.monthend-account,.monthend-table td.monthend-account{min-width:130px;}
+.monthend-table th.monthend-group-col,.monthend-table td.monthend-group-col{min-width:160px;}
+.monthend-table td.monthend-group-col{color:var(--text);font-weight:700;vertical-align:top;}
+.monthend-group-change{display:block;font-size:11px;font-weight:700;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.monthend-group-change.pos{color:var(--green);}
+.monthend-group-change.neg{color:var(--red);}
+.monthend-group-change.flat{color:var(--text-muted);}
 .monthend-table th.monthend-total-head,.monthend-table td.monthend-total{position:sticky;right:168px;z-index:1;width:150px;min-width:150px;max-width:150px;text-align:right;background:var(--surface);box-shadow:-8px 0 12px rgba(0,0,0,.12);}
 .monthend-table th.monthend-change-head,.monthend-table td.monthend-change{position:sticky;right:0;z-index:1;width:168px;min-width:168px;max-width:168px;text-align:right;background:var(--surface);}
 .monthend-table thead th.monthend-total-head,.monthend-table thead th.monthend-change-head{background:var(--surface2);z-index:2;}
@@ -238,12 +245,14 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .monthend-group-title{font-size:15px;font-weight:800;color:var(--text);margin:20px 0 8px;}
 .monthend-group-title:first-child{margin-top:2px;}
 @media(max-width:900px){
-  .monthend-table th.monthend-account,.monthend-table td.monthend-account{display:none;}
+  .monthend-table{min-width:0!important;}
+  .monthend-table th.monthend-account,.monthend-table td.monthend-account,.monthend-table th.monthend-group-col,.monthend-table td.monthend-group-col{display:none;}
   .monthend-table th.monthend-total-head,.monthend-table td.monthend-total{position:static;box-shadow:none;width:auto;min-width:0;max-width:none;}
   .monthend-table th.monthend-change-head,.monthend-table td.monthend-change{position:static;width:158px;min-width:158px;max-width:158px;}
 }
 @media(max-width:600px){
   .monthend-table{font-size:12px;}
+  .monthend-table th:first-child{width:56px;}
   .monthend-table th,.monthend-table td{padding:9px 10px;}
   .monthend-table th.monthend-change-head,.monthend-table td.monthend-change{width:146px;min-width:146px;max-width:146px;}
 }
@@ -1046,7 +1055,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv19</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv20</span></div>
     </div>
   </div>
   <div class="nav-section">
@@ -1346,7 +1355,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="page" id="page-monthend">
     <div class="info-box">
       <div class="info-box-hdr">🗓️ 월말 자산</div>
-      <div class="monthend-note">그룹별로 나눠 각 달 마지막 기록(마지막 영업일 기준) 금액과 전월 대비 증감을 보여줍니다. 이번 달은 월말이 지나야 표에 나타납니다. 넓은 화면에서는 계좌별 금액이 가로로 함께 보이고, 좁은 화면에서는 월·자산합계·증감만 보입니다. 동기화를 연결하면 매일 아침 서버에서 자동 기록되고, 방문할 때도 오늘 기록이 갱신됩니다.</div>
+      <div class="monthend-note">각 달 마지막 기록(마지막 영업일 기준)을 월·그룹별 금액·전체 합계·증감 한 표로 보여줍니다. 그룹 금액 아래 작은 숫자는 그 그룹의 전월 대비 증감입니다. 이번 달은 월말이 지나야 표에 나타납니다. 넓은 화면에서는 그룹 열이 가로로 함께 보이고, 좁은 화면에서는 월·전체 합계·증감만 보입니다. 동기화를 연결하면 매일 아침 서버에서 자동 기록되고, 방문할 때도 오늘 기록이 갱신됩니다.</div>
       <div id="monthend-wrap"></div>
     </div>
   </div>
@@ -1744,7 +1753,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv19) — 직접입력 계좌관리 배포판
+//  봉미노 · 자산관리 페이지 by 권봉 (nv20) — 직접입력 계좌관리 배포판
+//  nv20: 월말 자산 한 표 통합 — 월|그룹별 금액(아래 작은 증감)|전체 합계|증감, 좁은 화면은 그룹 열 숨김.
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
 //  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
 //        시장 뉴스 브리핑(action=news), 카드 증감 기간별 기준(전일/전월말/작년말), 코스피 지수선 기본 표시.
@@ -3965,44 +3975,53 @@ function renderMonthEnd(){
     wrap.innerHTML='<div class="monthend-empty">아직 완료된 달의 자산 기록이 없습니다.<br>계좌와 종목을 입력하고 동기화를 연결하면 매일 기록이 쌓이고, 월말이 지나면 월말 자산 표가 자동으로 만들어집니다.</div>';
     return;
   }
+  function changeText(change,changePct){
+    const sign=change>0?'+':'';
+    const pct=(changePct===null||changePct===undefined)?'':(' ('+sign+changePct.toFixed(2)+'%)');
+    return sign+fmtFull(change)+pct;
+  }
   function changeCell(row){
     if(row.change===null||row.change===undefined) return '<td class="monthend-change flat">—</td>';
     const cls=row.change>0?'pos':(row.change<0?'neg':'flat');
-    const sign=row.change>0?'+':'';
-    const pct=(row.changePct===null||row.changePct===undefined)?'':(' ('+sign+row.changePct.toFixed(2)+'%)');
-    return '<td class="monthend-change '+cls+'">'+sign+fmtFull(row.change)+pct+'</td>';
+    return '<td class="monthend-change '+cls+'">'+changeText(row.change,row.changePct)+'</td>';
   }
-  function tableHtml(columns,rows,totalLabel,cellFn){
-    let html='<div class="monthend-wrap"><table class="monthend-table"><thead><tr><th>월</th>'
-      +columns.map(function(name){ return '<th class="monthend-account">'+escHtml(name)+'</th>'; }).join('')
-      +'<th class="monthend-total-head">'+escHtml(totalLabel)+'</th><th class="monthend-change-head">증감</th></tr></thead><tbody>';
-    let lastYear='';
-    rows.forEach(function(row){
-      const year=row.month.slice(0,4), month=parseInt(row.month.slice(5,7),10);
-      if(year!==lastYear){
-        lastYear=year;
-        html+='<tr class="monthend-year"><td colspan="'+(columns.length+3)+'">'+year+'년</td></tr>';
+  // nv20: 현재 그룹을 열로 한 표에 통합한다. 그룹이 없으면 월|전체 합계|증감만.
+  const columns=(typeof nv2GroupNames==='function')?nv2GroupNames(nv2Accounts||[]):[];
+  const minWidth=columns.length?(84+columns.length*160+150+168):0;
+  let html='<div class="monthend-wrap"><table class="monthend-table monthend-combined" style="min-width:'+minWidth+'px"><thead><tr><th>월</th>'
+    +columns.map(function(name){ return '<th class="monthend-group-col">'+escHtml(name)+'</th>'; }).join('')
+    +'<th class="monthend-total-head">전체 합계</th><th class="monthend-change-head">증감</th></tr></thead><tbody>';
+  let lastYear='';
+  const prevGroup={};
+  data.totalRows.forEach(function(row){
+    const year=row.month.slice(0,4), month=parseInt(row.month.slice(5,7),10);
+    if(year!==lastYear){
+      lastYear=year;
+      html+='<tr class="monthend-year"><td colspan="'+(columns.length+3)+'">'+year+'년</td></tr>';
+    }
+    html+='<tr><td class="monthend-month" title="기준일 '+row.date+'">'+month+'월</td>';
+    columns.forEach(function(name){
+      const v=row.groups?row.groups[name]:null;
+      if(v===null||v===undefined){
+        html+='<td class="monthend-group-col">—</td>';
+        return;
       }
-      html+='<tr><td class="monthend-month" title="기준일 '+row.date+'">'+month+'월</td>';
-      columns.forEach(function(name){ html+=cellFn(row,name); });
-      html+='<td class="monthend-total">'+(row.total===null||row.total===undefined?'—':fmtFull(row.total))+'</td>';
-      html+=changeCell(row)+'</tr>';
+      let sub;
+      if(Object.prototype.hasOwnProperty.call(prevGroup,name)){
+        const change=v-prevGroup[name];
+        const cls=change>0?'pos':(change<0?'neg':'flat');
+        const pct=prevGroup[name]>0?change/prevGroup[name]*100:null;
+        sub='<span class="monthend-group-change '+cls+'">'+changeText(change,pct)+'</span>';
+      }else{
+        sub='<span class="monthend-group-change flat">—</span>';
+      }
+      prevGroup[name]=v;
+      html+='<td class="monthend-group-col">'+fmtFull(v)+sub+'</td>';
     });
-    return html+'</tbody></table></div>';
-  }
-  let html='';
-  data.groups.forEach(function(g){
-    html+='<div class="monthend-group-title">'+escHtml(g.label)+'</div>';
-    html+=tableHtml(g.columns,g.rows,g.group?g.label+' 합계':'합계',function(row,key){
-      return '<td class="monthend-account">'+(Object.prototype.hasOwnProperty.call(row.values,key)?fmtFull(row.values[key]):'—')+'</td>';
-    });
+    html+='<td class="monthend-total">'+(row.total===null||row.total===undefined?'—':fmtFull(row.total))+'</td>';
+    html+=changeCell(row)+'</tr>';
   });
-  html+='<div class="monthend-group-title">전체 합계</div>';
-  html+=tableHtml(data.totalColumns||data.groupNames,data.totalRows,'자산합',function(row,name){
-    const v=row.groups?row.groups[name]:null;
-    return '<td class="monthend-account monthend-group">'+(v===null||v===undefined?'—':fmtFull(v))+'</td>';
-  });
-  wrap.innerHTML=html;
+  wrap.innerHTML=html+'</tbody></table></div>';
 }
 function renderInfoTable(){
   const wrap=document.getElementById('info-table-wrap');
