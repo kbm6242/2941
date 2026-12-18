@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv30</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv31</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -42,7 +42,7 @@ function toggleTheme(){
   try{ if(typeof currentPage!=='undefined'&&currentPage==='cashflow'&&typeof renderCashflow==='function') renderCashflow(); }catch(e){}
 }
 document.addEventListener('DOMContentLoaded',nv2SyncThemeButton);
-/* nv30: 모바일 글자 크기 비율 — 첫 페인트 전에 저장값 적용 (기본 50%) */
+/* nv31: 모바일 글자 크기 비율 — 첫 페인트 전에 저장값 적용 (기본 50%) */
 function nv2FontScaleVal(){
   var v=0.5;
   try{var raw=parseFloat(localStorage.getItem('nv2_fontscale'));if(isFinite(raw))v=raw;}catch(e){}
@@ -1171,10 +1171,15 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .manage-hub-btn{padding:13px 14px;font-size:14px;}
 }
 
-/* nv30: 모바일 글자 크기 조절 + 폰트 추가 축소 + 티커/요약 표 수정 */
+/* nv31: 모바일 글자 크기 조절 + 폰트 추가 축소 + 티커/요약 표 수정 */
 .font-scale-ctl{display:none;}
 @media(max-width:900px){
   .main{zoom:var(--nv2-fontscale,0.5);} .sidebar{zoom:var(--nv2-fontscale,0.5);}
+  /* nv31: zoom으로 줄어든 사이드바가 자기 칸을 다 채우도록 폭·높이를 비율만큼 보상.
+     접힌 메뉴는 56px 칸을, 펼친 메뉴는 220px 칸을 그대로 차지해 본문과의 공백이 없고,
+     높이는 화면 전체(100dvh)를 채워 내용이 들어가면 스크롤이 생기지 않는다. */
+  .sidebar,.sidebar:not(.expanded):hover{width:calc(56px/var(--nv2-fontscale,0.5));height:calc(100dvh/var(--nv2-fontscale,0.5));min-height:calc(100dvh/var(--nv2-fontscale,0.5));overflow-y:auto;}
+  .sidebar.expanded,.sidebar.expanded:hover{width:calc(220px/var(--nv2-fontscale,0.5));}
   .font-scale-ctl{display:inline-flex;align-items:center;gap:2px;margin-left:auto;flex:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:2px;}
   .font-scale-ctl button{min-width:30px;min-height:28px;border:none;background:transparent;color:var(--text);font-size:15px;font-weight:800;cursor:pointer;border-radius:6px;font-family:'Noto Sans KR',sans-serif;}
   .font-scale-ctl button:active{background:var(--surface2);}
@@ -1218,7 +1223,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv30</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv31</span></div>
     </div>
     <button type="button" class="brand-manage-btn" id="nav-manage" onclick="openManageHub(this)"><span aria-hidden="true">⚙️</span><span class="brand-manage-label">관리</span></button>
   </div>
@@ -1961,8 +1966,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv30) — 직접입력 계좌관리 배포판
-//  nv30: 모바일 글자 크기 −/+ 버튼(휴대폰 전용, 저장), 모바일 폰트 추가 축소, 상단 티커 모바일 표시 수정, 계좌별 요약 표 줄바꿈 방지.
+//  봉미노 · 자산관리 페이지 by 권봉 (nv31) — 직접입력 계좌관리 배포판
+//  nv31: 모바일 글자 크기 −/+ 버튼(휴대폰 전용, 저장), 모바일 폰트 추가 축소, 상단 티커 모바일 표시 수정, 계좌별 요약 표 줄바꿈 방지.
 //  nv26: 종목 편집 화면 간소화(요약 카드·계좌 추가 행 숨김, 계좌 카드+종목 표+추가 폼만).
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
 //  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
