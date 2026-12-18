@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv26</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv27</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -409,7 +409,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .div-achieve-detail{font-size:13px;color:var(--text-muted);font-family:'DM Mono',monospace;white-space:nowrap;}
 
 @media(max-width:900px){
-  .sidebar{width:56px;transition:width .2s ease;overflow:visible;z-index:200;box-shadow:2px 0 16px rgba(0,0,0,.5);}
+  .sidebar{width:56px;transition:width .2s ease;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;height:100dvh;z-index:200;box-shadow:2px 0 16px rgba(0,0,0,.5);}
   .brand{padding:14px 10px;}
   .brand-head{flex-direction:column;align-items:center;}
   .brand-icon{margin-bottom:0;}
@@ -1127,6 +1127,30 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .manage-back-bar{margin-bottom:14px;}
 .acc-edit-btn{margin-left:10px;padding:4px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text-sub);font-size:12px;font-weight:800;cursor:pointer;font-family:'Noto Sans KR',sans-serif;vertical-align:middle;}
 .acc-edit-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* nv27: 모바일 폰트·관리 버튼 축소 + 사이드바 스크롤/본문 잠금 */
+@media(max-width:900px){
+  body.sidebar-open{overflow:hidden;}
+  .sidebar-overlay{touch-action:none;overscroll-behavior:contain;}
+  .brand{padding:14px 14px 12px;}
+  .brand-icon{width:32px;height:32px;font-size:18px;border-radius:9px;margin-bottom:7px;}
+  .brand-title{font-size:19px;}
+  .brand-sub{font-size:11px;}
+  .brand-by{font-size:11px;}
+  .theme-toggle{min-height:28px;padding:4px 8px;font-size:11px;}
+  .brand-manage-btn{min-height:32px;padding:5px 8px;margin-top:10px;font-size:12.5px;border-radius:8px;}
+  .nav-section{padding:10px 8px 2px;}
+  .nav-label{font-size:14px;letter-spacing:.5px;}
+  .nav-item{font-size:13.5px;padding:8px 10px;gap:7px;}
+  .sidebar:hover .nav-item,.sidebar.expanded .nav-item{padding:8px 12px;}
+  .nav-icon{font-size:13px;width:17px;}
+  .sub-item{font-size:13px;padding:7px 10px 7px 32px;}
+  .sidebar-footer{padding:10px 12px;font-size:11px;}
+  .topbar-title{font-size:17px;}
+  .hold-section-title{font-size:14.5px;}
+  .manage-title{font-size:17px;}
+  .manage-hub-btn{padding:13px 14px;font-size:14px;}
+}
 </style>
 </head>
 <body>
@@ -1142,7 +1166,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv26</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv27</span></div>
     </div>
     <button type="button" class="brand-manage-btn" id="nav-manage" onclick="openManageHub(this)"><span aria-hidden="true">⚙️</span><span class="brand-manage-label">관리</span></button>
   </div>
@@ -1880,7 +1904,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv26) — 직접입력 계좌관리 배포판
+//  봉미노 · 자산관리 페이지 by 권봉 (nv27) — 직접입력 계좌관리 배포판
+//  nv27: 모바일 수정(종목 편집 카드 상단 스크롤, 사이드바 자체 스크롤+본문 잠금, 모바일 폰트·관리 버튼 축소).
 //  nv26: 종목 편집 화면 간소화(요약 카드·계좌 추가 행 숨김, 계좌 카드+종목 표+추가 폼만).
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
 //  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
@@ -3275,7 +3300,7 @@ function openManageScreen(name){ switchPage('manage'); showManageScreen(name); }
 function nv2OpenAccountEditor(id){
   nv2SelectedAccountId=id; nv2EditingIndex=-1; nv2SelectedCandidate=null; manageReturnPage='holdings-all';
   switchPage('manage'); showManageScreen('holdings');
-  setTimeout(function(){ const el=document.getElementById('nv2-account-panel'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },60);
+  setTimeout(function(){ const el=document.getElementById('nv2-account-tabs')||document.getElementById('nv2-manager'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },60);
 }
 function nv2RenderManager(){
   const root=document.getElementById('nv2-manager');
@@ -5802,11 +5827,13 @@ function toggleMobileSidebar(){
   var sb=document.querySelector('.sidebar'), ov=document.getElementById('sidebar-overlay');
   var open=sb.classList.toggle('expanded');
   if(ov) ov.classList.toggle('show', open);
+  document.body.classList.toggle('sidebar-open', open); // nv27: 메뉴 열리면 뒤 본문 스크롤 잠금
 }
 function closeMobileSidebar(){
   var sb=document.querySelector('.sidebar'), ov=document.getElementById('sidebar-overlay');
   if(sb) sb.classList.remove('expanded');
   if(ov) ov.classList.remove('show');
+  document.body.classList.remove('sidebar-open');
 }
 // ★ v144: 터치에서 왼쪽 탭 첫 탭은 사이드바 펼치기 (사파리 원래 동작: 탭→펼침, 메인 탭→닫힘)
 // 캡처 단계에서 가로채야 inline onclick(페이지 이동)보다 먼저 동작한다.
@@ -5822,6 +5849,7 @@ function closeMobileSidebar(){
     if(!nav) return;
     e.preventDefault(); e.stopPropagation();
     sb.classList.add('expanded');
+    document.body.classList.add('sidebar-open');
     var ov=document.getElementById('sidebar-overlay');
     if(ov) ov.classList.add('show');
     if(nav.id==='nav-holdings'||nav.id==='nav-assetmgmt'){ // 하위 메뉴 탭이면 세부 메뉴도 함께 펼친다
