@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>자산관리 페이지 by 봉봉 · nv12</title>
+<title>자산관리 페이지 by 봉봉 · nv13</title>
 <meta name="description" content="자산관리 페이지 — 직접입력 계좌관리">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -859,6 +859,23 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .nv2-group-card .k{font-size:12px;color:var(--text-muted);font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .nv2-group-card .v{font-size:17px;font-weight:800;font-family:'DM Mono',monospace;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .nv2-group-card .s{font-size:11px;color:var(--text-muted);margin-top:3px;font-family:'DM Mono',monospace;}
+/* nv13: 계좌관리 접기 · 그룹 관리 · 추이 카드 */
+.card-off-badge{font-size:10px;background:var(--surface2);color:var(--text-muted);border:1px solid var(--border2);padding:1px 6px;border-radius:3px;font-weight:700;}
+.card:not(.card-on){opacity:.62;}
+.card.card-on .card-off-badge{display:none;}
+.nv2-group-manager{margin:0 0 14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.nv2-group-manager .nv2-form-title{margin-bottom:4px;}
+.nv2-group-note{margin:0 0 10px;color:var(--text-muted);font-size:12px;line-height:1.6;}
+.nv2-group-create{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.nv2-group-create .nv2-input{flex:1 1 180px;}
+.nv2-group-checks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.nv2-group-check{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border2);background:var(--surface);color:var(--text-sub);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;}
+.nv2-group-check input{accent-color:var(--accent);width:16px;height:16px;margin:0;}
+.nv2-group-row{border-top:1px solid var(--border);padding:12px 0 4px;}
+.nv2-group-row-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+.nv2-group-row-head .nv2-input{flex:1 1 160px;font-weight:800;}
+.nv2-group-members{font-size:12px;color:var(--text-muted);margin-bottom:8px;line-height:1.6;}
+.nv2-group-empty{color:var(--text-muted);font-size:13px;line-height:1.7;}
 .monthend-table th.monthend-group,.monthend-table td.monthend-group{background:var(--accent-dim);color:var(--text);font-weight:700;}
 .nv2-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 .nv2-input{min-height:38px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:14px;padding:7px 10px;outline:none;min-width:0;}
@@ -971,7 +988,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="brand-icon">🏡</div>
       <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="화이트모드로 전환" aria-pressed="false" title="화이트모드로 전환">🌙<span class="theme-toggle-label">다크</span></button>
     </div>
-    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv12</span></div>
+    <div class="brand-title">자산관리<br>페이지 <span style="font-size:12px;font-weight:400;color:var(--text-muted);">by 봉봉</span><span class="ver-badge">nv13</span></div>
     <div class="brand-sub">직접입력 계좌관리</div>
   </div>
   <div class="nav-section">
@@ -1223,7 +1240,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
           <div class="period-tab active" id="cmt-value" onclick="setChartMode('value')">금액 (₩)</div>
           <div class="period-tab" id="cmt-index" onclick="setChartMode('index')">지수 비교 (%)</div>
         </div>
-        <span class="chart-hint" id="chart-hint">총자산·총원금선은 카드에서 켜고 끌 수 있어요</span>
+        <span class="chart-hint" id="chart-hint">카드에서 총자산·그룹별 선과 원금선을 켜고 끌 수 있어요</span>
       </div>
       <div class="bench-chips" id="bench-chips" style="display:none;">
         <div class="bench-chip active" id="bench-sp500" onclick="toggleBenchmark('sp500')">S&amp;P 500</div>
@@ -1416,8 +1433,10 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
           <button type="button" class="nv2-btn" onclick="nv2RefreshPrices(true)">시세 새로고침</button>
           <button type="button" class="nv2-btn" onclick="nv2ExportData()">내보내기</button>
           <button type="button" class="nv2-btn" onclick="nv2ToggleImport()">가져오기</button>
+          <button type="button" class="nv2-btn" id="nv2-manager-toggle" onclick="nv2ToggleManager()" aria-expanded="false">펼치기</button>
         </div>
       </div>
+      <div id="nv2-manager-body" style="display:none;">
       <div class="nv2-status" id="nv2-status">직접입력 데이터를 불러오는 중…</div>
       <div class="nv2-sync" id="nv2-sync-panel">
         <div class="nv2-form-title">☁️ 기기 동기화</div>
@@ -1433,6 +1452,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       </div>
       <div class="nv2-grand" id="nv2-grand"></div>
       <div class="nv2-group-cards" id="nv2-group-cards" style="display:none;"></div>
+      <div class="nv2-group-manager" id="nv2-group-manager"></div>
       <div class="nv2-row">
         <input class="nv2-input" id="nv2-new-account" type="text" placeholder="새 계좌 이름" autocomplete="off" onkeydown="if(event.key==='Enter')nv2AddAccountUI()">
         <button type="button" class="nv2-btn primary" onclick="nv2AddAccountUI()">＋ 계좌 추가</button>
@@ -1478,6 +1498,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
           <input class="nv2-file" id="nv2-import-file" type="file" accept="application/json,.json" onchange="nv2ImportFile(event)">
           <button type="button" class="nv2-btn primary" onclick="nv2ImportTextUI()">붙여넣은 데이터 적용</button>
         </div>
+      </div>
       </div>
     </div>
     <div class="htable-wrap" id="hold-wrap-byacc">
@@ -1642,7 +1663,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  자산관리 페이지 (nv12) — 직접입력 계좌관리 배포판
+//  자산관리 페이지 (nv13) — 직접입력 계좌관리 배포판
 //  · 계좌·종목·일별 자산 기록은 이 브라우저에 저장되고, 동기화 코드를 연결하면 기기 간에 공유됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
@@ -2015,6 +2036,55 @@ function nv2SetAccountGroup(id,group){
   const g=nv2CleanText(group).slice(0,40);
   if(g) a.group=g; else delete a.group;
   nv2SaveAccounts(); return true;
+}
+// ── 그룹 관리 (nv13): 그룹 만들기/구성/이름변경/삭제 ──
+function nv2CreateGroup(name,accountIds){
+  const g=nv2CleanText(name).slice(0,40);
+  if(!g) return 0;
+  const ids=Array.isArray(accountIds)?accountIds:[];
+  let n=0;
+  (nv2Accounts||[]).forEach(function(a){
+    if(ids.indexOf(a.id)>=0){ a.group=g; n++; }
+  });
+  if(n) nv2SaveAccounts();
+  return n;
+}
+function nv2SetGroupMembers(name,accountIds){
+  const g=nv2CleanText(name).slice(0,40);
+  if(!g) return 0;
+  const ids=Array.isArray(accountIds)?accountIds:[];
+  let n=0;
+  (nv2Accounts||[]).forEach(function(a){
+    if(ids.indexOf(a.id)>=0){ a.group=g; n++; }
+    else if(nv2GroupOf(a)===g){ delete a.group; }
+  });
+  nv2SaveAccounts();
+  return n;
+}
+function nv2RenameGroup(oldName,newName){
+  const from=nv2CleanText(oldName).slice(0,40), to=nv2CleanText(newName).slice(0,40);
+  if(!from||!to||from===to) return 0;
+  let n=0;
+  (nv2Accounts||[]).forEach(function(a){
+    if(nv2GroupOf(a)===from){ a.group=to; n++; }
+  });
+  if(n) nv2SaveAccounts();
+  if(typeof nv2GroupFilter!=='undefined'&&nv2GroupFilter===from) nv2GroupFilter=to;
+  if(typeof nv2TrendGroupOn!=='undefined'&&Object.prototype.hasOwnProperty.call(nv2TrendGroupOn,from)){
+    nv2TrendGroupOn[to]=nv2TrendGroupOn[from]; delete nv2TrendGroupOn[from];
+  }
+  return n;
+}
+function nv2DeleteGroup(name){
+  const g=nv2CleanText(name).slice(0,40);
+  if(!g) return 0;
+  let n=0;
+  (nv2Accounts||[]).forEach(function(a){
+    if(nv2GroupOf(a)===g){ delete a.group; n++; }
+  });
+  if(n) nv2SaveAccounts();
+  if(typeof nv2GroupFilter!=='undefined'&&nv2GroupFilter===g) nv2GroupFilter=null;
+  return n;
 }
 function nv2DeleteAccount(id){
   const before=nv2Accounts.length;
@@ -2428,13 +2498,14 @@ function nv2DividendKrw(rec,fx){
 }
 function nv2DividendMonthly(year,records,fx){
   const y=parseInt(year,10)||new Date(Date.now()+9*3600*1000).getUTCFullYear();
-  const months=Array.from({length:12},function(_,i){ return {month:i+1,krw:0,usd:0,count:0,items:[]}; });
+  const months=Array.from({length:12},function(_,i){ return {month:i+1,krw:0,krwOnly:0,usd:0,count:0,items:[]}; });
   nv2SanitizeDividends(Array.isArray(records)?records:nv2Dividends).forEach(function(r){
     if(parseInt(r.date.slice(0,4),10)!==y) return;
     const m=parseInt(r.date.slice(5,7),10);
     if(!(m>=1&&m<=12)) return;
     months[m-1].krw+=nv2DividendKrw(r,fx);
     if(r.currency==='USD') months[m-1].usd+=Number(r.amount);
+    else months[m-1].krwOnly+=Number(r.amount)||0;
     months[m-1].count++;
     months[m-1].items.push(r);
   });
@@ -2448,6 +2519,7 @@ function nv2DividendAnnual(year,records,fx){
   return {
     months:months,
     totalKrw:months.reduce(function(s,m){ return s+m.krw; },0),
+    totalKrwOnly:months.reduce(function(s,m){ return s+(m.krwOnly||0); },0),
     totalUsd:months.reduce(function(s,m){ return s+m.usd; },0),
     count:months.reduce(function(s,m){ return s+m.count; },0)
   };
@@ -2488,15 +2560,18 @@ function nv2DividendSections(year,records,fx,accountOrder){
     return a.acc<b.acc?-1:(a.acc>b.acc?1:0);
   });
 }
-function nv2DividendGoal(totalKrw,goal,fx){
+function nv2DividendGoal(annual,goal){
+  // nv13 버그 수정: 달러 목표는 실제 달러 수령액만으로 비교한다.
+  // 전체 원화 환산액을 환율로 나눠 비교하면 원화 배당까지 달러로 둔갑해 달성률이 부풀려진다.
   const g=goal||{};
-  const rate=(fx&&fx>0)?fx:nv2Fx();
+  const a=(annual&&typeof annual==='object')?annual:{totalKrw:Number(annual)||0,totalUsd:0};
   if(Number(g.usd)>0){
-    const total=totalKrw/rate;
+    const total=Number(a.totalUsd)||0;
     return {mode:'USD',total:total,target:Number(g.usd),pct:total/Number(g.usd)*100};
   }
   if(Number(g.krw)>0){
-    return {mode:'KRW',total:totalKrw,target:Number(g.krw),pct:totalKrw/Number(g.krw)*100};
+    const total=Number(a.totalKrw)||0;
+    return {mode:'KRW',total:total,target:Number(g.krw),pct:total/Number(g.krw)*100};
   }
   return null;
 }
@@ -2598,12 +2673,106 @@ function nv2RefreshPrices(force){
       return ok;
     });
 }
+// ── 계좌관리 접기 (nv13): 평소에는 헤더만, 펼치기 버튼으로 연다 ──
+const NV2_MANAGER_KEY='nv2_manager_open';
+function nv2ManagerOpen(){
+  try{ return localStorage.getItem(NV2_MANAGER_KEY)==='1'; }catch(e){ return false; }
+}
+function nv2ApplyManagerState(){
+  const open=nv2ManagerOpen();
+  const body=document.getElementById('nv2-manager-body');
+  if(body) body.style.display=open?'':'none';
+  const btn=document.getElementById('nv2-manager-toggle');
+  if(btn){ btn.textContent=open?'접기':'펼치기'; btn.setAttribute('aria-expanded',open?'true':'false'); }
+  return open;
+}
+function nv2ToggleManager(){
+  try{ localStorage.setItem(NV2_MANAGER_KEY,nv2ManagerOpen()?'0':'1'); }catch(e){}
+  nv2ApplyManagerState();
+}
+function nv2OpenManager(){
+  try{ localStorage.setItem(NV2_MANAGER_KEY,'1'); }catch(e){}
+  nv2ApplyManagerState();
+}
+// ── 그룹 관리 UI (nv13) ──
+let nv2GroupManagerSig='';
+function nv2GroupChecksHtml(cls,checkedIds){
+  const checked=checkedIds||[];
+  if(!(nv2Accounts||[]).length) return '<span class="nv2-group-empty">계좌가 없습니다. 먼저 계좌를 추가하세요.</span>';
+  return nv2Accounts.map(function(a){
+    return '<label class="nv2-group-check"><input type="checkbox" class="'+cls+'" value="'+escHtml(a.id)+'"'
+      +(checked.indexOf(a.id)>=0?' checked':'')+'>'+escHtml(a.name)+'</label>';
+  }).join('');
+}
+function nv2RenderGroupManager(){
+  const wrap=document.getElementById('nv2-group-manager');
+  if(!wrap) return;
+  const sig=(nv2Accounts||[]).map(function(a){ return a.id+'|'+a.name+'|'+nv2GroupOf(a); }).join(';');
+  if(sig===nv2GroupManagerSig&&wrap.innerHTML) return;
+  nv2GroupManagerSig=sig;
+  const groups=nv2GroupNames();
+  let html='<div class="nv2-form-title">👨‍👩‍👧 그룹 관리</div>'
+    +'<p class="nv2-group-note">그룹명을 정하고 계좌를 선택해 그룹을 만드세요. 그룹은 자산 추이 카드·보유종목·월말 자산 표에 바로 반영됩니다.</p>'
+    +'<div class="nv2-group-create"><input class="nv2-input" id="nv2-new-group-name" type="text" placeholder="새 그룹명 (예: 내자산)" autocomplete="off">'
+    +'<button type="button" class="nv2-btn primary" onclick="nv2CreateGroupUI()">그룹 만들기</button></div>'
+    +'<div class="nv2-group-checks" id="nv2-new-group-checks">'+nv2GroupChecksHtml('nv2-new-group-acc',[])+'</div>';
+  if(!groups.length){
+    html+='<div class="nv2-group-empty">아직 그룹이 없습니다. 위에서 그룹명을 입력하고 계좌를 골라 만들어 보세요.</div>';
+  }else{
+    groups.forEach(function(g,gi){
+      const members=nv2Accounts.filter(function(a){ return nv2GroupOf(a)===g; });
+      html+='<div class="nv2-group-row"><div class="nv2-group-row-head">'
+        +'<input class="nv2-input" id="nv2-group-name-'+gi+'" type="text" value="'+escHtml(g)+'" autocomplete="off" aria-label="그룹명">'
+        +'<button type="button" class="nv2-btn" onclick="nv2RenameGroupUI('+gi+')">이름변경</button>'
+        +'<button type="button" class="nv2-btn" onclick="nv2SetGroupMembersUI('+gi+')">구성 적용</button>'
+        +'<button type="button" class="nv2-btn danger" onclick="nv2DeleteGroupUI('+gi+')">그룹 삭제</button></div>'
+        +'<div class="nv2-group-members">소속 계좌: '+members.map(function(a){ return escHtml(a.name); }).join(', ')+'</div>'
+        +'<div class="nv2-group-checks">'+nv2GroupChecksHtml('nv2-group-acc-'+gi,members.map(function(a){ return a.id; }))+'</div></div>';
+    });
+  }
+  wrap.innerHTML=html;
+}
+function nv2CheckedIds(cls){
+  return Array.prototype.slice.call(document.querySelectorAll('input.'+cls+':checked')).map(function(el){ return el.value; });
+}
+function nv2CreateGroupUI(){
+  const input=document.getElementById('nv2-new-group-name');
+  const name=input?input.value:'';
+  if(!nv2CleanText(name)){ alert('그룹명을 입력하세요.'); return; }
+  const ids=nv2CheckedIds('nv2-new-group-acc');
+  if(!ids.length){ alert('그룹에 넣을 계좌를 선택하세요.'); return; }
+  nv2CreateGroup(name,ids);
+  nv2AfterDataChange();
+}
+function nv2RenameGroupUI(gi){
+  const g=nv2GroupNames()[gi];
+  const input=document.getElementById('nv2-group-name-'+gi);
+  if(!g||!input) return;
+  if(!nv2CleanText(input.value)){ alert('그룹명을 입력하세요.'); return; }
+  nv2RenameGroup(g,input.value);
+  nv2AfterDataChange();
+}
+function nv2SetGroupMembersUI(gi){
+  const g=nv2GroupNames()[gi];
+  if(!g) return;
+  nv2SetGroupMembers(g,nv2CheckedIds('nv2-group-acc-'+gi));
+  nv2AfterDataChange();
+}
+function nv2DeleteGroupUI(gi){
+  const g=nv2GroupNames()[gi];
+  if(!g) return;
+  if(!confirm('"'+g+'" 그룹을 삭제할까요? 계좌와 종목은 그대로 남고 그룹만 풀립니다.')) return;
+  nv2DeleteGroup(g);
+  nv2AfterDataChange();
+}
 function nv2RenderManager(){
   const root=document.getElementById('nv2-manager');
   if(!root) return;
   const active=nv2HasHoldings();
   const view=(typeof holdingsView!=='undefined')?holdingsView:'byacc';
   root.style.display=(view==='byacc')?'block':'none';
+  nv2ApplyManagerState();
+  nv2RenderGroupManager();
   const holdingsWrap=document.getElementById('hold-wrap-byacc');
   if(holdingsWrap) holdingsWrap.style.display=(view==='byacc')?'block':'none';
   const status=document.getElementById('nv2-status');
@@ -2873,6 +3042,7 @@ function nv2ExportData(){
   }
 }
 function nv2ToggleImport(){
+  nv2OpenManager();
   const panel=document.getElementById('nv2-import-panel');
   if(panel) panel.classList.toggle('open');
 }
@@ -2908,10 +3078,12 @@ function nv2ImportFile(event){
   reader.readAsText(file);
 }
 function nv2StartAddAccount(){
+  nv2OpenManager();
   if(typeof switchHoldings==='function') switchHoldings('all');
   setTimeout(function(){ const el=document.getElementById('nv2-new-account'); if(el){ el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'}); } },50);
 }
 function nv2StartImport(){
+  nv2OpenManager();
   if(typeof switchHoldings==='function') switchHoldings('all');
   const panel=document.getElementById('nv2-import-panel');
   if(panel) panel.classList.add('open');
@@ -3192,6 +3364,7 @@ function nv2SyncDisconnect(){
   nv2SyncRenderStatus();
 }
 function nv2StartSync(){
+  nv2OpenManager();
   if(typeof switchHoldings==='function') switchHoldings('all');
   setTimeout(function(){
     const el=document.getElementById('nv2-sync-code');
@@ -3311,27 +3484,77 @@ function divUsdTotal(year){ return nv2DividendAnnual(year).totalUsd; }
 // ══════════════════════════════════════════
 //  카드
 // ══════════════════════════════════════════
+let nv2TrendCardGroups=[];
+function nv2CardChangeText(val,buy){
+  if(!(buy>0)) return {text:'원금 정보 없음',cls:'neutral'};
+  const d=val-buy, pct=d/buy*100, sign=d>=0?'+':'';
+  return {text:sign+fmtK(d)+' ('+sign+pct.toFixed(1)+'%)',cls:d>=0?'up':'down'};
+}
+function toggleTrendGroupCard(i){
+  const g=nv2TrendCardGroups[i];
+  if(g===undefined) return;
+  nv2TrendGroupOn[g]=!nv2TrendGroupVisible(g);
+  updateCards();
+  renderTrend();
+}
 function updateCards(){
   const wrap=document.getElementById('cards-top');
   if(!wrap) return;
   const grand=nv2GrandTotals();
   const snaps=nv2LoadSnapshots();
-  const today=(typeof kstDate==='function')?kstDate():'';
-  const prev=snaps.filter(function(x){ return x.date<today; }).slice(-1)[0]||null;
-  const chg=prev?fmtChg(grand.valKrw,prev.total):{text:nv2HasHoldings()?'오늘 첫 기록을 저장해요':'종목을 입력하면 표시됩니다',cls:'neutral'};
+  const totalChg=nv2HasHoldings()?nv2CardChangeText(grand.valKrw,grand.buyKrw)
+    :{text:'종목을 입력하면 표시됩니다',cls:'neutral'};
   let html='<div class="card total card-total-row'+(seriesOn.total?' card-on':'')+'" id="card-total" onclick="toggleSeries(\'total\')">'
-    +'<div class="card-label">🏠 총 자산 <span class="card-on-badge">ON</span>'
-    +'<button class="buy-btn'+(seriesOn.buy?' buy-on':'')+'" id="buy-badge-buy" onclick="event.stopPropagation();toggleSeries(\'buy\')">총원금선</button></div>'
+    +'<div class="card-label">🏠 우리집 총 자산 <span class="card-on-badge">ON</span><span class="card-off-badge">OFF</span>'
+    +'<button class="buy-btn'+(seriesOn.buy?' buy-on':'')+'" id="buy-badge-buy" onclick="event.stopPropagation();toggleSeries(\'buy\')">원금선</button></div>'
     +'<div class="card-value lg">'+(nv2HasHoldings()?fmtCard(grand.valKrw):'—')+'</div>'
-    +'<div class="card-change '+chg.cls+'">'+escHtml(chg.text)+'</div></div>';
-  const colors=['#38bdf8','#a78bfa','#f472b6','#34d399','#fbbf24','#fb7185','#22d3ee'];
-  (nv2Accounts||[]).forEach(function(a,i){
-    const t=nv2AccountTotals(a);
-    const rate=t.rate===null?'종목 없음':((t.rate>0?'+':'')+t.rate.toFixed(2)+'% · '+a.holdings.length+'종목');
-    html+='<div class="card card-on"><div class="card-label"><div class="card-dot" style="background:'+colors[i%colors.length]+'"></div>'
-      +escHtml(a.name)+'</div><div class="card-value">'+fmtCard(t.valKrw)+'</div>'
-      +'<div class="card-change '+((t.rate||0)>=0?'up':'down')+'">'+escHtml(rate)+'</div></div>';
-  });
+    +'<div class="card-change '+totalChg.cls+'">'+escHtml(totalChg.text)+'</div></div>';
+  // nv13: 계좌별 카드 → 그룹별 카드 (시트 버전처럼). 카드를 누르면 그래프 선이 켜지고 꺼진다.
+  const colors=['#38bdf8','#f472b6','#34d399','#a78bfa','#fb7185','#22d3ee','#fbbf24'];
+  const buckets=nv2GroupTotals();
+  const byGroup={};
+  buckets.forEach(function(b){ byGroup[b.group]=b; });
+  let cardGroups=nv2SnapshotGroupNames(snaps);
+  const hasUngrouped=buckets.some(function(b){ return b.group===''; });
+  if(!cardGroups.length&&!hasUngrouped){
+    // 그룹이 전혀 없으면 계좌별 카드로 보여준다 (선 토글은 없음)
+    (nv2Accounts||[]).forEach(function(a,i){
+      const t=nv2AccountTotals(a);
+      const chg=nv2CardChangeText(t.valKrw,t.buyKrw);
+      html+='<div class="card card-on" style="border-color:'+colors[i%colors.length]+'"><div class="card-label"><div class="card-dot" style="background:'+colors[i%colors.length]+'"></div>'
+        +escHtml(a.name)+'</div><div class="card-value">'+fmtCard(t.valKrw)+'</div>'
+        +'<div class="card-change '+chg.cls+'">'+escHtml(chg.text)+'</div></div>';
+    });
+    nv2TrendCardGroups=[];
+  }else{
+    if(hasUngrouped&&cardGroups.indexOf('')<0) cardGroups=cardGroups.concat(['']);
+    nv2TrendCardGroups=cardGroups;
+    cardGroups.forEach(function(g,i){
+      const color=colors[i%colors.length];
+      const b=byGroup[g];
+      let val,chg;
+      if(b){
+        val=b.valKrw;
+        chg=nv2CardChangeText(b.valKrw,b.buyKrw);
+      }else{
+        // 현재 계좌에는 없고 과거 기록에만 있는 그룹: 최신 기록값 표시
+        val=null;
+        for(let k=snaps.length-1;k>=0;k--){
+          const v=nv2SnapshotGroupValue(snaps[k],g);
+          if(v!==null){ val=v; break; }
+        }
+        chg={text:'과거 기록 기준',cls:'neutral'};
+      }
+      const on=g===''?true:nv2TrendGroupVisible(g);
+      const label=g||'그룹 없음';
+      html+='<div class="card'+(on?' card-on':'')+'"'+(g!==''?' onclick="toggleTrendGroupCard('+i+')" title="누르면 그래프에서 켜고 끌 수 있어요"':'')
+        +' style="'+(on?'border-color:'+color+';border-width:2px;':'')+'">'
+        +'<div class="card-label"><div class="card-dot" style="background:'+color+'"></div>'
+        +escHtml(label)+' <span class="card-on-badge">ON</span><span class="card-off-badge">OFF</span></div>'
+        +'<div class="card-value">'+(val===null?'—':fmtCard(val))+'</div>'
+        +'<div class="card-change '+chg.cls+'">'+escHtml(chg.text)+'</div></div>';
+    });
+  }
   wrap.innerHTML=html;
   renderTotalReturn();
   renderFxSim();
@@ -3520,17 +3743,10 @@ function toggleTrendGroupIdx(i){
   renderTrend();
 }
 function renderTrendGroupChips(groups){
-  const wrap=document.getElementById('trend-group-chips');
+  // nv13: 그룹 선 토글은 자산 추이 카드가 담당한다. 칩은 숨긴다.
   nv2TrendGroups=groups||[];
-  if(!wrap) return;
-  if(!nv2TrendGroups.length){ wrap.style.display='none'; wrap.innerHTML=''; return; }
-  wrap.style.display='flex';
-  wrap.innerHTML='<div class="bench-chip'+(seriesOn.total?' active':'')+'" onclick="toggleTrendTotal()">전체 자산</div>'
-    +nv2TrendGroups.map(function(g,i){
-      return '<div class="bench-chip'+(nv2TrendGroupVisible(g)?' active':'')+'" onclick="toggleTrendGroupIdx('+i+')">'
-        +'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+NV2_GROUP_COLORS[i%NV2_GROUP_COLORS.length]+';margin-right:6px;"></span>'
-        +escHtml(g)+'</div>';
-    }).join('');
+  const wrap=document.getElementById('trend-group-chips');
+  if(wrap){ wrap.style.display='none'; wrap.innerHTML=''; }
 }
 
 // ══════════════════════════════════════════
@@ -3655,7 +3871,7 @@ function updateChartNotice(){
   if(hint){
     hint.textContent = chartMode==='index'
       ? '기간 첫 값 = 0% 기준 · 공개 지수와 비교'
-      : '총자산·총원금선은 카드에서 켜고 끌 수 있어요';
+      : '카드에서 총자산·그룹별 선과 원금선을 켜고 끌 수 있어요';
   }
   if(!el) return;
   if(chartMode!=='index'){ el.style.display='none'; el.textContent=''; return; }
@@ -3934,7 +4150,7 @@ function updateAchieve(year){
   const annual=nv2DividendAnnual(y);
   const wrap=document.getElementById('div-achieve-wrap');
   if(!wrap) return;
-  const goal=nv2DividendGoal(annual.totalKrw,g,SD.fxRate||1300);
+  const goal=nv2DividendGoal(annual,g);
   if(!goal){ wrap.style.display='none'; return; }
   wrap.style.display='block';
   const pct=Math.min(Math.round(goal.pct*10)/10,999);
@@ -3945,7 +4161,7 @@ function updateAchieve(year){
   bar.style.width=Math.min(pct,100)+'%';
   bar.className='div-achieve-bar'+(pct>=100?' done':'');
   const detail=goal.mode==='USD'
-    ? '$'+Math.round(goal.total).toLocaleString('en-US')+' / 목표 $'+Math.round(goal.target).toLocaleString('en-US')+' · 실제 받은 배당 '+fmtK(annual.totalKrw)+' (현재 환율 환산)'
+    ? '$'+Math.round(goal.total).toLocaleString('en-US')+' / 목표 $'+Math.round(goal.target).toLocaleString('en-US')+' · 달러 수령액 기준'+(annual.totalKrwOnly>0?' (원화 기록 '+fmtK(annual.totalKrwOnly)+' 제외)':'')
     : fmtK(annual.totalKrw)+' / 목표 '+fmtK(goal.target)+(annual.totalUsd>0?' · 달러 기록 $'+Math.round(annual.totalUsd).toLocaleString('en-US')+' 포함':'');
   document.getElementById('div-achieve-detail').textContent=detail+(pct>=100?' 🎉':'');
 }
