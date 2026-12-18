@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v151</title>
+<title>산이네 자산관리 v154</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script>try{var _t=localStorage.getItem('nv2_theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t;}catch(e){}</script>
@@ -855,6 +855,30 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .theme-btn{font-size:12px;padding:6px 10px;min-height:32px;}
   .sidebar-footer{font-size:11px;padding:10px 12px;}
 }
+
+/* v154: 모바일 글자 크기 조절 + 폰트 축소 + 표 nowrap */
+.fontscale-ctl{display:none;}
+@media(max-width:900px){
+  body{font-size:14px;zoom:var(--fs-scale,.5);}
+  .topbar-title{font-size:17px;}
+  .page{padding:14px 12px;}
+  .card-value{font-size:20px;} .card-value.lg{font-size:22px;}
+  .idx-card{padding:11px 12px;}
+  .hold-section-title{font-size:14px;}
+  .nav-label{font-size:10px;} .nav-item{font-size:12.5px;} .sub-item{font-size:12px;}
+  .brand-title{font-size:15px;}
+  .fontscale-ctl{display:flex;position:fixed;right:12px;bottom:16px;z-index:300;gap:0;background:var(--surface);border:1px solid var(--border2);border-radius:999px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.35);}
+  .fontscale-ctl button{width:42px;height:38px;border:none;background:transparent;color:var(--text);font-size:17px;font-weight:700;cursor:pointer;}
+  .fontscale-ctl button:active{background:var(--accent-dim);color:var(--accent);}
+  .fontscale-ctl .fs-val{display:flex;align-items:center;font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;min-width:38px;justify-content:center;}
+  /* 계좌별 요약 등 표: 글자 세로 쪼개짐 방지 */
+  .htable-wrap,.summary-table,#info-table-wrap,.me-wrap,.div-cal-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
+  .htable-wrap th,.htable-wrap td,.info-tbl th,.info-tbl td,.me-tbl th,.me-tbl td{white-space:nowrap;}
+  .htable-wrap table{min-width:640px;}
+  .info-tbl{min-width:560px;}
+  .idx-ticker-viewport{min-width:0!important;width:auto!important;flex:1;}
+  .idx-ticker .tk-name,.idx-ticker .tk-price{font-size:13px;}
+}
 </style>
 </head>
 <body>
@@ -902,7 +926,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">v151</span>
+    <span style="margin-left:auto;font-size:11px;">v154</span>
   </div>
 </nav>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
@@ -912,7 +936,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
     <button class="hamburger" id="hamburger" onclick="toggleMobileSidebar()" aria-label="메뉴 열기">☰</button>
     <div class="topbar-title" id="page-title">자산 추이</div>
     <div class="topbar-right">
-      <div class="idx-ticker" id="idx-ticker" style="width:320px;min-width:320px;max-width:320px;overflow:hidden;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 14px;flex-shrink:0;box-sizing:border-box;cursor:default;user-select:none;" title="마우스를 올리면 전환 고정" onmouseenter="tickerPaused=true" onmouseleave="tickerPaused=false">
+      <div class="idx-ticker" id="idx-ticker" style="width:320px;min-width:320px;max-width:320px;overflow:hidden;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 14px;flex-shrink:0;box-sizing:border-box;cursor:default;user-select:none;" title="마우스를 올리면 전환 고정" onmouseenter="if(window.matchMedia('(hover:hover)').matches)tickerPaused=true" onmouseleave="tickerPaused=false" ontouchstart="tickerPaused=false">
         <span style="font-size:14px;flex-shrink:0;opacity:.7;">📊</span>
         <div class="idx-ticker-viewport" id="idx-ticker-viewport" style="overflow:hidden;width:256px;min-width:256px;height:24px;min-height:24px;max-height:24px;position:relative;flex:none;">
           <div class="idx-ticker-slide">
@@ -3334,9 +3358,11 @@ function buildTickerSlide(item){
 }
 
 function tickerAdvance(){
-  if(tickerPaused||tickerItems.length===0) return;
+  if(window.matchMedia&&window.matchMedia('(hover:none)').matches)tickerPaused=false;
+  if(document.hidden||tickerPaused||tickerItems.length===0) return;
   const vp=document.getElementById('idx-ticker-viewport');
   if(!vp) return;
+  while(vp.children.length>1)vp.firstElementChild.remove();
   tickerIdx=(tickerIdx+1)%tickerItems.length;
   const cur=vp.firstElementChild;
   const nxt=buildTickerSlide(tickerItems[tickerIdx]);
@@ -3345,7 +3371,7 @@ function tickerAdvance(){
   nxt.style.opacity='0';
   vp.appendChild(nxt);
   // 두 번 rAF으로 layout flush 후 애니메이션 시작
-  requestAnimationFrame(()=>{requestAnimationFrame(()=>{
+  let _tkDone=false;const _tkGo=()=>{if(_tkDone)return;_tkDone=true;
     if(cur){
       cur.style.transition='transform .38s cubic-bezier(.23,1,.32,1),opacity .28s';
       cur.style.transform='translateY(-100%)';
@@ -3355,7 +3381,7 @@ function tickerAdvance(){
     nxt.style.transform='translateY(0)';
     nxt.style.opacity='1';
     setTimeout(()=>{if(cur&&cur.parentNode)cur.remove();},420);
-  });});
+  };requestAnimationFrame(()=>requestAnimationFrame(_tkGo));setTimeout(_tkGo,120);
 }
 
 function initTicker(){
@@ -6465,6 +6491,20 @@ function cfRenderCharts(data,monthData){
   }
 }
 
+</script>
+<div class="fontscale-ctl" id="fontscale-ctl" aria-label="글자 크기 조절">
+  <button type="button" onclick="adjustFontScale(-1)" aria-label="글자 작게">−</button>
+  <span class="fs-val" id="fontscale-val">50%</span>
+  <button type="button" onclick="adjustFontScale(1)" aria-label="글자 크게">+</button>
+</div>
+<script>
+(function(){
+  var DEF=0.5,MIN=0.5,MAX=1.15,STEP=0.05;
+  function cur(){try{var v=parseFloat(localStorage.getItem('nv2_fontscale'));if(v>=MIN&&v<=MAX)return v;}catch(e){}return DEF;}
+  function apply(v){v=Math.round(Math.min(MAX,Math.max(MIN,v))*100)/100;document.documentElement.style.setProperty('--fs-scale',v);var el=document.getElementById('fontscale-val');if(el)el.textContent=Math.round(v*100)+'%';try{localStorage.setItem('nv2_fontscale',String(v));}catch(e){}return v;}
+  window.adjustFontScale=function(d){apply(cur()+d*STEP);};
+  apply(cur());
+})();
 </script>
 </body>
 </html>
