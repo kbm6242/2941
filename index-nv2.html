@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv31</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv32</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -1208,6 +1208,23 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   #info-table-wrap .info-tbl th:first-child,#info-table-wrap .info-tbl td:first-child{min-width:92px;}
   #info-table-wrap .info-tbl td.lbl{font-size:12.5px;white-space:nowrap;}
 }
+
+/* nv32: 모바일 펼친 메뉴 폭 축소 + 월말 표 칸 너비 재조정 */
+@media(max-width:900px){
+  /* 펼친 메뉴: 글자가 다음 행으로 넘어가지 않을 정도(170px 기준)만 차지 */
+  .sidebar.expanded,.sidebar.expanded:hover{width:calc(170px/var(--nv2-fontscale,0.5));}
+  .sidebar .nav-item,.sidebar .sub-item,.sidebar .nav-label,.sidebar .brand-title,.sidebar .brand-sub{white-space:nowrap;}
+  .sidebar .brand{padding-left:12px;padding-right:12px;}
+  .sidebar .sub-item{padding-left:28px;}
+  /* 월말 표: 월 칸 좁게, 합계·증감 칸 확보. fixed 레이아웃이 칸을
+     억지로 줄여 숫자가 겹치던 것을 auto + 최소 너비 + 가로 스크롤로 교체 */
+  .monthend-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .monthend-table{table-layout:auto;width:100%;min-width:392px!important;font-size:12px;letter-spacing:-.3px;}
+  .monthend-table th,.monthend-table td{padding:9px 8px;white-space:nowrap;}
+  .monthend-table th:first-child,.monthend-table td:first-child{width:44px;min-width:44px;max-width:44px;padding-left:8px;padding-right:4px;}
+  .monthend-table th.monthend-total-head,.monthend-table td.monthend-total{position:static;box-shadow:none;width:140px;min-width:140px;max-width:none;}
+  .monthend-table th.monthend-change-head,.monthend-table td.monthend-change{position:static;width:208px;min-width:208px;max-width:none;}
+}
 </style>
 </head>
 <body>
@@ -1223,7 +1240,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv31</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv32</span></div>
     </div>
     <button type="button" class="brand-manage-btn" id="nav-manage" onclick="openManageHub(this)"><span aria-hidden="true">⚙️</span><span class="brand-manage-label">관리</span></button>
   </div>
@@ -1966,7 +1983,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv31) — 직접입력 계좌관리 배포판
+//  봉미노 · 자산관리 페이지 by 권봉 (nv32) — 직접입력 계좌관리 배포판
 //  nv31: 모바일 글자 크기 −/+ 버튼(휴대폰 전용, 저장), 모바일 폰트 추가 축소, 상단 티커 모바일 표시 수정, 계좌별 요약 표 줄바꿈 방지.
 //  nv26: 종목 편집 화면 간소화(요약 카드·계좌 추가 행 숨김, 계좌 카드+종목 표+추가 폼만).
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
