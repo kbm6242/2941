@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v149</title>
+<title>산이네 자산관리 v150</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{var _t=localStorage.getItem('nv2_theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t;}catch(e){}</script>
 <style>
 :root{
   --bg:#080c10;--sidebar:#0d1117;--surface:#131c28;--surface2:#1a2640;
@@ -14,6 +15,25 @@
   --gold:#f59e0b;--green:#10b981;--red:#f87171;--blue-txt:#60a5fa;
   --text:#eef2f8;--text-sub:#94afc8;--text-muted:#4a6480;
   --san:#38bdf8;--nae:#a78bfa;--boy:#f472b6;--total:#f59e0b;
+  --hover-tint:rgba(255,255,255,.03);
+}
+[data-theme="light"]{
+  --bg:#f4f7fb;--sidebar:#ffffff;--surface:#ffffff;--surface2:#e8eef6;
+  --border:#d7e1ee;--border2:#bccddd;
+  --accent:#0284c7;--accent-dim:rgba(2,132,199,.12);
+  --gold:#d97706;--green:#059669;--red:#dc2626;--blue-txt:#2563eb;
+  --text:#16233a;--text-sub:#42597a;--text-muted:#7186a3;
+  --san:#0284c7;--nae:#7c3aed;--boy:#db2777;--total:#d97706;
+  --hover-tint:rgba(22,35,58,.04);
+}
+.theme-btn{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--border2);color:var(--text-sub);font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all .15s;}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent);}
+.theme-btn .theme-icon{font-size:15px;line-height:1;flex-shrink:0;}
+@media(max-width:900px){
+  .theme-btn{justify-content:center;padding:8px 0;}
+  .theme-btn .theme-label{display:none;}
+  .sidebar:hover .theme-btn,.sidebar.expanded .theme-btn{justify-content:flex-start;padding:8px 12px;}
+  .sidebar:hover .theme-btn .theme-label,.sidebar.expanded .theme-btn .theme-label{display:inline;}
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:16px;display:flex;min-height:100vh;line-height:1.55;}
@@ -25,7 +45,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .brand-title{font-size:17px;font-weight:700;line-height:1.4;}
 .brand-sub{font-size:12px;color:var(--text-muted);margin-top:3px;font-family:'DM Mono',monospace;}
 .nav-section{padding:14px 10px 4px;}
-.nav-label{font-size:20px;font-weight:700;color:#fff;letter-spacing:1px;text-transform:uppercase;padding:0 8px;margin-bottom:4px;}
+.nav-label{font-size:20px;font-weight:700;color:var(--text);letter-spacing:1px;text-transform:uppercase;padding:0 8px;margin-bottom:4px;}
 .nav-item{display:flex;align-items:center;gap:9px;padding:10px 10px;border-radius:8px;cursor:pointer;color:var(--text-sub);font-size:15px;font-weight:500;transition:all .16s;margin-bottom:2px;border:1px solid transparent;position:relative;}
 .nav-item:hover{background:var(--surface);color:var(--text);}
 .nav-item.active{background:var(--accent-dim);color:var(--accent);border-color:rgba(56,189,248,.25);}
@@ -114,9 +134,9 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .card-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
 .card-src{font-size:11px;color:var(--text-muted);background:var(--surface2);padding:1px 6px;border-radius:4px;font-family:'DM Mono',monospace;}
 .card-on-badge{font-size:10px;background:var(--accent);color:#000;padding:1px 6px;border-radius:3px;font-weight:700;display:none;}
-.buy-btn{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid rgba(180,200,220,0.4);background:transparent;color:var(--text-muted);cursor:pointer;font-weight:700;transition:all .15s;margin-left:auto;}
-.buy-btn:hover{border-color:rgba(180,200,220,0.8);color:var(--text);}
-.buy-btn.buy-on{background:rgba(180,200,220,0.15);border-color:rgba(180,200,220,0.8);color:var(--text);}
+.buy-btn{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid var(--border2);background:transparent;color:var(--text-muted);cursor:pointer;font-weight:700;transition:all .15s;margin-left:auto;}
+.buy-btn:hover{border-color:var(--text-muted);color:var(--text);}
+.buy-btn.buy-on{background:var(--surface2);border-color:var(--text-muted);color:var(--text);}
 .card.card-on .card-on-badge{display:inline;}
 .card-value{font-size:24px;font-weight:700;font-family:'DM Mono',monospace;color:var(--text);letter-spacing:-.5px;line-height:1.2;}
 .card-value.lg{font-size:28px;}
@@ -235,7 +255,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .htable-wrap th.r{text-align:right;}
 .htable-wrap td{padding:10px 15px;border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;font-size:14px;}
 .htable-wrap tr:last-child td{border-bottom:none;}
-.htable-wrap tr:hover td{background:rgba(255,255,255,.015);}
+.htable-wrap tr:hover td{background:var(--hover-tint);}
 .acc-hdr-row td{padding:9px 15px;background:var(--surface2)!important;border-bottom:1px solid var(--border);}
 .acc-badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.3px;font-family:'Noto Sans KR',sans-serif;}
 .acc-num{font-size:11px;color:var(--text-muted);margin-left:10px;font-family:'DM Mono',monospace;}
@@ -411,7 +431,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .fx-sens-table{width:100%;border-collapse:collapse;font-size:13px;font-family:'DM Mono',monospace;}
 .fx-sens-table th{text-align:right;color:var(--text-muted);font-size:12px;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);font-family:'Noto Sans KR',sans-serif;white-space:nowrap;}
 .fx-sens-table th:first-child,.fx-sens-table td:first-child{text-align:left;}
-.fx-sens-table td{text-align:right;padding:6px 8px;border-bottom:1px solid rgba(30,48,72,.6);color:var(--text-sub);white-space:nowrap;}
+.fx-sens-table td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--border);color:var(--text-sub);white-space:nowrap;}
 .fx-sens-table tr.cur td{background:var(--accent-dim);color:var(--text);font-weight:700;}
 .fx-pos{color:var(--green);} .fx-neg{color:var(--red);}
 @media(max-width:900px){.fx-split-cards{grid-template-columns:1fr;}}
@@ -435,7 +455,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .div-cal-tbl th.r,.div-cal-tbl td.r{text-align:right;}
 .div-cal-tbl td{padding:10px 15px;font-size:14px;font-family:'DM Mono',monospace;border-bottom:1px solid var(--border);color:var(--text-sub);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;}
 .div-cal-tbl tbody tr:last-child td{border-bottom:none;}
-.div-cal-tbl tbody tr:hover td{background:rgba(255,255,255,.015);}
+.div-cal-tbl tbody tr:hover td{background:var(--hover-tint);}
 .div-cal-row.clickable{cursor:pointer;}
 .div-cal-row.now td{background:rgba(56,189,248,.10);color:var(--text);}
 .div-cal-row.now td:first-child{box-shadow:inset 3px 0 0 var(--accent);}
@@ -605,7 +625,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .mcrank-tabs .hm-tab{padding:7px 18px;font-size:13px;}
 .mcrank-tab-disabled{opacity:.55;}
 .flag-img{width:20px;height:auto;border-radius:3px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.15);}
-.flag-badge{display:inline-block;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.14);border:1px solid var(--border);font-size:11px;font-weight:800;letter-spacing:.5px;vertical-align:1px;}
+.flag-badge{display:inline-block;padding:1px 6px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);font-size:11px;font-weight:800;letter-spacing:.5px;vertical-align:1px;}
 
 .mcrank-count{font-size:12px;color:var(--text-muted);margin-bottom:8px;}
 .mcrank-table{width:100%;border-collapse:collapse;font-size:13px;}
@@ -753,7 +773,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .me-tbl th.r,.me-tbl td.r{text-align:right;}
 .me-tbl td{padding:10px 15px;border-bottom:1px solid var(--border);color:var(--text-sub);white-space:nowrap;}
 .me-tbl tr:last-child td{border-bottom:none;}
-.me-tbl tr:hover td{background:rgba(255,255,255,.015);}
+.me-tbl tr:hover td{background:var(--hover-tint);}
 .me-tbl td.me-month{color:var(--text);font-weight:700;}
 .me-tbl td.me-total{color:var(--text);font-weight:700;}
 .me-up{color:var(--green);font-weight:700;}
@@ -768,6 +788,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
     <div class="brand-icon">🏡</div>
     <div class="brand-title">산이네<br>자산관리 페이지</div>
     <div class="brand-sub">우리가족계좌정리</div>
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" aria-label="화이트 모드로 전환" title="화이트/블랙 모드 전환"><span class="theme-icon" id="theme-icon">☀️</span><span class="theme-label" id="theme-label">화이트 모드</span></button>
   </div>
   <div class="nav-section">
     <div class="nav-label">마켓</div>
@@ -794,7 +815,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">v149</span>
+    <span style="margin-left:auto;font-size:11px;">v150</span>
   </div>
 </nav>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
@@ -833,11 +854,11 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
     <span class="mn-update" id="mn-update-time">—</span>
     <button class="refresh-btn" onclick="loadMarketNews(true)" style="margin-left:8px;">🔄 새로고침</button>
   </div>
-  <div style="font-size:18px;font-weight:800;color:#eef2f8;margin:0 0 10px;">미국 시장</div>
+  <div style="font-size:18px;font-weight:800;color:var(--text);margin:0 0 10px;">미국 시장</div>
   <div class="mn-grid" id="mn-grid-us">
     <div class="mn-empty">데이터 로딩 중...</div>
   </div>
-  <div class="mn-section-label" style="font-size:18px;font-weight:800;color:#eef2f8;margin:22px 0 10px;">아시아 시장</div>
+  <div class="mn-section-label" style="font-size:18px;font-weight:800;color:var(--text);margin:22px 0 10px;">아시아 시장</div>
   <div class="mn-grid" id="mn-grid-asia">
     <div class="mn-empty">데이터 로딩 중...</div>
   </div>
@@ -1352,7 +1373,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  산이네 자산관리 v149 (2026-12-18)
+//  산이네 자산관리 v150 (2026-12-18)
+//   · 화이트/블랙 모드 토글: 브랜드 옆 버튼, 선택은 localStorage nv2_theme에 저장(직접입력 페이지와 공유)
 //   · 월말 자산 메뉴 신설: 시트 월말 계좌자산 표(계좌별 월말 자산합·전월 대비 증감)를
 //     우리집 투자 자산 아래 새 탭으로 표시 (기존 시트 데이터 재사용, 새 호출 없음)
 //  ── v148 (2026-12-17)
@@ -1406,6 +1428,30 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 // ══════════════════════════════════════════
 const PUB_ID   = '2PACX-1vTtnHmESPu8TbSyMeb36AzGDr8HpdJ2CPlOTPeWYhCtHAK6jQ54ed9LN1cBr8cFL5TSDbOYcXxMwScg';
 // ══ v134 (2026-12-07): Apps Script 웹앱 새 배포 URL 연결 — indices/history 실시간 정상 확인 ══
+// ── v150: 화이트/블랙 모드 ──
+function currentTheme(){return document.documentElement.dataset.theme==='light'?'light':'dark';}
+function tc(){var l=currentTheme()==='light';return{
+  tick:l?'#7186a3':'#4a6480',legend:l?'#42597a':'#94afc8',
+  grid:l?'#d7e1ee':'#131c28',zero:l?'#9db4cc':'#3a5372',
+  tipBg:l?'#ffffff':'#0d1117',tipBorder:l?'#d7e1ee':'#1e3048',
+  tipTitle:l?'#16233a':'#eef2f8',tipBody:l?'#42597a':'#94afc8',
+  donutBorder:l?'#ffffff':'#0d1117'};}
+function syncThemeBtn(){
+  var light=currentTheme()==='light';
+  var ic=document.getElementById('theme-icon'),lb=document.getElementById('theme-label'),bt=document.getElementById('theme-btn');
+  if(ic)ic.textContent=light?'🌙':'☀️';
+  if(lb)lb.textContent=light?'블랙 모드':'화이트 모드';
+  if(bt)bt.setAttribute('aria-label',light?'블랙 모드로 전환':'화이트 모드로 전환');
+}
+function toggleTheme(){
+  var next=currentTheme()==='light'?'dark':'light';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem('nv2_theme',next);}catch(e){}
+  syncThemeBtn();
+  try{renderTrend();}catch(e){}
+  try{renderPortDonut(typeof currentPortHmTab!=='undefined'?currentPortHmTab||'all':'all');}catch(e){}
+  try{renderPortHeatmap(typeof currentPortHmTab!=='undefined'?currentPortHmTab||'all':'all');}catch(e){}
+}
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWIzi09lgAqSMXjSoday8k4vNcHsB5i1DhNeGejLogRRtoYsFHM3qP7X_QMkgyL5HF1g/exec'; // Apps Script Web App (주요지수 실시간)
 const GID_FAM  = '397153450';   // 우리가족계좌정리
 const GID_2025 = '1399679566';  // 2025탭 (월별)
@@ -3064,7 +3110,7 @@ function renderTrend(){
           position:'top',
           align:'end',
           labels:{
-            color:'#94afc8',
+            color:tc().legend,
             font:{size:12,family:'DM Mono, monospace'},
             padding:16,
             usePointStyle:false,
@@ -3074,7 +3120,7 @@ function renderTrend(){
             filter:(item,data)=>{if(!item||item.text==='')return false;const ds=data&&data.datasets?data.datasets[item.datasetIndex]:null;if(!ds)return true;if(ds.hidden)return false;if(ds.data&&ds.data.every(v=>v===null||v===undefined))return false;return true;}
           }
         },
-        tooltip:{backgroundColor:'#0d1117',borderColor:'#1e3048',borderWidth:1,titleColor:'#eef2f8',bodyColor:'#94afc8',padding:14,
+        tooltip:{backgroundColor:tc().tipBg,borderColor:tc().tipBorder,borderWidth:1,titleColor:tc().tipTitle,bodyColor:tc().tipBody,padding:14,
           titleFont:{size:14,weight:'bold'},bodyFont:{size:14},
           callbacks:{label:c=>{
             if(c.raw===null||c.raw===undefined)return null;
@@ -3093,7 +3139,7 @@ function renderTrend(){
       },
       scales:{
         x:{ticks:{
-            color:'#4a6480',
+            color:tc().tick,
             font:{size:13},
             // v102 fix: monthly는 autoSkip 끄고 월 라벨 누락 방지
             autoSkip: currentPeriod==='monthly' ? false : true,
@@ -3101,13 +3147,13 @@ function renderTrend(){
             minRotation: 0,
             maxTicksLimit: currentPeriod==='daily' ? 8 : (currentPeriod==='monthly' ? 100 : 30),
             callback:xTickCb
-          },grid:{color:'#131c28'}},
-        y:{ticks:{color:'#4a6480',font:{size:13},callback:chartMode==='index'
+          },grid:{color:tc().grid}},
+        y:{ticks:{color:tc().tick,font:{size:13},callback:chartMode==='index'
               ? (v=>((v>0?'+':'')+Number(v).toFixed(1)+'%'))
               : (v=>{const a=Math.abs(v);if(a>=100000000)return(v/100000000).toFixed(1)+'억';if(a>=10000)return Math.round(v/10000).toLocaleString('ko-KR')+'만';return Math.round(v).toLocaleString('ko-KR');})},
            grid:{color:chartMode==='index'
-              ? (c=>((c&&c.tick&&c.tick.value===0)?'#3a5372':'#131c28'))
-              : '#131c28'}}
+              ? (c=>((c&&c.tick&&c.tick.value===0)?tc().zero:tc().grid))
+              : tc().grid}}
       }
     }
   });
@@ -3121,7 +3167,7 @@ function drawEmptyChart(msg){
           position:'top',
           align:'end',
           labels:{
-            color:'#94afc8',
+            color:tc().legend,
             font:{size:12,family:'DM Mono, monospace'},
             padding:16,
             usePointStyle:false,
@@ -3129,8 +3175,8 @@ function drawEmptyChart(msg){
             boxHeight:3,
             filter:item=>item.text!==''
           }
-        },tooltip:{enabled:false}},scales:{x:{grid:{color:'#131c28'}},y:{grid:{color:'#131c28'}}}}});
-  requestAnimationFrame(()=>{ctx.save();ctx.fillStyle='#4a6480';ctx.font='15px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.fillText(msg,c.width/2,c.height/2);ctx.restore();});
+        },tooltip:{enabled:false}},scales:{x:{grid:{color:tc().grid}},y:{grid:{color:tc().grid}}}}});
+  requestAnimationFrame(()=>{ctx.save();ctx.fillStyle=tc().tick;ctx.font='15px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.fillText(msg,c.width/2,c.height/2);ctx.restore();});
 }
 
 // ══════════════════════════════════════════
@@ -3472,7 +3518,7 @@ function renderHoldingsAll(){
       const isZeroQty = (parseInt((item.qty||'0').toString().replace(/[^0-9]/g,''))||0) === 0;
       if(isZeroQty) tr.style.opacity='0.45';
       const nameWithBadge = isZeroQty
-        ? `${nameHtml} <span style="font-size:10px;background:#4a6480;color:#94afc8;padding:1px 6px;border-radius:3px;font-weight:700;vertical-align:middle;">정리됨</span>`
+        ? `${nameHtml} <span style="font-size:10px;background:var(--surface2);color:var(--text-sub);padding:1px 6px;border-radius:3px;font-weight:700;vertical-align:middle;">정리됨</span>`
         : nameHtml;
       const qtyDisplay = isZeroQty
         ? `<span style="color:var(--text-muted);">${item.qty.toLocaleString()}</span>`
@@ -3706,7 +3752,7 @@ function renderHoldingsDiv(){
       const isZeroQty = item.qty===0;
       if(isZeroQty) tr.style.opacity='0.45';
       const nameHtml = isZeroQty
-        ? `${escHtml(item.name)} <span style="font-size:10px;background:#4a6480;color:#94afc8;padding:1px 6px;border-radius:3px;font-weight:700;vertical-align:middle;">정리됨</span>`
+        ? `${escHtml(item.name)} <span style="font-size:10px;background:var(--surface2);color:var(--text-sub);padding:1px 6px;border-radius:3px;font-weight:700;vertical-align:middle;">정리됨</span>`
         : escHtml(item.name);
       // m 배열을 12개로 맞추고 null은 '—' 표시
       const mArr=Array.from({length:12},(_,i)=>{
@@ -3878,24 +3924,24 @@ async function loadMarketNews(force=false){
     const renderCards = (grid, dataRows) => {
       if(!grid) return;
       const items = dataRows.filter(r => r[1] && r[1].trim());
-      if(!items.length){ grid.innerHTML = '<div style="font-size:13px;color:#4a6480;padding:30px 0;text-align:center;">뉴스를 불러올 수 없습니다.</div>'; return; }
+      if(!items.length){ grid.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:30px 0;text-align:center;">뉴스를 불러올 수 없습니다.</div>'; return; }
       const cards = items.map((r,i) => {
           const title = (r[1]||'').replace(/\s*-\s*[^-]+$/, '').trim();
           const date  = r[2] || '';
           const link  = (r[3] || '').trim();
           const isLast = i === items.length - 1;
-          const borderBottom = isLast ? 'none' : '1px solid #1e3048';
+          const borderBottom = isLast ? 'none' : '1px solid var(--border)';
           const safeLink = /^https?:\/\//i.test(link) ? link.replace(/'/g, '%27') : '';   // ★ v141: 뉴스 링크는 http(s)만, 따옴표 이스케이프
           const onclick = safeLink ? `this.style.background='rgba(56,189,248,0.06)';setTimeout(()=>this.style.background='',300);window.open('${safeLink}','_blank','noopener')` : '';
           return `<div onclick="${onclick}"
             onmouseenter="this.style.background='rgba(255,255,255,0.04)';this.style.cursor='pointer';"
             onmouseleave="this.style.background='';"
-            style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:${borderBottom};color:#eef2f8;transition:background .15s;">
-            <div style="flex:1;font-size:14px;font-weight:600;color:#eef2f8;line-height:1.55;">${escHtml(title)}</div>
-            <div style="font-size:11px;color:#4a6480;font-family:'DM Mono',monospace;white-space:nowrap;min-width:82px;text-align:right;flex-shrink:0;">${escHtml(date)}</div>
+            style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:${borderBottom};color:var(--text);transition:background .15s;">
+            <div style="flex:1;font-size:14px;font-weight:600;color:var(--text);line-height:1.55;">${escHtml(title)}</div>
+            <div style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;white-space:nowrap;min-width:82px;text-align:right;flex-shrink:0;">${escHtml(date)}</div>
           </div>`;
         }).join('');
-      grid.innerHTML = `<div style="background:#131c28;border:1px solid #1e3048;border-radius:12px;overflow:hidden;">${cards}</div>`;
+      grid.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">${cards}</div>`;
      };
 
     renderCards(usGrid,   rows.slice(1, 6));   // row 2~6 (index 1~5)
@@ -4314,7 +4360,7 @@ function renderPortDonut(tab){
       datasets:[{
         data: pcts,
         backgroundColor: items.map(function(it,idx){return FIXED_COLORS[it.name]||DONUT_COLORS[idx%DONUT_COLORS.length];}),
-        borderColor: '#0d1117',
+        borderColor: tc().donutBorder,
         borderWidth: 2,
         hoverOffset: 6
       }]
@@ -4326,8 +4372,8 @@ function renderPortDonut(tab){
       plugins:{
         legend:{display:false},
         tooltip:{
-          backgroundColor:'#0d1117',borderColor:'#1e3048',borderWidth:1,
-          titleColor:'#eef2f8',bodyColor:'#94afc8',padding:10,
+          backgroundColor:tc().tipBg,borderColor:tc().tipBorder,borderWidth:1,
+          titleColor:tc().tipTitle,bodyColor:tc().tipBody,padding:10,
           callbacks:{
             label: function(c){ return ' '+c.label+': '+c.raw+'%'; }
           }
@@ -5693,6 +5739,7 @@ if(hydrateFromSnapshot()){
 }
 checkSnapStale();   // ★ v141: 스냅샷이 24시간 넘었으면 경고 표시
 renderYearBtns();   // ★ v141: 연도 버튼을 시트 데이터 기준으로 자동 생성
+syncThemeBtn();
 renderTrend();renderDividend();renderHoldingsAll();renderHoldingsDiv();renderHoldingsDivSum();
 initGoalInputs();
 if(document.getElementById('fx-base-input')&&!document.getElementById('fx-base-input').value){
