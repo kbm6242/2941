@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v148</title>
+<title>산이네 자산관리 v149</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -743,6 +743,22 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .ret-s{white-space:normal;overflow:visible;text-overflow:clip;}
   .ret-k{white-space:normal;overflow:visible;text-overflow:clip;}
 }
+
+/* ══ v149: 월말 자산 ══ */
+.me-block{margin-bottom:22px;}
+.me-person{font-size:16px;font-weight:700;margin-bottom:10px;}
+.me-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow-x:auto;overflow-y:hidden;}
+.me-tbl{width:100%;border-collapse:collapse;min-width:640px;font-size:14px;font-family:'DM Mono',monospace;}
+.me-tbl th{padding:10px 15px;font-size:13px;font-weight:700;color:var(--text-muted);background:var(--surface2);border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+.me-tbl th.r,.me-tbl td.r{text-align:right;}
+.me-tbl td{padding:10px 15px;border-bottom:1px solid var(--border);color:var(--text-sub);white-space:nowrap;}
+.me-tbl tr:last-child td{border-bottom:none;}
+.me-tbl tr:hover td{background:rgba(255,255,255,.015);}
+.me-tbl td.me-month{color:var(--text);font-weight:700;}
+.me-tbl td.me-total{color:var(--text);font-weight:700;}
+.me-up{color:var(--green);font-weight:700;}
+.me-down{color:var(--red);font-weight:700;}
+.me-empty{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:36px 20px;text-align:center;color:var(--text-muted);font-size:14px;}
 </style>
 </head>
 <body>
@@ -762,6 +778,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="nav-section">
     <div class="nav-label">우리집 투자 자산</div>
     <div class="nav-item active" id="nav-trend" onclick="switchPage('trend',this)"><span class="nav-icon">📈</span><span>자산 추이</span></div>
+    <div class="nav-item" id="nav-monthend" onclick="switchPage('monthend',this)"><span class="nav-icon">🗓️</span><span>월말 자산</span></div>
     <div class="nav-item" id="nav-dividend" onclick="switchPage('dividend',this)"><span class="nav-icon">💰</span><span>배당</span></div>
     <div class="nav-item" id="nav-holdings" onclick="toggleHoldingsMenu(this)">
       <span class="nav-icon">📋</span><span>종목현황</span>
@@ -777,7 +794,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">v148</span>
+    <span style="margin-left:auto;font-size:11px;">v149</span>
   </div>
 </nav>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
@@ -1048,6 +1065,12 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="info-box-hdr">📊 추가 정보 <span style="font-size:11px;color:var(--text-muted);font-weight:400;margin-left:6px;">우리가족계좌정리 F2:J4</span></div>
       <div id="info-table-wrap"><div class="skeleton" style="height:110px;border-radius:8px;"></div></div>
     </div>
+  </div>
+
+  <!-- 월말 자산 (v149) -->
+  <div class="page" id="page-monthend">
+    <div class="hold-section-title">🗓️ 월말 자산 <span>우리가족계좌정리 월말 계좌자산 기준</span></div>
+    <div id="monthend-body"><div class="me-empty">시트 데이터 로딩 중…</div></div>
   </div>
 
   <!-- 배당 -->
@@ -1329,7 +1352,10 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  산이네 자산관리 v148 (2026-12-17)
+//  산이네 자산관리 v149 (2026-12-18)
+//   · 월말 자산 메뉴 신설: 시트 월말 계좌자산 표(계좌별 월말 자산합·전월 대비 증감)를
+//     우리집 투자 자산 아래 새 탭으로 표시 (기존 시트 데이터 재사용, 새 호출 없음)
+//  ── v148 (2026-12-17)
 //  ── v146 (2026-12-17)
 //   · 배당 캘린더를 실제 일정 달력으로: 서버(type=dividends)의 배당락일·지급일을 달력 그리드에
 //     색상 칩으로 표시(배당락일 하늘색·지급일 금색), 월 이동·오늘 표시, 지급일은 보유 수량×주당
@@ -1520,6 +1546,7 @@ const SD={
   div2026Usd:null,
   div2026MonthlyUsd:null,
   divRows:{nae:[],gift:[],pension:[],boy:[],san:[]},
+  monthEnd:null,   // v149: 월말 계좌자산 블록 [{person,accounts:[],rows:[{label,vals,total}]}]
   fxRate:1300,
 };
 const seriesOn={total:true,san:true,nae:true,boy:true,buy:true,sanBuy:false,naeBuy:false,boyBuy:false};
@@ -1587,6 +1614,95 @@ function parseMonthlyBlock(csvTxt){
   });
   return out;
 }
+
+// ══════════════════════════════════════════
+//  ★ v149: 월말 자산 — 시트 '월말 계좌자산' 표 파싱·렌더
+//  · fam 범위 K열(10)='월말 계좌자산' 머리행, L~N열(11~13)=계좌명,
+//    O열(14)='자산합', P열(15)='증감'(첫 데이터 행에 사람 이름)
+//  · 같은 사람 블록이 중복돼 있으면 첫 블록만 사용, 자산합 0/빈 미래 월은 제외
+// ══════════════════════════════════════════
+function parseMonthEndBlocks(rows){
+  const cell=(r,c)=>String((r&&r[c]!=null)?r[c]:'').replace(/\r/g,'').trim();
+  const blocks=[], seen={};
+  (rows||[]).forEach((r,ri)=>{
+    if(cell(r,10)!=='월말 계좌자산') return;
+    const accounts=[];
+    for(let c=11;c<=13;c++){
+      const name=cell(r,c).split('\n')[0].trim();
+      if(name && name!=='자산합') accounts.push({col:c,name:name});
+    }
+    if(!accounts.length) return;
+    const dataRows=[];
+    let person='', year=null;
+    for(let i=ri+1;i<(rows||[]).length;i++){
+      const row=rows[i]||[];
+      const lbl=cell(row,10).replace(/\s+/g,' ');
+      if(cell(row,10)==='월말 계좌자산') break;
+      const ym=lbl.match(/^(\d{4})\s*[.\-]\s*(\d{1,2})\s*월/);
+      const mm=lbl.match(/^(\d{1,2})\s*월/);
+      if(!ym && !mm){
+        if(dataRows.length) break;   // 표 끝 (증감 요약 행 등)
+        continue;
+      }
+      let y,mo;
+      if(ym){ y=parseInt(ym[1],10); mo=parseInt(ym[2],10); year=y; }
+      else{
+        mo=parseInt(mm[1],10);
+        if(year===null) continue;
+        y=(mo===1 && dataRows.length && dataRows[dataRows.length-1].month===12)?year+1:year;
+        if(mo===1) year=y;
+      }
+      if(mo<1||mo>12) continue;
+      if(!person){
+        const p15=cell(row,15);
+        if(p15 && !/^-?[\d,.\s%원]+$/.test(p15)) person=p15;
+      }
+      const total=toNum(row[14]);
+      if(total===null||total===0) continue;   // 미래 월(미입력) 제외
+      const vals={};
+      accounts.forEach(a=>{ vals[a.name]=toNum(row[a.col]); });
+      dataRows.push({year:y,month:mo,label:y+'-'+String(mo).padStart(2,'0'),vals:vals,total:total});
+    }
+    if(!dataRows.length) return;
+    const key=person||('block'+blocks.length);
+    if(seen[key]) return;   // 중복 블록(보연씌) 제거
+    seen[key]=1;
+    blocks.push({person:person||'계좌',accounts:accounts.map(a=>a.name),rows:dataRows});
+  });
+  return blocks;
+}
+function renderMonthEnd(){
+  const wrap=document.getElementById('monthend-body');
+  if(!wrap) return;
+  const blocks=SD.monthEnd;
+  if(!blocks||!blocks.length){
+    wrap.innerHTML='<div class="me-empty">월말 자산 데이터가 아직 없어요. 시트 데이터를 불러오면 표시됩니다.</div>';
+    return;
+  }
+  wrap.innerHTML=blocks.map(function(b){
+    const head='<tr><th>월</th>'+b.accounts.map(function(a){return '<th class="r">'+escHtml(a)+'</th>';}).join('')
+      +'<th class="r">자산합</th><th class="r">증감</th></tr>';
+    const body=b.rows.map(function(row,i){
+      const prev=i>0?b.rows[i-1]:null;
+      let chg='<span style="color:var(--text-muted);">—</span>';
+      if(prev && prev.total){
+        const d=row.total-prev.total, pct=(d/prev.total*100);
+        const cls=d>=0?'me-up':'me-down', sign=d>=0?'+':'';
+        chg='<span class="'+cls+'">'+sign+fmtFull(d)+' ('+sign+pct.toFixed(2)+'%)</span>';
+      }
+      return '<tr><td class="me-month">'+escHtml(row.label)+'</td>'
+        +b.accounts.map(function(a){
+            const v=row.vals?row.vals[a]:null;
+            return '<td class="r">'+(v===null||v===undefined?'—':fmtFull(v))+'</td>';
+          }).join('')
+        +'<td class="r me-total">'+fmtFull(row.total)+'</td>'
+        +'<td class="r">'+chg+'</td></tr>';
+    }).join('');
+    return '<div class="me-block"><div class="me-person">'+escHtml(b.person)+'</div>'
+      +'<div class="me-wrap"><table class="me-tbl"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
+  }).join('');
+}
+
 function stripQ(s){return(s||'').replace(/^"|"$/g,'').trim();}
 
 // pad array to target length (null-fill at end)
@@ -1819,7 +1935,7 @@ const SNAP_VER=1;
 let snapAt=null;
 let hasLoadedOnce=false;   // 이번 세션에서 시트 응답을 한 번이라도 받았는지
 const SNAP_FIELDS=['total','nae','boy','san','buyTotal','naeBuy','boyBuy','sanBuy','fxRate',
-                   'info','mon2025','mon2026','div2026','div2026Usd','div2026MonthlyUsd',
+                   'info','mon2025','mon2026','div2026','div2026Usd','div2026MonthlyUsd','monthEnd',
                    'marketIndex','dailyLog'];
 
 function saveSnapshot(){
@@ -2004,6 +2120,10 @@ async function loadAllSheetData(){
     newHoldings.forEach(a=>HOLDINGS_ALL.push(a));
   }
 
+  // ── v149: 월말 계좌자산 표 파싱 (fam 범위 재사용)
+  const meBlocks=parseMonthEndBlocks(famRows);
+  if(meBlocks.length) SD.monthEnd=meBlocks;
+
   // ── 계좌 원금 (J열) → SD.naeBuy / boyBuy / sanBuy
   if(fam.accs.length){
     const buyBy={nae:0,boy:0,san:0};
@@ -2170,6 +2290,7 @@ async function loadAllSheetData(){
   if(holdingsView==='rebal') renderRebal();      // v136
   // 현재 열려 있는 탭은 즉시 갱신
   if(currentPage==='dividend') renderDividend();
+  if(currentPage==='monthend') renderMonthEnd();
   if(holdingsPage==='div') renderHoldingsDiv();
   if(holdingsPage==='divsum') renderHoldingsDivSum();
   const phm=document.getElementById('page-holdings-heatmap');
@@ -4008,11 +4129,12 @@ function switchPage(page,el){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   if(el)el.classList.add('active');
-  const titles={indices:'주요 지수',marketnews:'시장 뉴스',heatmap:'히트맵',trend:'자산 추이',dividend:'배당'};
+  const titles={indices:'주요 지수',marketnews:'시장 뉴스',heatmap:'히트맵',trend:'자산 추이',monthend:'월말 자산',dividend:'배당'};
   setEl('page-title',titles[page]||'종목현황');
-  document.getElementById('year-btns').style.display=['indices','heatmap','holdings-all','holdings-div'].includes(page)?'none':'flex';
+  document.getElementById('year-btns').style.display=['indices','heatmap','monthend','holdings-all','holdings-div'].includes(page)?'none':'flex';
   if(page==='marketnews') loadMarketNews(false);
   if(page==='trend')    renderTrend();
+  if(page==='monthend') renderMonthEnd();
   if(page==='dividend') renderDividend();
   if(page==='holdings-all')renderHoldingsAll();
   if(page==='holdings-div')renderHoldingsDiv();
