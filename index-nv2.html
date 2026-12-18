@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv20</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv21</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -39,6 +39,7 @@ function toggleTheme(){
   if(typeof trendChart!=='undefined'&&trendChart&&typeof renderTrend==='function') renderTrend();
   if(typeof portDonutChart!=='undefined'&&portDonutChart&&typeof renderPortDonut==='function')
     renderPortDonut((typeof currentPortHmTab!=='undefined'&&currentPortHmTab)?currentPortHmTab:'all');
+  try{ if(typeof currentPage!=='undefined'&&currentPage==='cashflow'&&typeof renderCashflow==='function') renderCashflow(); }catch(e){}
 }
 document.addEventListener('DOMContentLoaded',nv2SyncThemeButton);
 </script>
@@ -1040,6 +1041,41 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .divrec-name{flex:1 1 100%;order:-1;}
 }
 
+
+/* nv21 MONTH-END GROUP GRID */
+.monthend-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:6px 20px;align-items:start;}
+.monthend-group-block{min-width:0;}
+@media(max-width:900px){.monthend-groups{grid-template-columns:1fr;}}
+
+/* nv21 CASHFLOW */
+.cf-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.cf-month{font-size:20px;font-weight:800;color:var(--text);min-width:130px;text-align:center;}
+.cf-nav-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 13px;cursor:pointer;font-size:15px;font-weight:700;}
+.cf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin-bottom:16px;}
+.cf-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.cf-card .k{font-size:13px;color:var(--text-muted);font-weight:700;margin-bottom:6px;}
+.cf-card .v{font-size:22px;font-weight:800;color:var(--text);font-family:'DM Mono',monospace;}
+.cf-card .v.pos{color:var(--green);} .cf-card .v.neg{color:var(--red);}
+.cf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px;align-items:start;}
+.cf-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;}
+.cf-box h3{margin:0 0 12px;font-size:16px;color:var(--text);}
+.cf-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);}
+.cf-row:first-of-type{border-top:0;}
+.cf-row .nm{flex:1;min-width:0;color:var(--text-sub);font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cf-row .cat{font-size:12px;color:var(--text-muted);background:var(--surface2);border-radius:6px;padding:2px 7px;flex-shrink:0;}
+.cf-amt{width:140px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 10px;text-align:right;font-family:'DM Mono',monospace;font-size:14px;box-sizing:border-box;}
+.cf-del{background:none;border:0;color:var(--text-muted);cursor:pointer;font-size:15px;padding:4px;flex-shrink:0;}
+.cf-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.cf-add input,.cf-add select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 10px;font-size:14px;box-sizing:border-box;}
+.cf-add .grow{flex:1;min-width:110px;}
+.cf-btn{background:var(--accent-dim);border:1px solid var(--border);color:var(--accent);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:14px;}
+.cf-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;}
+.cf-chip{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;color:var(--text-sub);font-weight:600;}
+.cf-chip button{background:none;border:0;color:var(--text-muted);cursor:pointer;font-size:13px;padding:2px 5px;}
+.cf-empty{color:var(--text-muted);font-size:14px;line-height:1.7;padding:10px 0;}
+.cf-chart-wrap{position:relative;height:280px;}
+.cf-subtotal{display:flex;justify-content:space-between;padding:10px 0 2px;border-top:1px solid var(--border);font-weight:800;color:var(--text);font-family:'DM Mono',monospace;}
+@media(max-width:600px){.cf-amt{width:118px;}.cf-card .v{font-size:19px;}}
 </style>
 </head>
 <body>
@@ -1055,7 +1091,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv20</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv21</span></div>
     </div>
   </div>
   <div class="nav-section">
@@ -1063,6 +1099,10 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
     <div class="nav-item" onclick="switchPage('indices',this)"><span class="nav-icon">📊</span><span>주요 지수</span></div>
     <div class="nav-item" onclick="switchPage('marketnews',this)"><span class="nav-icon">📰</span><span>시장 뉴스</span></div>
     <div class="nav-item" onclick="switchPage('heatmap',this)"><span class="nav-icon">🌐</span><span>히트맵</span></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">가계</div>
+    <div class="nav-item" id="nav-cashflow" onclick="switchPage('cashflow',this)"><span class="nav-icon">🧾</span><span>수입·지출 관리</span></div>
   </div>
   <div class="nav-section">
     <div class="nav-label">내 투자 자산</div>
@@ -1241,6 +1281,11 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   </div>
 
   <!-- 자산 추이 -->
+  <!-- 수입·지출 관리 (nv21) -->
+  <div class="page" id="page-cashflow">
+    <div id="cf-root"></div>
+  </div>
+
   <div class="page active" id="page-trend">
     <section class="nv2-start" id="nv2-start" style="display:none;">
       <h2>👋 자산관리를 시작해 볼까요?</h2>
@@ -1355,7 +1400,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="page" id="page-monthend">
     <div class="info-box">
       <div class="info-box-hdr">🗓️ 월말 자산</div>
-      <div class="monthend-note">각 달 마지막 기록(마지막 영업일 기준)을 월·그룹별 금액·전체 합계·증감 한 표로 보여줍니다. 그룹 금액 아래 작은 숫자는 그 그룹의 전월 대비 증감입니다. 이번 달은 월말이 지나야 표에 나타납니다. 넓은 화면에서는 그룹 열이 가로로 함께 보이고, 좁은 화면에서는 월·전체 합계·증감만 보입니다. 동기화를 연결하면 매일 아침 서버에서 자동 기록되고, 방문할 때도 오늘 기록이 갱신됩니다.</div>
+      <div class="monthend-note">각 달 마지막 기록(마지막 영업일 기준)을 그룹별 표(월·계좌·합계·증감)와 전체 합계 표로 보여줍니다. 이번 달은 월말이 지나야 표에 나타납니다. 넓은 화면에서는 그룹 표가 가로로 나란히 보이고, 좁은 화면에서는 세로로 쌓이며 계좌 열이 접힙니다. 동기화를 연결하면 매일 아침 서버에서 자동 기록되고, 방문할 때도 오늘 기록이 갱신됩니다.</div>
       <div id="monthend-wrap"></div>
     </div>
   </div>
@@ -1753,8 +1798,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv20) — 직접입력 계좌관리 배포판
-//  nv20: 월말 자산 한 표 통합 — 월|그룹별 금액(아래 작은 증감)|전체 합계|증감, 좁은 화면은 그룹 열 숨김.
+//  봉미노 · 자산관리 페이지 by 권봉 (nv21) — 직접입력 계좌관리 배포판
+//  nv21: 월말 그룹별 표(넓으면 가로·좁으면 세로), 네이버 환율 실시간+등락률, 24시 표기, 수입·지출 관리 탭.
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
 //  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
 //        시장 뉴스 브리핑(action=news), 카드 증감 기간별 기준(전일/전월말/작년말), 코스피 지수선 기본 표시.
@@ -2228,6 +2273,7 @@ function nv2MaybeRecordSnapshot(){
   if(typeof updateDailyInfo==='function') updateDailyInfo();
   if(typeof currentPage!=='undefined'&&currentPage==='trend'&&typeof renderTrend==='function') renderTrend();
   if(typeof currentPage!=='undefined'&&currentPage==='monthend'&&typeof renderMonthEnd==='function') renderMonthEnd();
+  if(typeof currentPage!=='undefined'&&currentPage==='cashflow'&&typeof renderCashflow==='function') renderCashflow();
   return list;
 }
 function nv2AccountById(id){
@@ -2812,7 +2858,8 @@ function nv2ExportObject(){
   return {version:2,exportedAt:new Date().toISOString(),
     accounts:JSON.parse(JSON.stringify(nv2Accounts||[])),
     dividends:nv2LoadDividends(),
-    snapshots:nv2LoadSnapshots()};
+    snapshots:nv2LoadSnapshots(),
+    cashflow:nv2LoadCashflow()};
 }
 function nv2ParseImportPayload(text){
   const obj=JSON.parse(String(text||''));
@@ -2820,8 +2867,9 @@ function nv2ParseImportPayload(text){
   const accounts=nv2SanitizeAccounts(list);
   const dividends=(obj&&Array.isArray(obj.dividends))?nv2SanitizeDividends(obj.dividends):null;
   const snapshots=(obj&&Array.isArray(obj.snapshots))?nv2SanitizeSnapshots(obj.snapshots):null;
-  if(!accounts.length&&dividends===null&&snapshots===null) throw new Error('가져올 데이터가 없습니다');
-  return {accounts:accounts,dividends:dividends,snapshots:snapshots};
+  const cashflow=(obj&&obj.cashflow&&typeof obj.cashflow==='object')?nv2SanitizeCashflow(obj.cashflow):null;
+  if(!accounts.length&&dividends===null&&snapshots===null&&cashflow===null) throw new Error('가져올 데이터가 없습니다');
+  return {accounts:accounts,dividends:dividends,snapshots:snapshots,cashflow:cashflow};
 }
 function nv2ParseImport(text){
   const obj=JSON.parse(String(text||''));
@@ -2853,7 +2901,7 @@ function nv2SetImportMode(mode,touched){
     if(warning){
       warning.className='nv2-import-warning'+(nv2ImportMode==='overwrite'?' danger':'');
       warning.textContent=nv2ImportMode==='overwrite'
-        ? '⚠ 덮어쓰기를 선택하면 현재 계좌·배당 기록·자산 기록이 모두 지워지고 파일 내용으로 교체됩니다. 테스트 데이터도 남지 않습니다. 파일에 없는 항목은 빈 데이터가 됩니다.'
+        ? '⚠ 덮어쓰기를 선택하면 현재 계좌·배당 기록·자산 기록·수입·지출 기록이 모두 지워지고 파일 내용으로 교체됩니다. 테스트 데이터도 남지 않습니다. 파일에 없는 항목은 빈 데이터가 됩니다.'
         : '합치기를 선택하면 자산 기록은 날짜별로 합쳐지고 같은 날짜는 기존 기록을 유지합니다. 파일에 계좌나 배당 기록이 있으면 해당 항목은 파일 내용으로 교체됩니다.';
     }
   }
@@ -2889,12 +2937,14 @@ function nv2ApplyImportPayload(payload,mode){
     nv2ApplyImportedAccounts(payload.accounts||[]);
     nv2SaveDividends(payload.dividends||[]);
     nv2SaveSnapshots(payload.snapshots||[]);
+    nv2SaveCashflow(payload.cashflow||null);
   }else{
     if(payload.accounts&&payload.accounts.length) nv2ApplyImportedAccounts(payload.accounts);
     if(payload.dividends!==null&&payload.dividends!==undefined) nv2SaveDividends(payload.dividends);
     if(payload.snapshots!==null&&payload.snapshots!==undefined){
       nv2SaveSnapshots(nv2MergeSnapshots(nv2LoadSnapshots(),payload.snapshots));
     }
+    if(payload.cashflow!==null&&payload.cashflow!==undefined) nv2SaveCashflow(payload.cashflow);
   }
   nv2SnapshotManagerSig='';
   nv2GroupManagerSig='';
@@ -3122,7 +3172,7 @@ function nv2RenderManager(){
       : (nv2Accounts.length?'계좌는 만들었어요. 이제 종목을 검색해 추가해 보세요.':'아직 계좌가 없습니다. 계좌를 추가하거나 백업 데이터를 가져와 시작하세요.');
     if(active&&nv2PriceCache.error) msg+=' <span style="color:var(--gold);">시세 불러오기 실패 · 매입가로 표시 중</span>';
     else if(active&&nv2PriceCache.partial) msg+=' <span style="color:var(--gold);">일부 시세 불러오기 실패 · 해당 종목은 매입가로 표시 중</span>';
-    else if(active&&nv2PriceCache.at) msg+=' 시세 기준 '+new Date(nv2PriceCache.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    else if(active&&nv2PriceCache.at) msg+=' 시세 기준 '+new Date(nv2PriceCache.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
     status.innerHTML=msg;
   }
   const grand=nv2GrandTotals();
@@ -3493,7 +3543,7 @@ function nv2SyncSetDirty(v){
 function nv2SyncFormatTime(iso){
   const d=new Date(iso||'');
   if(isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
 }
 function nv2SyncRenderStatus(){
   const code=nv2SyncCode();
@@ -3550,6 +3600,7 @@ function nv2SyncCollectData(){
     accounts:JSON.parse(JSON.stringify(nv2SanitizeAccounts(nv2Accounts||[]))),
     dividends:nv2LoadDividends(),
     snapshots:nv2LoadSnapshots(),
+    cashflow:nv2LoadCashflow(),
     settings:nv2SyncCollectSettings()
   };
 }
@@ -3558,6 +3609,7 @@ function nv2SyncIsLocalEmpty(data){
   const st=nv2SyncSanitizeSettings(d.settings);
   const rebalEmpty=!Object.keys(st.rebalTargets).some(function(k){ return Object.keys(st.rebalTargets[k]).length>0; });
   return !(d.accounts||[]).length&&!(d.dividends||[]).length&&!(d.snapshots||[]).length
+    &&nv2CashflowIsEmpty(d.cashflow)
     &&!st.divGoal.usd&&!st.divGoal.krw&&rebalEmpty&&st.fxBase===null;
 }
 function nv2SyncDecide(o){
@@ -3580,6 +3632,7 @@ function nv2SyncApplyData(data){
     nv2SaveAccounts();
     nv2SaveDividends(d.dividends||[]);
     nv2SaveSnapshots(d.snapshots||[]);
+    if(d.cashflow&&typeof d.cashflow==='object') nv2SaveCashflow(d.cashflow);
     if(d.settings&&typeof d.settings==='object'){
       const st=nv2SyncSanitizeSettings(d.settings);
       try{ localStorage.setItem('nv2_divgoal_v1',JSON.stringify(st.divGoal)); }catch(e){}
@@ -3985,43 +4038,43 @@ function renderMonthEnd(){
     const cls=row.change>0?'pos':(row.change<0?'neg':'flat');
     return '<td class="monthend-change '+cls+'">'+changeText(row.change,row.changePct)+'</td>';
   }
-  // nv20: 현재 그룹을 열로 한 표에 통합한다. 그룹이 없으면 월|전체 합계|증감만.
-  const columns=(typeof nv2GroupNames==='function')?nv2GroupNames(nv2Accounts||[]):[];
-  const minWidth=columns.length?(84+columns.length*160+150+168):0;
-  let html='<div class="monthend-wrap"><table class="monthend-table monthend-combined" style="min-width:'+minWidth+'px"><thead><tr><th>월</th>'
-    +columns.map(function(name){ return '<th class="monthend-group-col">'+escHtml(name)+'</th>'; }).join('')
-    +'<th class="monthend-total-head">전체 합계</th><th class="monthend-change-head">증감</th></tr></thead><tbody>';
-  let lastYear='';
-  const prevGroup={};
-  data.totalRows.forEach(function(row){
-    const year=row.month.slice(0,4), month=parseInt(row.month.slice(5,7),10);
-    if(year!==lastYear){
-      lastYear=year;
-      html+='<tr class="monthend-year"><td colspan="'+(columns.length+3)+'">'+year+'년</td></tr>';
-    }
-    html+='<tr><td class="monthend-month" title="기준일 '+row.date+'">'+month+'월</td>';
-    columns.forEach(function(name){
-      const v=row.groups?row.groups[name]:null;
-      if(v===null||v===undefined){
-        html+='<td class="monthend-group-col">—</td>';
-        return;
+  // nv21: 그룹별 표(월|계좌 열|그룹 합계|증감) + 전체 합계 표. 넓으면 가로, 좁으면 세로.
+  function tableHtml(columns,rows,totalLabel,valueOf){
+    const minWidth=84+columns.length*130+150+168;
+    let h='<div class="monthend-wrap"><table class="monthend-table" style="min-width:'+minWidth+'px"><thead><tr><th>월</th>'
+      +columns.map(function(name){ return '<th class="monthend-account">'+escHtml(name)+'</th>'; }).join('')
+      +'<th class="monthend-total-head">'+escHtml(totalLabel)+'</th><th class="monthend-change-head">증감</th></tr></thead><tbody>';
+    let lastYear='';
+    rows.forEach(function(row){
+      const year=row.month.slice(0,4), month=parseInt(row.month.slice(5,7),10);
+      if(year!==lastYear){
+        lastYear=year;
+        h+='<tr class="monthend-year"><td colspan="'+(columns.length+3)+'">'+year+'년</td></tr>';
       }
-      let sub;
-      if(Object.prototype.hasOwnProperty.call(prevGroup,name)){
-        const change=v-prevGroup[name];
-        const cls=change>0?'pos':(change<0?'neg':'flat');
-        const pct=prevGroup[name]>0?change/prevGroup[name]*100:null;
-        sub='<span class="monthend-group-change '+cls+'">'+changeText(change,pct)+'</span>';
-      }else{
-        sub='<span class="monthend-group-change flat">—</span>';
-      }
-      prevGroup[name]=v;
-      html+='<td class="monthend-group-col">'+fmtFull(v)+sub+'</td>';
+      h+='<tr><td class="monthend-month" title="기준일 '+row.date+'">'+month+'월</td>';
+      columns.forEach(function(name){
+        const v=valueOf(row,name);
+        h+='<td class="monthend-account">'+((v===null||v===undefined)?'—':fmtFull(v))+'</td>';
+      });
+      h+='<td class="monthend-total">'+((row.total===null||row.total===undefined)?'—':fmtFull(row.total))+'</td>';
+      h+=changeCell(row)+'</tr>';
     });
-    html+='<td class="monthend-total">'+(row.total===null||row.total===undefined?'—':fmtFull(row.total))+'</td>';
-    html+=changeCell(row)+'</tr>';
-  });
-  wrap.innerHTML=html+'</tbody></table></div>';
+    return h+'</tbody></table></div>';
+  }
+  let html='';
+  if(data.groups.length){
+    html+='<div class="monthend-groups">'+data.groups.map(function(g){
+      return '<div class="monthend-group-block"><div class="monthend-group-title">'+escHtml(g.label)+'</div>'
+        +tableHtml(g.columns,g.rows,g.label+' 합계',function(row,name){
+          return Object.prototype.hasOwnProperty.call(row.values,name)?row.values[name]:null;
+        })+'</div>';
+    }).join('')+'</div>';
+  }
+  html+='<div class="monthend-group-title">전체 합계</div>'
+    +tableHtml(data.totalColumns,data.totalRows,'전체 합계',function(row,name){
+      return row.groups?row.groups[name]:null;
+    });
+  wrap.innerHTML=html;
 }
 function renderInfoTable(){
   const wrap=document.getElementById('info-table-wrap');
@@ -4101,10 +4154,11 @@ function renderFxCards(){
       el.innerHTML=`<div class="idx-name">${c.label}</div><div class="idx-price">—</div><div class="idx-time">데이터 없음</div>`;
       return;
     }
-    const pct = d.pct||0;
-    const dir = pct>0.001?'up':pct<-0.001?'down':'flat';
+    const hasPct = d.pct!==null&&d.pct!==undefined&&isFinite(Number(d.pct));
+    const pct = hasPct?Number(d.pct):0;
+    const dir = !hasPct?'flat':(pct>0.001?'up':pct<-0.001?'down':'flat');
     const arrow = dir==='up'?'▲':dir==='down'?'▼':'—';
-    const pctStr = (pct>=0?'+':'')+pct.toFixed(2)+'%';
+    const pctStr = hasPct?((pct>=0?'+':'')+pct.toFixed(2)+'%'):'—';
     const priceStr = d.price.toLocaleString('ko-KR',{minimumFractionDigits:c.decimals,maximumFractionDigits:c.decimals});
     el.className='idx-card '+dir;
     el.innerHTML=`
@@ -4113,7 +4167,7 @@ function renderFxCards(){
       <div class="idx-change-row">
         <span class="idx-pct ${dir}">${arrow} ${pctStr}</span>
       </div>
-      <div class="idx-time">공개 지수 데이터</div>`;
+      <div class="idx-time">네이버 환율 · 전일 대비</div>`;
   });
 }
 
@@ -4589,20 +4643,39 @@ function initTicker(){
 async function fetchExchangeRate(){
   const vEl=document.getElementById('fx-val'),sEl=document.getElementById('fx-src');
   if(vEl) vEl.textContent='…';
+  function applyFx(usd,jpy,src){
+    SD.fxRate=Math.round(usd.price*10)/10;
+    SD.fxLoaded=true;
+    SD.fxData={usdkrw:usd,jpykrw:jpy};
+    if(vEl) vEl.textContent=SD.fxRate.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})+'원';
+    if(sEl) sEl.textContent=src;
+    if(typeof renderFxCards==='function') renderFxCards();
+    if(typeof nv2RefreshCalculations==='function') nv2RefreshCalculations();
+    if(typeof nv2MaybeRecordSnapshot==='function') nv2MaybeRecordSnapshot();
+  }
+  // nv21: 웹앱 ?type=fx (네이버 환율, 전일 대비 등락률 포함) 우선
+  try{
+    const r=await fetchWithTimeout(SCRIPT_URL+'?type=fx&t='+Date.now(),12000);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    const fx=j&&j.fx;
+    const usdP=Number(fx&&fx.usdkrw&&fx.usdkrw.price);
+    if(!j||j.ok!==true||!(usdP>0)) throw new Error('환율 없음');
+    const jpyP=Number(fx.jpykrw&&fx.jpykrw.price);
+    applyFx(
+      {price:usdP,pct:isFinite(Number(fx.usdkrw.pct))?Number(fx.usdkrw.pct):null},
+      (jpyP>0)?{price:jpyP,pct:isFinite(Number(fx.jpykrw.pct))?Number(fx.jpykrw.pct):null}:{price:null,pct:null},
+      '네이버 환율');
+    return true;
+  }catch(e){ /* fallback below */ }
   try{
     const r=await fetchWithTimeout('https://open.er-api.com/v6/latest/USD',7000);
     if(!r.ok) throw new Error('HTTP '+r.status);
     const j=await r.json();
     const krw=Number(j&&j.rates&&j.rates.KRW),jpy=Number(j&&j.rates&&j.rates.JPY);
     if(!(krw>0)) throw new Error('환율 없음');
-    SD.fxRate=Math.round(krw*10)/10;
-    SD.fxLoaded=true;
-    SD.fxData={usdkrw:{price:SD.fxRate,pct:null},jpykrw:{price:jpy>0?krw/jpy:null,pct:null}};
-    if(vEl) vEl.textContent=SD.fxRate.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})+'원';
-    if(sEl) sEl.textContent='API';
-    if(typeof renderFxCards==='function') renderFxCards();
-    if(typeof nv2RefreshCalculations==='function') nv2RefreshCalculations();
-    if(typeof nv2MaybeRecordSnapshot==='function') nv2MaybeRecordSnapshot();
+    applyFx({price:Math.round(krw*10)/10,pct:null},
+      {price:jpy>0?krw/jpy:null,pct:null},'환율 API');
     return true;
   }catch(e){
     if(vEl) vEl.textContent=SD.fxLoaded?SD.fxRate.toLocaleString('ko-KR')+'원':'오류';
@@ -5491,7 +5564,7 @@ async function loadIndices(force){
     renderMarketIndex();
     try{ if(typeof nv2RefreshCalculations==='function') nv2RefreshCalculations(); if(typeof nv2MaybeRecordSnapshot==='function') nv2MaybeRecordSnapshot(); }catch(e){}
     const el=document.getElementById('idx-update-time');
-    if(el) el.textContent='공개 지수 데이터 '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'});
+    if(el) el.textContent='공개 지수 데이터 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Seoul'});
     return true;
   }catch(e){ /* local JSON fallback below */ }
   try{
@@ -5633,16 +5706,17 @@ function switchPage(page,el){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   if(el)el.classList.add('active');
-  const titles={indices:'주요 지수',marketnews:'시장 뉴스',heatmap:'히트맵',trend:'자산 추이',monthend:'월말 자산',dividend:'배당'};
+  const titles={indices:'주요 지수',marketnews:'시장 뉴스',heatmap:'히트맵',cashflow:'수입·지출 관리',trend:'자산 추이',monthend:'월말 자산',dividend:'배당'};
   setEl('page-title',titles[page]||'종목현황');
-  document.getElementById('year-btns').style.display=['indices','heatmap','monthend','holdings-all','holdings-div'].includes(page)?'none':'flex';
+  document.getElementById('year-btns').style.display=['indices','heatmap','cashflow','monthend','holdings-all','holdings-div'].includes(page)?'none':'flex';
   if(page==='marketnews') loadMarketNews(false);
+  if(page==='cashflow') renderCashflow();
   if(page==='trend')    renderTrend();
   if(page==='monthend') renderMonthEnd();
   if(page==='dividend') renderDividend();
   if(page==='holdings-all')renderHoldingsAll();
   if(page==='holdings-div')renderHoldingsDiv();
-  if(page==='indices') { if(SD.marketIndex&&SD.marketIndex.length) renderMarketIndex(); if(SD.fxData) renderFxCards(); loadIndices(); }
+  if(page==='indices') { if(SD.marketIndex&&SD.marketIndex.length) renderMarketIndex(); if(SD.fxData) renderFxCards(); loadIndices(); fetchExchangeRate(); }
   if(page==='heatmap'){initHeatmap(activeHm);applyHmCacheBuster();if(activeHm!=='kospi')requestAnimationFrame(function(){renderUsHeatmap(activeHm);});renderMcRank();}
 }
 // ★ v145: 종목현황 탭은 세부 메뉴만 열고/닫는다 — 페이지 이동·사이드바 닫기 없음
@@ -7053,13 +7127,338 @@ function renderMcRank(){
 }
 
 // ══════════════════════════════════════════
+//  수입·지출 관리 (nv21) — nv2_cashflow_v1
+// ══════════════════════════════════════════
+const NV2_CASHFLOW_KEY='nv2_cashflow_v1';
+const NV2_CF_DEFAULT_CATEGORIES=['카드값','정기 이체','주거/공과금','식비','교통','통신','구독','보험','의료','여가','저축/투자','기타'];
+let cfMonth=null, cfDonutChart=null, cfTrendChart=null;
+function nv2CfId(){ return 'cf'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function nv2SanitizeCashflow(raw){
+  const src=(raw&&typeof raw==='object')?raw:{};
+  const cleanList=function(list,isExpense){
+    if(!Array.isArray(list)) return [];
+    return list.filter(function(x){ return x&&typeof x==='object'; }).map(function(x){
+      const item={id:String(x.id||nv2CfId()),name:String(x.name||'').trim().slice(0,60),
+        amount:Math.max(0,Math.round(Number(x.amount)||0))};
+      if(isExpense) item.category=String(x.category||'기타').trim().slice(0,40)||'기타';
+      return item;
+    }).filter(function(x){ return x.name; });
+  };
+  const months={};
+  if(src.months&&typeof src.months==='object'){
+    Object.keys(src.months).forEach(function(k){
+      if(!/^\d{4}-\d{2}$/.test(k)) return;
+      const m=src.months[k]||{};
+      months[k]={income:cleanList(m.income,false),expenses:cleanList(m.expenses,true)};
+    });
+  }
+  let categories=Array.isArray(src.categories)
+    ?src.categories.map(function(c){ return String(c||'').trim().slice(0,40); }).filter(Boolean)
+    :[];
+  categories=categories.filter(function(c,i){ return categories.indexOf(c)===i; });
+  if(!categories.length) categories=NV2_CF_DEFAULT_CATEGORIES.slice();
+  if(categories.indexOf('카드값')<0) categories.unshift('카드값');
+  let cards=Array.isArray(src.cards)
+    ?src.cards.map(function(c){ return String(c||'').trim().slice(0,40); }).filter(Boolean):[];
+  cards=cards.filter(function(c,i){ return cards.indexOf(c)===i; });
+  return {months:months,categories:categories,cards:cards};
+}
+function nv2LoadCashflow(){
+  try{ return nv2SanitizeCashflow(JSON.parse(localStorage.getItem(NV2_CASHFLOW_KEY)||'null')); }
+  catch(e){ return nv2SanitizeCashflow(null); }
+}
+function nv2SaveCashflow(data){
+  const clean=nv2SanitizeCashflow(data);
+  try{
+    const raw=JSON.stringify(clean),prev=localStorage.getItem(NV2_CASHFLOW_KEY);
+    localStorage.setItem(NV2_CASHFLOW_KEY,raw);
+    if(prev!==raw&&typeof nv2SyncMarkDirty==='function') nv2SyncMarkDirty();
+  }catch(e){}
+  return clean;
+}
+function nv2CashflowIsEmpty(data){
+  const d=nv2SanitizeCashflow(data);
+  return !Object.keys(d.months).some(function(k){
+    return d.months[k].income.length||d.months[k].expenses.length;
+  })&&!d.cards.length;
+}
+function cfCurrentMonth(){
+  return (typeof kstDate==='function')?kstDate().slice(0,7)
+    :new Date(Date.now()+9*3600*1000).toISOString().slice(0,7);
+}
+function cfShiftMonth(month,delta){
+  const y=parseInt(month.slice(0,4),10),m=parseInt(month.slice(5,7),10)+delta;
+  const d=new Date(Date.UTC(y,m-1,1));
+  return d.toISOString().slice(0,7);
+}
+function cfMonthData(data,month){
+  return (data.months&&data.months[month])||{income:[],expenses:[]};
+}
+function cfTotals(monthData){
+  const income=(monthData.income||[]).reduce(function(a,x){ return a+(Number(x.amount)||0); },0);
+  const expenses=(monthData.expenses||[]).reduce(function(a,x){ return a+(Number(x.amount)||0); },0);
+  const left=income-expenses;
+  return {income:income,expenses:expenses,left:left,
+    saveRate:income>0?left/income*100:null};
+}
+function cfCategoryTotals(monthData){
+  const map={};
+  (monthData.expenses||[]).forEach(function(x){
+    map[x.category]=(map[x.category]||0)+(Number(x.amount)||0);
+  });
+  return Object.keys(map).filter(function(k){ return map[k]>0; })
+    .sort(function(a,b){ return map[b]-map[a]; })
+    .map(function(k){ return {category:k,amount:map[k]}; });
+}
+function cfEnsureMonth(data,month){
+  if(!data.months[month]) data.months[month]={income:[],expenses:[]};
+  return data.months[month];
+}
+function cfMoveMonth(delta){
+  cfMonth=cfShiftMonth(cfMonth||cfCurrentMonth(),delta);
+  renderCashflow();
+}
+function cfGoCurrentMonth(){ cfMonth=cfCurrentMonth(); renderCashflow(); }
+function cfSetAmount(kind,id,value){
+  const data=nv2LoadCashflow(),m=cfEnsureMonth(data,cfMonth);
+  const list=(kind==='income')?m.income:m.expenses;
+  const item=list.find(function(x){ return x.id===id; });
+  if(!item) return;
+  item.amount=Math.max(0,Math.round(Number(String(value).replace(/[^0-9.]/g,''))||0));
+  nv2SaveCashflow(data); renderCashflow();
+}
+function cfSetCardAmount(card,value){
+  const data=nv2LoadCashflow(),m=cfEnsureMonth(data,cfMonth);
+  const amount=Math.max(0,Math.round(Number(String(value).replace(/[^0-9.]/g,''))||0));
+  let item=m.expenses.find(function(x){ return x.category==='카드값'&&x.name===card; });
+  if(!item){ item={id:nv2CfId(),category:'카드값',name:card,amount:0}; m.expenses.push(item); }
+  item.amount=amount;
+  nv2SaveCashflow(data); renderCashflow();
+}
+function cfAddIncome(){
+  const nameEl=document.getElementById('cf-inc-name'),amtEl=document.getElementById('cf-inc-amt');
+  const name=String(nameEl?nameEl.value:'').trim()||'월급';
+  const data=nv2LoadCashflow(),m=cfEnsureMonth(data,cfMonth);
+  m.income.push({id:nv2CfId(),name:name,
+    amount:Math.max(0,Math.round(Number(amtEl?amtEl.value:0)||0))});
+  nv2SaveCashflow(data); renderCashflow();
+}
+function cfAddExpense(){
+  const catEl=document.getElementById('cf-exp-cat'),nameEl=document.getElementById('cf-exp-name'),
+    amtEl=document.getElementById('cf-exp-amt');
+  const name=String(nameEl?nameEl.value:'').trim();
+  if(!name){ if(nameEl) nameEl.focus(); return; }
+  const data=nv2LoadCashflow(),m=cfEnsureMonth(data,cfMonth);
+  m.expenses.push({id:nv2CfId(),category:String(catEl?catEl.value:'기타')||'기타',name:name,
+    amount:Math.max(0,Math.round(Number(amtEl?amtEl.value:0)||0))});
+  nv2SaveCashflow(data); renderCashflow();
+}
+function cfDeleteItem(kind,id){
+  const data=nv2LoadCashflow(),m=cfEnsureMonth(data,cfMonth);
+  if(kind==='income') m.income=m.income.filter(function(x){ return x.id!==id; });
+  else m.expenses=m.expenses.filter(function(x){ return x.id!==id; });
+  nv2SaveCashflow(data); renderCashflow();
+}
+function cfAddCard(){
+  const el=document.getElementById('cf-card-name');
+  const name=String(el?el.value:'').trim();
+  if(!name){ if(el) el.focus(); return; }
+  const data=nv2LoadCashflow();
+  if(data.cards.indexOf(name)<0) data.cards.push(name);
+  nv2SaveCashflow(data); renderCashflow();
+}
+function cfDeleteCard(card){
+  if(!confirm(card+' 카드를 목록에서 지울까요? 이번 달 카드값 입력도 함께 지워집니다.')) return;
+  const data=nv2LoadCashflow(),m=cfEnsureMonth(data,cfMonth);
+  data.cards=data.cards.filter(function(c){ return c!==card; });
+  m.expenses=m.expenses.filter(function(x){ return !(x.category==='카드값'&&x.name===card); });
+  nv2SaveCashflow(data); renderCashflow();
+}
+function cfAddCategory(){
+  const el=document.getElementById('cf-cat-name');
+  const name=String(el?el.value:'').trim();
+  if(!name){ if(el) el.focus(); return; }
+  const data=nv2LoadCashflow();
+  if(data.categories.indexOf(name)<0) data.categories.push(name);
+  nv2SaveCashflow(data); renderCashflow();
+}
+function cfDeleteCategory(cat){
+  if(cat==='카드값'){ alert('카드값 카테고리는 카드별 입력에 필요해서 지울 수 없어요.'); return; }
+  if(!confirm(cat+' 카테고리를 지울까요? 이미 입력된 지출 항목은 그대로 남습니다.')) return;
+  const data=nv2LoadCashflow();
+  data.categories=data.categories.filter(function(c){ return c!==cat; });
+  nv2SaveCashflow(data); renderCashflow();
+}
+function cfCopyPrevMonth(){
+  const data=nv2LoadCashflow();
+  const prev=cfMonthData(data,cfShiftMonth(cfMonth,-1));
+  if(!prev.income.length&&!prev.expenses.length){
+    alert('지난달에 복사할 수입·지출이 없어요.'); return;
+  }
+  const cur=cfMonthData(data,cfMonth);
+  if((cur.income.length||cur.expenses.length)
+    &&!confirm('이번 달 입력 내용을 지난달 내용으로 덮어쓸까요?')) return;
+  const clone=function(list){ return list.map(function(x){
+    const c=Object.assign({},x); c.id=nv2CfId(); return c; }); };
+  data.months[cfMonth]={income:clone(prev.income),expenses:clone(prev.expenses)};
+  nv2SaveCashflow(data); renderCashflow();
+}
+function renderCashflow(){
+  const root=document.getElementById('cf-root');
+  if(!root) return;
+  if(!cfMonth) cfMonth=cfCurrentMonth();
+  const data=nv2LoadCashflow();
+  const m=cfMonthData(data,cfMonth);
+  const t=cfTotals(m);
+  const y=cfMonth.slice(0,4),mo=parseInt(cfMonth.slice(5,7),10);
+  const won=function(n){ return fmtFull(n); };
+  const leftCls=t.left>0?'pos':(t.left<0?'neg':'');
+  const cardExpenses=m.expenses.filter(function(x){ return x.category==='카드값'; });
+  const otherExpenses=m.expenses.filter(function(x){ return x.category!=='카드값'; });
+  const cardTotal=cardExpenses.reduce(function(a,x){ return a+x.amount; },0);
+  // 카드 목록에 없는 카드값 항목(과거 기록)도 행으로 보여준다
+  const extraCards=cardExpenses.map(function(x){ return x.name; })
+    .filter(function(n,i,arr){ return data.cards.indexOf(n)<0&&arr.indexOf(n)===i; });
+  const allCards=data.cards.concat(extraCards);
+  const hasAny=m.income.length||m.expenses.length;
+
+  let html='<div class="cf-head">'
+    +'<button type="button" class="cf-nav-btn" onclick="cfMoveMonth(-1)" aria-label="지난달">‹</button>'
+    +'<div class="cf-month">'+y+'년 '+mo+'월</div>'
+    +'<button type="button" class="cf-nav-btn" onclick="cfMoveMonth(1)" aria-label="다음달">›</button>'
+    +'<button type="button" class="cf-btn" onclick="cfGoCurrentMonth()">이번 달</button>'
+    +'<button type="button" class="cf-btn" onclick="cfCopyPrevMonth()">지난달 복사</button>'
+    +'</div>';
+
+  html+='<div class="cf-cards">'
+    +'<div class="cf-card"><div class="k">수입 합계</div><div class="v">'+won(t.income)+'</div></div>'
+    +'<div class="cf-card"><div class="k">지출 합계</div><div class="v">'+won(t.expenses)+'</div></div>'
+    +'<div class="cf-card"><div class="k">남은 돈</div><div class="v '+leftCls+'">'+won(t.left)+'</div></div>'
+    +'<div class="cf-card"><div class="k">저축률 (남은 돈 ÷ 수입)</div><div class="v '+leftCls+'">'
+    +(t.saveRate===null?'—':t.saveRate.toFixed(1)+'%')+'</div></div></div>';
+
+  if(!hasAny){
+    html+='<div class="cf-box"><div class="cf-empty">아직 이번 달 수입·지출이 없어요.<br>'
+      +'아래에서 월급 같은 수입을 먼저 넣고, 카드값·정기 이체 같은 지출 항목을 추가해 보세요. '
+      +'매달 비슷하면 다음 달부터는 <b>지난달 복사</b>로 불러와 금액만 고치면 됩니다.</div></div>';
+  }
+
+  html+='<div class="cf-grid"><div>';
+  // 수입
+  html+='<div class="cf-box"><h3>💵 수입</h3>';
+  if(!m.income.length) html+='<div class="cf-empty">입력된 수입이 없어요.</div>';
+  m.income.forEach(function(x){
+    html+='<div class="cf-row"><span class="nm">'+escHtml(x.name)+'</span>'
+      +'<input class="cf-amt" type="number" min="0" step="1000" value="'+x.amount+'" onchange="cfSetAmount(\'income\',\''+x.id+'\',this.value)" aria-label="'+escHtml(x.name)+' 금액">'
+      +'<button type="button" class="cf-del" onclick="cfDeleteItem(\'income\',\''+x.id+'\')" aria-label="삭제">✕</button></div>';
+  });
+  html+='<div class="cf-add"><input class="grow" id="cf-inc-name" placeholder="항목 이름 (예: 월급)">'
+    +'<input class="cf-amt" id="cf-inc-amt" type="number" min="0" step="1000" placeholder="금액">'
+    +'<button type="button" class="cf-btn" onclick="cfAddIncome()">＋ 수입 추가</button></div></div>';
+
+  // 카드값 (카드별)
+  html+='<div class="cf-box"><h3>💳 카드값 (카드별)</h3>';
+  if(!allCards.length) html+='<div class="cf-empty">카드를 추가하면 카드별로 이번 달 카드값을 넣을 수 있어요.</div>';
+  allCards.forEach(function(card){
+    const item=cardExpenses.find(function(x){ return x.name===card; });
+    html+='<div class="cf-row"><span class="nm">'+escHtml(card)+'</span>'
+      +'<input class="cf-amt" type="number" min="0" step="1000" value="'+(item?item.amount:0)+'" onchange="cfSetCardAmount(\''+escHtml(card).replace(/'/g,'\\\'')+'\',this.value)" aria-label="'+escHtml(card)+' 카드값">'
+      +'<button type="button" class="cf-del" onclick="cfDeleteCard(\''+escHtml(card).replace(/'/g,'\\\'')+'\')" aria-label="카드 삭제">✕</button></div>';
+  });
+  if(allCards.length) html+='<div class="cf-subtotal"><span>카드값 합계</span><span>'+won(cardTotal)+'</span></div>';
+  html+='<div class="cf-add"><input class="grow" id="cf-card-name" placeholder="카드 이름 (예: 신한카드)">'
+    +'<button type="button" class="cf-btn" onclick="cfAddCard()">＋ 카드 추가</button></div></div>';
+  html+='</div><div>';
+
+  // 지출 (카드값 제외)
+  html+='<div class="cf-box"><h3>🧾 지출</h3>';
+  if(!otherExpenses.length) html+='<div class="cf-empty">카드값 외 지출이 없어요. 정기 이체·공과금 등을 추가해 보세요.</div>';
+  otherExpenses.forEach(function(x){
+    html+='<div class="cf-row"><span class="cat">'+escHtml(x.category)+'</span><span class="nm">'+escHtml(x.name)+'</span>'
+      +'<input class="cf-amt" type="number" min="0" step="1000" value="'+x.amount+'" onchange="cfSetAmount(\'expense\',\''+x.id+'\',this.value)" aria-label="'+escHtml(x.name)+' 금액">'
+      +'<button type="button" class="cf-del" onclick="cfDeleteItem(\'expense\',\''+x.id+'\')" aria-label="삭제">✕</button></div>';
+  });
+  html+='<div class="cf-add"><select id="cf-exp-cat">'
+    +data.categories.filter(function(c){ return c!=='카드값'; })
+      .map(function(c){ return '<option value="'+escHtml(c)+'">'+escHtml(c)+'</option>'; }).join('')
+    +'</select><input class="grow" id="cf-exp-name" placeholder="항목 이름 (예: 관리비)">'
+    +'<input class="cf-amt" id="cf-exp-amt" type="number" min="0" step="1000" placeholder="금액">'
+    +'<button type="button" class="cf-btn" onclick="cfAddExpense()">＋ 지출 추가</button></div></div>';
+
+  // 카테고리 관리
+  html+='<div class="cf-box"><h3>🏷️ 카테고리 관리</h3><div class="cf-chips">'
+    +data.categories.map(function(c){
+      return '<span class="cf-chip">'+escHtml(c)
+        +'<button type="button" onclick="cfDeleteCategory(\''+escHtml(c).replace(/'/g,'\\\'')+'\')" aria-label="'+escHtml(c)+' 삭제">✕</button></span>';
+    }).join('')
+    +'</div><div class="cf-add"><input class="grow" id="cf-cat-name" placeholder="새 카테고리 이름">'
+    +'<button type="button" class="cf-btn" onclick="cfAddCategory()">＋ 카테고리 추가</button></div></div>';
+  html+='</div></div>';
+
+  // 차트
+  html+='<div class="cf-grid">'
+    +'<div class="cf-box"><h3>🍩 카테고리별 지출</h3><div class="cf-chart-wrap"><canvas id="cf-donut"></canvas></div></div>'
+    +'<div class="cf-box"><h3>📊 최근 12개월 수입·지출·남은 돈</h3><div class="cf-chart-wrap"><canvas id="cf-trend"></canvas></div></div>'
+    +'</div>';
+  root.innerHTML=html;
+  cfRenderCharts(data,m);
+}
+function cfRenderCharts(data,monthData){
+  if(typeof Chart==='undefined') return;
+  const cs=getComputedStyle(document.documentElement);
+  const textSub=cs.getPropertyValue('--text-sub').trim()||'#94a3b8';
+  const border=cs.getPropertyValue('--border').trim()||'#334155';
+  const palette=['#38bdf8','#f59e0b','#10b981','#f87171','#a78bfa','#f472b6','#34d399','#fbbf24','#60a5fa','#fb923c','#4ade80','#94a3b8'];
+  const cats=cfCategoryTotals(monthData);
+  const donutEl=document.getElementById('cf-donut');
+  if(cfDonutChart){ cfDonutChart.destroy(); cfDonutChart=null; }
+  if(donutEl){
+    cfDonutChart=new Chart(donutEl.getContext('2d'),{
+      type:'doughnut',
+      data:{labels:cats.length?cats.map(function(c){ return c.category; }):['지출 없음'],
+        datasets:[{data:cats.length?cats.map(function(c){ return c.amount; }):[1],
+          backgroundColor:cats.length?cats.map(function(_,i){ return palette[i%palette.length]; }):[border],
+          borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{color:textSub,boxWidth:12,font:{size:12}}},
+          tooltip:{callbacks:{label:function(ctx){
+            return cats.length?(' '+ctx.label+': '+fmtFull(ctx.parsed)):' 지출 없음'; }}}}}
+    });
+  }
+  const labels=[],inc=[],exp=[],left=[];
+  for(let i=11;i>=0;i--){
+    const mk=cfShiftMonth(cfMonth,-i);
+    const tt=cfTotals(cfMonthData(data,mk));
+    labels.push(mk.slice(2,4)+'.'+mk.slice(5,7));
+    inc.push(tt.income); exp.push(tt.expenses); left.push(tt.left);
+  }
+  const trendEl=document.getElementById('cf-trend');
+  if(cfTrendChart){ cfTrendChart.destroy(); cfTrendChart=null; }
+  if(trendEl){
+    cfTrendChart=new Chart(trendEl.getContext('2d'),{
+      data:{labels:labels,datasets:[
+        {type:'bar',label:'수입',data:inc,backgroundColor:'rgba(56,189,248,.65)',borderRadius:4},
+        {type:'bar',label:'지출',data:exp,backgroundColor:'rgba(248,113,113,.65)',borderRadius:4},
+        {type:'line',label:'남은 돈',data:left,borderColor:'#10b981',backgroundColor:'#10b981',tension:.3,pointRadius:3}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{color:textSub,boxWidth:12,font:{size:12}}},
+          tooltip:{callbacks:{label:function(ctx){ return ' '+ctx.dataset.label+': '+fmtFull(ctx.parsed.y); }}}},
+        scales:{x:{ticks:{color:textSub,font:{size:11}},grid:{color:border}},
+          y:{ticks:{color:textSub,font:{size:11},callback:function(v){
+            return Math.abs(v)>=10000?Math.round(v/10000)+'만':v; }},grid:{color:border}}}}
+    });
+  }
+}
+
+// ══════════════════════════════════════════
 //  5분 자동 새로고침 (공개 데이터 + 입력 종목 시세)
 // ══════════════════════════════════════════
 setInterval(function(){
   if(document.hidden) return;
   refreshPublicData(false);
   const lbl=document.getElementById('sync-label');
-  if(lbl) lbl.textContent='자동갱신 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'});
+  if(lbl) lbl.textContent='자동갱신 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'});
 },5*60*1000);
 setInterval(function(){
   if(document.hidden) return;
