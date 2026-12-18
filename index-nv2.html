@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv16</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv17</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -450,8 +450,10 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   position:absolute;top:0;left:0;
   width:100%;height:100%;
   display:flex;align-items:center;gap:0;
-  white-space:nowrap;overflow:hidden;
+  white-space:nowrap;overflow:hidden;min-width:0;
 }
+.idx-ticker-slide>*{min-width:0;}
+.idx-ticker-slide .tk-name{overflow:hidden;text-overflow:ellipsis;}
 .tk-name{
   font-size:16px;font-weight:700;
   color:var(--text);
@@ -1037,7 +1039,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv16</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv17</span></div>
     </div>
   </div>
   <div class="nav-section">
@@ -1735,7 +1737,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv16) — 직접입력 계좌관리 배포판
+//  봉미노 · 자산관리 페이지 by 권봉 (nv17) — 직접입력 계좌관리 배포판
 //  · 계좌·종목·일별 자산 기록은 이 브라우저에 저장되고, 동기화 코드를 연결하면 기기 간에 공유됩니다.
 //  · 공개 데이터(지수·뉴스·히트맵·시세·미국 종목 배당 일정)만 서버에서 불러옵니다.
 // ══════════════════════════════════════════
@@ -1744,7 +1746,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 // ══════════════════════════════════════════
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWIzi09lgAqSMXjSoday8k4vNcHsB5i1DhNeGejLogRRtoYsFHM3qP7X_QMkgyL5HF1g/exec';
 const KST_NOW = new Date(Date.now()+9*3600*1000);
-let currentYear=KST_NOW.getUTCFullYear(),currentPage='trend',currentPeriod='daily';
+const actualYear=KST_NOW.getUTCFullYear();
+let currentYear=actualYear,currentPage='trend',currentPeriod='daily'; // currentYear=선택 연도
 let dailyViewMonth=KST_NOW.getUTCMonth()+1;
 let dailyMonthPicked=false;
 let trendChart=null,holdingsPage='all',holdingsView='byacc',chartMode='value';
@@ -1757,6 +1760,19 @@ const INDEX_META=[
 let idxHistory=null,idxHistoryState='idle';
 const divYearTab={div:currentYear,divsum:currentYear};
 let divPageYear=currentYear;
+// nv17: 상단 연도·배당 기록·배당 종목·계좌별 합계가 같은 선택 연도를 공유한다.
+// (기존에는 상단 버튼이 currentYear만 바꿔 배당 화면의 divPageYear가 올해로 남아 있었다.)
+function applySelectedYear(y){
+  const yy=parseInt(y,10)||actualYear;
+  currentYear=yy; divPageYear=yy; divYearTab.div=yy; divYearTab.divsum=yy;
+  dailyMonthPicked=false;
+  divCalView={y:yy,m:(yy===actualYear?KST_NOW.getUTCMonth()+1:1)};
+  if(typeof document!=='undefined'){
+    if(typeof renderYearBtns==='function') renderYearBtns();
+    if(typeof renderDivYearTabs==='function') renderDivYearTabs();
+  }
+  return yy;
+}
 let divRecEditingId=null;
 let divRecCandidate=null;
 let divCalOpenMonth=0,divCalCache=null;
@@ -2700,14 +2716,23 @@ function nv2DividendAnnual(year,records,fx){
     count:months.reduce(function(s,m){ return s+m.count; },0)
   };
 }
-function nv2DividendYears(records){
-  const ys={};
-  ys[new Date(Date.now()+9*3600*1000).getUTCFullYear()]=1;
+function nv2YearRange(start,end){
+  const a=parseInt(start,10),b=parseInt(end,10);
+  if(!(a>2000&&a<2100)||!(b>2000&&b<2100)) return [];
+  const out=[]; for(let y=Math.min(a,b);y<=Math.max(a,b);y++) out.push(y);
+  return out;
+}
+function nv2DividendYears(records,nowYear){
+  const actual=parseInt(nowYear,10)||new Date(Date.now()+9*3600*1000).getUTCFullYear();
+  const recordYears=[];
   nv2SanitizeDividends(Array.isArray(records)?records:nv2Dividends).forEach(function(r){
     const y=parseInt(r.date.slice(0,4),10);
-    if(y>2000&&y<2100) ys[y]=1;
+    if(y>2000&&y<2100) recordYears.push(y);
   });
-  return Object.keys(ys).map(Number).sort(function(a,b){ return a-b; });
+  const selected=(typeof currentYear!=='undefined'&&currentYear>2000&&currentYear<2100)?currentYear:actual;
+  const start=Math.min.apply(null,[2025,actual,selected].concat(recordYears));
+  const end=Math.max.apply(null,[actual,selected].concat(recordYears));
+  return nv2YearRange(start,end);
 }
 function nv2DividendSections(year,records,fx,accountOrder){
   const y=parseInt(year,10)||new Date(Date.now()+9*3600*1000).getUTCFullYear();
@@ -4409,11 +4434,13 @@ function drawEmptyChart(msg){
 //  상단 지수 티커 슬라이더
 // ══════════════════════════════════════════
 let tickerItems=[], tickerIdx=0, tickerPaused=false, tickerInterval=null;
+let tickerAnimating=false, tickerGeneration=0; // nv17: 전환 단일 비행 + 세대 토큰
 
 function buildTickerSlide(item){
   const div=document.createElement('div');
+  div.className='idx-ticker-slide';
   // inline style로 직접 고정 (CSS 클래스 적용 여부와 무관)
-  div.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;';
+  div.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;overflow:hidden;white-space:nowrap;min-width:0;';
   if(!item){
     div.innerHTML='<span style="font-size:11px;color:var(--text-muted);font-weight:700;">—</span>';
     return div;
@@ -4423,25 +4450,35 @@ function buildTickerSlide(item){
   const pctColor=item.dir==='up'?'var(--red)':item.dir==='down'?'var(--green)':'var(--text-muted)';
   const fmtP=n=>n>=1000?n.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2);
   div.innerHTML=
-    `<span style="font-size:16px;font-weight:700;color:var(--text);padding-right:10px;white-space:nowrap;flex-shrink:0;">${item.name}</span>`+
+    `<span class="tk-name" style="font-size:16px;font-weight:700;color:var(--text);padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${item.name}</span>`+
     `<span style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:var(--text);padding-right:8px;white-space:nowrap;flex-shrink:0;">${fmtP(item.price)}</span>`+
     `<span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:${pctColor};white-space:nowrap;flex-shrink:0;">${arrow} ${pctStr}</span>`;
   return div;
 }
 
+function tickerKeepOnly(vp,keep){
+  if(!vp) return;
+  Array.prototype.slice.call(vp.children||[]).forEach(function(el){ if(el!==keep) el.remove(); });
+}
 function tickerAdvance(){
-  if(tickerPaused||tickerItems.length===0) return;
+  // nv17 겹침 원인: 숨은 탭에서는 rAF가 멈추는데 interval은 계속 돌아
+  // 슬라이드가 계속 append돼 절대위치로 겹쳤다. 전환 중/숨김 상태에서는 진행하지 않고,
+  // 세대 토큰으로 재초기화 뒤 늦게 도착한 콜백이 옛 슬라이드를 되살리지 못하게 한다.
+  if(tickerPaused||tickerAnimating||tickerItems.length===0) return;
+  if(typeof document!=='undefined'&&document.hidden) return;
   const vp=document.getElementById('idx-ticker-viewport');
   if(!vp) return;
+  tickerKeepOnly(vp,vp.firstElementChild);
   tickerIdx=(tickerIdx+1)%tickerItems.length;
   const cur=vp.firstElementChild;
   const nxt=buildTickerSlide(tickerItems[tickerIdx]);
-  // 새 슬라이드: 아래에서 대기
+  const gen=tickerGeneration;
+  tickerAnimating=true;
   nxt.style.transform='translateY(100%)';
   nxt.style.opacity='0';
   vp.appendChild(nxt);
-  // 두 번 rAF으로 layout flush 후 애니메이션 시작
   requestAnimationFrame(()=>{requestAnimationFrame(()=>{
+    if(gen!==tickerGeneration) return;
     if(cur){
       cur.style.transition='transform .38s cubic-bezier(.23,1,.32,1),opacity .28s';
       cur.style.transform='translateY(-100%)';
@@ -4450,10 +4487,13 @@ function tickerAdvance(){
     nxt.style.transition='transform .38s cubic-bezier(.23,1,.32,1),opacity .28s';
     nxt.style.transform='translateY(0)';
     nxt.style.opacity='1';
-    setTimeout(()=>{if(cur&&cur.parentNode)cur.remove();},420);
+    setTimeout(()=>{
+      if(gen!==tickerGeneration) return;
+      tickerKeepOnly(vp,nxt);
+      tickerAnimating=false;
+    },420);
   });});
 }
-
 function initTicker(){
   const data=SD.marketIndex||[];
   tickerItems=IDX_LIST.map((ix)=>{
@@ -4463,14 +4503,16 @@ function initTicker(){
     return{name:ix.name,price:d.price,pct,dir};
   }).filter(Boolean);
   const vp=document.getElementById('idx-ticker-viewport');
-  if(!vp||tickerItems.length===0) return;
-  tickerIdx=0;
+  tickerGeneration++; tickerAnimating=false;
+  if(tickerInterval){ clearInterval(tickerInterval); tickerInterval=null; }
+  if(!vp) return;
   vp.innerHTML='';
+  if(tickerItems.length===0) return;
+  tickerIdx=0;
   const first=buildTickerSlide(tickerItems[0]);
   first.style.transform='translateY(0)';
   first.style.opacity='1';
   vp.appendChild(first);
-  if(tickerInterval) clearInterval(tickerInterval);
   tickerInterval=setInterval(tickerAdvance,3000);
 }
 
@@ -4527,7 +4569,7 @@ function effectiveGoal(){
   return {usd:0,krw:0,from:'none'};
 }
 function updateAchieve(year){
-  const y=parseInt(year,10)||divPageYear||currentYear;
+  const y=parseInt(year,10)||divPageYear||actualYear;
   const g=effectiveGoal();
   const annual=nv2DividendAnnual(y);
   const wrap=document.getElementById('div-achieve-wrap');
@@ -4729,7 +4771,7 @@ function divRecSaveUI(){
   if(dup&&!confirm('같은 날짜·종목·계좌의 배당 기록이 이미 있어요 ('+dup.date+' · '+dup.name+' · '+dup.account+'). 그래도 '+(divRecEditingId?'수정':'추가')+'할까요?')) return;
   if(divRecEditingId) nv2UpdateDividend(divRecEditingId,rec);
   else nv2AddDividend(rec);
-  divPageYear=parseInt(date.slice(0,4),10)||divPageYear;
+  applySelectedYear(parseInt(date.slice(0,4),10)||divPageYear);
   divRecCancelEdit();
   divRecAfterChange();
 }
@@ -4789,8 +4831,12 @@ function divRecCancelEdit(){
   divRecRefreshStockOptions();
 }
 function setDivPageYear(y){
-  divPageYear=parseInt(y,10)||currentYear;
+  applySelectedYear(y);
+  updateCards();
+  if(currentPage==='trend') renderTrend();
   renderDividend();
+  renderHoldingsDiv();
+  renderHoldingsDivSum();
 }
 // ── 배당 기록 목록 접기 (nv12): 기본은 입력 폼만 보이고 목록은 펼치기 ──
 const NV2_DIVLIST_KEY='nv2_divlist_open';
@@ -4812,7 +4858,7 @@ function toggleDivRecList(){
 function renderDivRecManager(){
   const tabs=document.getElementById('divrec-year-tabs');
   const years=dividendYears();
-  if(years.indexOf(divPageYear)<0) divPageYear=currentYear;
+  if(years.indexOf(divPageYear)<0) applySelectedYear(actualYear);
   if(tabs){
     tabs.innerHTML=years.map(function(y){
       return '<div class="period-tab'+(y===divPageYear?' active':'')+'" onclick="setDivPageYear('+y+')">'+y+'</div>';
@@ -4880,13 +4926,13 @@ function divRecPrefillFromCalendar(code,payDate,estKrw){
 function renderDividend(){
   fetchDivCalServer(false);
   const years=dividendYears();
-  if(years.indexOf(divPageYear)<0) divPageYear=currentYear;
+  if(years.indexOf(divPageYear)<0) applySelectedYear(actualYear);
   const annual=nv2DividendAnnual(divPageYear);
   const months=annual.months;
   const total=annual.totalKrw;
   const totalUsd=annual.totalUsd;
   const curM=getKST().getUTCMonth()+1;
-  const divisor=divPageYear<currentYear?12:(divPageYear===currentYear?curM:12);
+  const divisor=divPageYear<actualYear?12:(divPageYear===actualYear?curM:12);
   const avg=total>0?Math.round(total/divisor):0;
   const peak=months.reduce(function(best,m){ return m.krw>best.krw?m:best; },months[0]||{month:1,krw:0});
   setEl('div-year-label',divPageYear+'년 실제 받은 배당 합계');
@@ -4902,7 +4948,7 @@ function renderDividend(){
   if(bars){
     bars.innerHTML=months.map(function(m){
       const ok=m.krw>0,hp=ok?Math.max(m.krw/maxV*100,4):3;
-      const isCur=divPageYear===currentYear&&m.month===curM;
+      const isCur=divPageYear===actualYear&&m.month===curM;
       return '<div class="m-col"><div class="m-amt">'+(ok?'<span>'+fmtK(m.krw)+'</span>'+(m.usd>0?'<span class="m-amt-usd">$'+Math.round(m.usd).toLocaleString('en-US')+'</span>':''):'')
         +'</div><div class="m-bar-wrap"><div class="m-bar'+(isCur?' current':ok?'':' empty')+'" style="height:'+hp+'%"></div></div>'
         +'<div class="m-label">'+m.month+'</div></div>';
@@ -5127,7 +5173,7 @@ function renderDivYearTabs(){
   [['div','div-year-tabs'],['divsum','divsum-year-tabs']].forEach(function(pair){
     const wrap=document.getElementById(pair[1]);
     if(!wrap) return;
-    if(years.indexOf(divYearTab[pair[0]])<0) divYearTab[pair[0]]=currentYear;
+    if(years.indexOf(divYearTab[pair[0]])<0) divYearTab[pair[0]]=actualYear;
     wrap.innerHTML=years.map(function(y){
       return '<div class="period-tab'+(y===divYearTab[pair[0]]?' active':'')+'" onclick="setDivYear('+y+',\''+pair[0]+'\')">'+y+'</div>';
     }).join('');
@@ -5146,16 +5192,18 @@ function divEmptyHtml(){
   return '<tr><td colspan="15" class="div-cal-empty">아직 기록된 배당이 없습니다. 배당 메뉴에서 실제로 받은 배당금을 기록해 보세요.</td></tr>';
 }
 function setDivYear(year,target){
-  const key=(target==='divsum')?'divsum':'div';
-  divYearTab[key]=parseInt(year,10)||currentYear;
-  renderDivYearTabs();
-  if(key==='divsum') renderHoldingsDivSum(); else renderHoldingsDiv();
+  applySelectedYear(year);
+  updateCards();
+  if(currentPage==='trend') renderTrend();
+  renderDividend();
+  renderHoldingsDiv();
+  renderHoldingsDivSum();
 }
 function renderHoldingsDiv(){
   renderDivYearTabs();
   const tbody=document.getElementById('tbody-div');
   if(!tbody) return;
-  const year=divYearTab.div||currentYear;
+  const year=divYearTab.div||actualYear;
   const note=document.getElementById('div-year-note');
   if(note) note.textContent=divYearNoteFor(year,'div');
   const secs=divSectionsFor(year);
@@ -5175,7 +5223,7 @@ function renderHoldingsDivSum(){
   renderDivYearTabs();
   const tbody=document.getElementById('tbody-divsum');
   if(!tbody) return;
-  const year=divYearTab.divsum||currentYear;
+  const year=divYearTab.divsum||actualYear;
   const note=document.getElementById('divsum-year-note');
   if(note) note.textContent=divYearNoteFor(year,'divsum');
   const secs=divSectionsFor(year);
@@ -5556,12 +5604,14 @@ function switchHoldings(type,el){
   else if(type==='divsum') renderHoldingsDivSum();
   else if(type==='heatmap'){renderPortDonut(currentPortHmTab||'all');requestAnimationFrame(function(){renderPortHeatmap(currentPortHmTab||'all');});}
 }
-// 연도 버튼은 일별 기록과 배당 일정에 있는 연도에서 자동 생성
-function availableYears(){
-  const ys={}; ys[currentYear]=1;
-  nv2LoadSnapshots().forEach(function(x){ const y=parseInt(x.date.slice(0,4),10); if(y>2000&&y<2100) ys[y]=1; });
-  dividendYears().forEach(function(y){ ys[y]=1; });
-  return Object.keys(ys).map(Number).sort(function(a,b){ return a-b; });
+// nv17: 연도 버튼은 가장 이른 기록(또는 2025)부터 실제 올해까지 빈 해 없이 자동 생성한다.
+// 해가 바뀌면 actualYear가 올라가 새 연도 버튼이 코드 수정 없이 생긴다.
+function availableYears(nowYear){
+  const actual=parseInt(nowYear,10)||actualYear;
+  const years=[2025,actual,currentYear];
+  nv2LoadSnapshots().forEach(function(x){ const y=parseInt(x.date.slice(0,4),10); if(y>2000&&y<2100) years.push(y); });
+  nv2DividendYears(undefined,actual).forEach(function(y){ years.push(y); });
+  return nv2YearRange(Math.min.apply(null,years),Math.max.apply(null,years));
 }
 function renderYearBtns(){
   const wrap=document.getElementById('year-btns');
@@ -5571,13 +5621,12 @@ function renderYearBtns(){
   }).join('');
 }
 function setYear(y,btn){
-  currentYear=y;
-  dailyMonthPicked=false;   // v135: 연도를 바꾸면 그 해 데이터가 있는 달로 다시 맞춤
-  document.querySelectorAll('.year-btn').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');   // v135: 버튼 인자 없이 호출돼도 크래시 방지
+  applySelectedYear(y); // 배당 연도 상태까지 함께 맞춤 (nv17)
   updateCards();
   if(currentPage==='trend')renderTrend();
   if(currentPage==='dividend')renderDividend();
+  if(holdingsPage==='div')renderHoldingsDiv();
+  if(holdingsPage==='divsum')renderHoldingsDivSum();
 }
 function setPeriod(p){
   currentPeriod=p;
@@ -6146,7 +6195,7 @@ function renderFxSplit(){
 
 // 배당 일정 캘린더 (미국 종목 · 일정 참고용)
 function buildDivCalendar(){
-  const months=dividendScheduleMonthly(currentYear);
+  const months=dividendScheduleMonthly(divPageYear);
   const tickers={};
   months.forEach(function(m){ m.items.forEach(function(it){ tickers[it.ticker]=1; }); });
   return {months:months,holdings:Object.keys(tickers),count:months.reduce(function(s,m){ return s+m.items.length; },0)};
@@ -6188,13 +6237,13 @@ function renderDivCalendar(force){
     renderDivCalDetail(0);
     return;
   }
-  const nowMo=cal.months[curM-1]||{krw:0,items:[]};
+  const nowMo=(divPageYear===actualYear?(cal.months[curM-1]||{krw:0,items:[]}):{krw:0,items:[]});
   if(sumEl) sumEl.innerHTML=
       divCalSumCard('이번 달 지급 일정',nowMo.items.length+'건',curM+'월 · 일정 참고',true)
-    +divCalSumCard(currentYear+'년 지급 일정',cal.count+'건','합계·목표에는 포함되지 않아요',false)
+    +divCalSumCard(divPageYear+'년 지급 일정',cal.count+'건','합계·목표에는 포함되지 않아요',false)
     +divCalSumCard('배당 종목 수',cal.holdings.length+'종목','미국 종목 일정 기준',false);
   body.innerHTML=cal.months.map(function(mo){
-    const has=mo.items.length>0,isNow=mo.month===curM,open=divCalOpenMonth===mo.month;
+    const has=mo.items.length>0,isNow=divPageYear===actualYear&&mo.month===curM,open=divCalOpenMonth===mo.month;
     const names=[...new Set(mo.items.map(function(x){ return x.ticker; }))];
     const nameCell=has?escHtml(names.slice(0,2).join(', '))+(names.length>2?' <span class="div-cal-more">외 '+(names.length-2)+'</span>':'')
       :'<span class="div-cal-none">지급 일정 없음</span>';
