@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv25</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv26</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -1142,7 +1142,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv25</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv26</span></div>
     </div>
     <button type="button" class="brand-manage-btn" id="nav-manage" onclick="openManageHub(this)"><span aria-hidden="true">⚙️</span><span class="brand-manage-label">관리</span></button>
   </div>
@@ -1604,7 +1604,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <button type="button" class="manage-hub-btn" onclick="showManageScreen('records')"><span class="mh-icon">🗂️</span><span>자산 기록 관리<span class="mh-desc">잘못 기록된 날짜 삭제</span></span><span class="mh-arrow">›</span></button>
     </div>
     <div class="manage-back-bar" id="manage-back-bar" style="display:none;">
-      <button type="button" class="nv2-btn" onclick="showManageScreen('hub')">← 관리</button>
+      <button type="button" class="nv2-btn" id="manage-back-btn" onclick="manageBack()">← 관리</button>
     </div>
     <!-- nv2: 직접입력 계좌·종목 관리 -->
     <div class="nv2-manager" id="nv2-manager">
@@ -1657,6 +1657,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <input class="nv2-input" id="nv2-new-account" type="text" placeholder="새 계좌 이름" autocomplete="off" onkeydown="if(event.key==='Enter')nv2AddAccountUI()">
         <button type="button" class="nv2-btn primary" onclick="nv2AddAccountUI()">＋ 계좌 추가</button>
       </div>
+      <div class="nv2-row" id="nv2-add-account-toggle-row" style="margin:4px 0 10px;"><button type="button" class="nv2-btn small" onclick="nv2ToggleAddAccount()">＋ 계좌 추가</button></div>
       <div class="nv2-account-tabs" id="nv2-account-tabs"></div>
       <div class="nv2-panel" id="nv2-account-panel" style="display:none;">
         <div class="nv2-panel-head">
@@ -1879,8 +1880,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv25) — 직접입력 계좌관리 배포판
-//  nv25: 관리 페이지 설정 방식 개편(버튼 목록→하위 화면), 전체 종목 계좌별 편집 바로가기, 평가금액 표기 통일.
+//  봉미노 · 자산관리 페이지 by 권봉 (nv26) — 직접입력 계좌관리 배포판
+//  nv26: 종목 편집 화면 간소화(요약 카드·계좌 추가 행 숨김, 계좌 카드+종목 표+추가 폼만).
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
 //  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
 //        시장 뉴스 브리핑(action=news), 카드 증감 기간별 기준(전일/전월말/작년말), 코스피 지수선 기본 표시.
@@ -3239,11 +3240,18 @@ function nv2DeleteGroupUI(gi){
 }
 // ── nv25: 관리 허브 화면 전환 ──
 let manageScreen='hub';
-const MANAGE_BLOCKS={'nv2-sync-panel':'sync','nv2-import-panel':'backup','nv2-group-manager':'group','nv2-status':'holdings','nv2-grand':'holdings','nv2-group-cards':'holdings','nv2-new-account-row':'holdings','nv2-account-tabs':'holdings','nv2-account-panel':'holdings','snapshot-manager':'records'};
+const MANAGE_BLOCKS={'nv2-sync-panel':'sync','nv2-import-panel':'backup','nv2-group-manager':'group','nv2-status':'none','nv2-grand':'none','nv2-group-cards':'none','nv2-add-account-toggle-row':'holdings','nv2-account-tabs':'holdings','nv2-account-panel':'holdings','snapshot-manager':'records'};
+let nv2AddAccountOpen=false, manageReturnPage=null;
+function nv2ToggleAddAccount(){ nv2AddAccountOpen=!nv2AddAccountOpen; applyManageScreen(); if(nv2AddAccountOpen){ const i=document.getElementById('nv2-new-account'); if(i) i.focus(); } }
+function manageBack(){ if(manageReturnPage){ const pg=manageReturnPage; manageReturnPage=null; switchPage(pg); } else showManageScreen('hub'); }
 function applyManageScreen(){
   const hub=document.getElementById('manage-hub'), back=document.getElementById('manage-back-bar');
   if(hub) hub.style.display=(manageScreen==='hub')?'flex':'none';
   if(back) back.style.display=(manageScreen==='hub')?'none':'block';
+  const naRow=document.getElementById('nv2-new-account-row');
+  if(naRow) naRow.style.display=(manageScreen==='holdings'&&(nv2AddAccountOpen||!(typeof nv2Accounts!=='undefined'&&nv2Accounts.length)))?'':'none';
+  const backBtn=document.getElementById('manage-back-btn');
+  if(backBtn) backBtn.textContent=manageReturnPage?'← 전체 종목':'← 관리';
   const head=document.querySelector('#nv2-manager .nv2-head');
   if(head) head.style.display=(manageScreen==='holdings')?'':'none';
   Object.keys(MANAGE_BLOCKS).forEach(function(id){
@@ -3255,6 +3263,7 @@ function applyManageScreen(){
   });
 }
 function showManageScreen(name){
+  if(name==='hub') manageReturnPage=null;
   manageScreen=name||'hub';
   if(manageScreen==='records'&&typeof renderSnapshotManager==='function') renderSnapshotManager();
   if(typeof nv2RenderManager==='function') nv2RenderManager();
@@ -3264,7 +3273,7 @@ function showManageScreen(name){
 function openManageHub(el){ manageScreen='hub'; switchPage('manage',el); }
 function openManageScreen(name){ switchPage('manage'); showManageScreen(name); }
 function nv2OpenAccountEditor(id){
-  nv2SelectedAccountId=id; nv2EditingIndex=-1; nv2SelectedCandidate=null;
+  nv2SelectedAccountId=id; nv2EditingIndex=-1; nv2SelectedCandidate=null; manageReturnPage='holdings-all';
   switchPage('manage'); showManageScreen('holdings');
   setTimeout(function(){ const el=document.getElementById('nv2-account-panel'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },60);
 }
@@ -3375,7 +3384,7 @@ function nv2AddAccountUI(){
   const input=document.getElementById('nv2-new-account');
   const name=input?input.value:'';
   if(!nv2CleanText(name)){ alert('계좌 이름을 입력하세요.'); return; }
-  nv2AddAccount(name);
+  nv2AddAccount(name); nv2AddAccountOpen=false;
   if(input) input.value='';
   nv2AfterDataChange();
 }
