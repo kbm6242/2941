@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv24</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv25</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -1117,6 +1117,16 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .sidebar:not(.expanded):hover .brand-manage-label{display:none;}
   .sidebar.expanded .brand-manage-label{display:inline;}
 }
+/* nv25: 관리 허브 (휴대폰 설정 방식) */
+.manage-hub{display:flex;flex-direction:column;gap:10px;max-width:640px;}
+.manage-hub-btn{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:var(--text);font-size:15px;font-weight:800;cursor:pointer;font-family:'Noto Sans KR',sans-serif;text-align:left;}
+.manage-hub-btn:hover{border-color:var(--accent);}
+.manage-hub-btn .mh-icon{font-size:20px;}
+.manage-hub-btn .mh-desc{display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-top:2px;}
+.manage-hub-btn .mh-arrow{margin-left:auto;color:var(--text-muted);font-size:18px;}
+.manage-back-bar{margin-bottom:14px;}
+.acc-edit-btn{margin-left:10px;padding:4px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text-sub);font-size:12px;font-weight:800;cursor:pointer;font-family:'Noto Sans KR',sans-serif;vertical-align:middle;}
+.acc-edit-btn:hover{border-color:var(--accent);color:var(--accent);}
 </style>
 </head>
 <body>
@@ -1132,9 +1142,9 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv24</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv25</span></div>
     </div>
-    <button type="button" class="brand-manage-btn" id="nav-manage" onclick="switchPage('manage',this)"><span aria-hidden="true">⚙️</span><span class="brand-manage-label">관리</span></button>
+    <button type="button" class="brand-manage-btn" id="nav-manage" onclick="openManageHub(this)"><span aria-hidden="true">⚙️</span><span class="brand-manage-label">관리</span></button>
   </div>
   <div class="nav-section">
     <div class="nav-label">마켓</div>
@@ -1584,16 +1594,24 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="page" id="page-manage">
     <div class="manage-head">
       <h2 class="manage-title">⚙️ 관리</h2>
-      <p class="manage-sub">계좌와 종목, 그룹, 기기 동기화, 백업 가져오기·내보내기, 자산 기록을 한곳에서 관리해요.</p>
+      <p class="manage-sub">필요한 항목을 눌러 들어가세요.</p>
+    </div>
+    <div class="manage-hub" id="manage-hub">
+      <button type="button" class="manage-hub-btn" onclick="showManageScreen('sync')"><span class="mh-icon">☁️</span><span>기기 동기화<span class="mh-desc">코드를 넣어 폰·컴퓨터 같은 데이터 보기</span></span><span class="mh-arrow">›</span></button>
+      <button type="button" class="manage-hub-btn" onclick="showManageScreen('backup')"><span class="mh-icon">💾</span><span>백업 데이터 가져오기<span class="mh-desc">백업 파일 내보내기·가져오기</span></span><span class="mh-arrow">›</span></button>
+      <button type="button" class="manage-hub-btn" onclick="showManageScreen('group')"><span class="mh-icon">👨‍👩‍👧</span><span>그룹 관리<span class="mh-desc">계좌를 그룹으로 묶기</span></span><span class="mh-arrow">›</span></button>
+      <button type="button" class="manage-hub-btn" onclick="showManageScreen('holdings')"><span class="mh-icon">🧾</span><span>종목 추가<span class="mh-desc">계좌·종목 추가·수정·삭제</span></span><span class="mh-arrow">›</span></button>
+      <button type="button" class="manage-hub-btn" onclick="showManageScreen('records')"><span class="mh-icon">🗂️</span><span>자산 기록 관리<span class="mh-desc">잘못 기록된 날짜 삭제</span></span><span class="mh-arrow">›</span></button>
+    </div>
+    <div class="manage-back-bar" id="manage-back-bar" style="display:none;">
+      <button type="button" class="nv2-btn" onclick="showManageScreen('hub')">← 관리</button>
     </div>
     <!-- nv2: 직접입력 계좌·종목 관리 -->
     <div class="nv2-manager" id="nv2-manager">
       <div class="nv2-head">
-        <div class="nv2-title">🧾 계좌 관리</div>
+        <div class="nv2-title">🧾 종목 추가 · 계좌 관리</div>
         <div class="nv2-actions">
           <button type="button" class="nv2-btn" onclick="nv2RefreshPrices(true)">시세 새로고침</button>
-          <button type="button" class="nv2-btn" onclick="nv2ExportData()">내보내기</button>
-          <button type="button" class="nv2-btn" onclick="nv2ToggleImport()">가져오기</button>
         </div>
       </div>
       <div id="nv2-manager-body">
@@ -1611,6 +1629,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="nv2-sync-status" id="nv2-sync-status">연결 안 됨</div>
       </div>
       <div class="nv2-import open" id="nv2-import-panel">
+        <div class="nv2-form-title">💾 백업 데이터</div>
+        <div class="nv2-row" style="margin-bottom:10px;"><button type="button" class="nv2-btn" onclick="nv2ExportData()">백업 파일 내보내기</button></div>
         <div class="nv2-form-title">백업 데이터 가져오기</div>
         <textarea id="nv2-import-text" placeholder="내보낸 JSON을 붙여넣으세요" oninput="nv2ImportTextChanged()"></textarea>
         <div class="nv2-import-modes" role="radiogroup" aria-label="가져오기 방식">
@@ -1633,7 +1653,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="nv2-grand" id="nv2-grand"></div>
       <div class="nv2-group-cards" id="nv2-group-cards" style="display:none;"></div>
       <div class="nv2-group-manager" id="nv2-group-manager"></div>
-      <div class="nv2-row">
+      <div class="nv2-row" id="nv2-new-account-row">
         <input class="nv2-input" id="nv2-new-account" type="text" placeholder="새 계좌 이름" autocomplete="off" onkeydown="if(event.key==='Enter')nv2AddAccountUI()">
         <button type="button" class="nv2-btn primary" onclick="nv2AddAccountUI()">＋ 계좌 추가</button>
       </div>
@@ -1688,7 +1708,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="page" id="page-holdings-all">
     <div class="hold-hdr">
       <div class="hold-section-title">📑 전체 종목 현황 <span>계좌·종목 추가·수정은 관리에서</span></div>
-      <button type="button" class="nv2-btn hold-manage-link" onclick="switchPage('manage')">⚙️ 관리</button>
+      <button type="button" class="nv2-btn hold-manage-link" onclick="openManageHub()">⚙️ 관리</button>
       <div class="period-tabs" id="hold-view-tabs">
         <div class="period-tab active" id="hvt-byacc" onclick="setHoldView('byacc')">계좌별 보기</div>
         <div class="period-tab" id="hvt-sum" onclick="setHoldView('sum')">통합 합산 보기</div>
@@ -1859,8 +1879,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv24) — 직접입력 계좌관리 배포판
-//  nv24: 상단 관리 버튼·관리 페이지 신설(계좌/그룹/동기화/가져오기·내보내기/자산 기록), 전체 종목은 보기 전용.
+//  봉미노 · 자산관리 페이지 by 권봉 (nv25) — 직접입력 계좌관리 배포판
+//  nv25: 관리 페이지 설정 방식 개편(버튼 목록→하위 화면), 전체 종목 계좌별 편집 바로가기, 평가금액 표기 통일.
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
 //  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
 //        시장 뉴스 브리핑(action=news), 카드 증감 기간별 기준(전일/전월말/작년말), 코스피 지수선 기본 표시.
@@ -2723,11 +2743,11 @@ function nv2EffectiveSections(){
         const us=h.market==='US';
         return {
           name:h.name,code:h.code,market:h.market,qty:h.qty,
-          cur:us?('$'+c.currentPrice):('₩'+Math.round(c.currentPrice).toLocaleString('ko-KR')),
-          buy:us?('$'+Number(h.buyPrice)):('₩'+Math.round(Number(h.buyPrice)).toLocaleString('ko-KR')),
-          amt:us?('$'+c.buyNative):('₩'+Math.round(c.buyNative).toLocaleString('ko-KR')),
+          cur:nv2FmtNative(c.currentPrice,h.market),
+          buy:nv2FmtNative(Number(h.buyPrice),h.market),
+          amt:nv2FmtNative(c.buyNative,h.market),
           rate:(c.rate===null?'—':((c.rate>0?'+':'')+c.rate.toFixed(2)+'%')),
-          val:String(Math.round(c.valKrw))
+          val:nv2FmtKrw(c.valKrw)
         };
       })
     };
@@ -3217,12 +3237,43 @@ function nv2DeleteGroupUI(gi){
   nv2DeleteGroup(g);
   nv2AfterDataChange();
 }
+// ── nv25: 관리 허브 화면 전환 ──
+let manageScreen='hub';
+const MANAGE_BLOCKS={'nv2-sync-panel':'sync','nv2-import-panel':'backup','nv2-group-manager':'group','nv2-status':'holdings','nv2-grand':'holdings','nv2-group-cards':'holdings','nv2-new-account-row':'holdings','nv2-account-tabs':'holdings','nv2-account-panel':'holdings','snapshot-manager':'records'};
+function applyManageScreen(){
+  const hub=document.getElementById('manage-hub'), back=document.getElementById('manage-back-bar');
+  if(hub) hub.style.display=(manageScreen==='hub')?'flex':'none';
+  if(back) back.style.display=(manageScreen==='hub')?'none':'block';
+  const head=document.querySelector('#nv2-manager .nv2-head');
+  if(head) head.style.display=(manageScreen==='holdings')?'':'none';
+  Object.keys(MANAGE_BLOCKS).forEach(function(id){
+    const el=document.getElementById(id); if(!el) return;
+    if(MANAGE_BLOCKS[id]!==manageScreen){ el.style.display='none'; return; }
+    if(id==='nv2-group-cards'&&!el.innerHTML){ el.style.display='none'; return; }
+    if(id==='nv2-account-panel'&&!(typeof nv2Accounts!=='undefined'&&nv2Accounts.length)){ el.style.display='none'; return; }
+    el.style.display='';
+  });
+}
+function showManageScreen(name){
+  manageScreen=name||'hub';
+  if(manageScreen==='records'&&typeof renderSnapshotManager==='function') renderSnapshotManager();
+  if(typeof nv2RenderManager==='function') nv2RenderManager();
+  applyManageScreen();
+  window.scrollTo({top:0});
+}
+function openManageHub(el){ manageScreen='hub'; switchPage('manage',el); }
+function openManageScreen(name){ switchPage('manage'); showManageScreen(name); }
+function nv2OpenAccountEditor(id){
+  nv2SelectedAccountId=id; nv2EditingIndex=-1; nv2SelectedCandidate=null;
+  switchPage('manage'); showManageScreen('holdings');
+  setTimeout(function(){ const el=document.getElementById('nv2-account-panel'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },60);
+}
 function nv2RenderManager(){
   const root=document.getElementById('nv2-manager');
   if(!root) return;
   const active=nv2HasHoldings();
   const view=(typeof holdingsView!=='undefined')?holdingsView:'byacc';
-  root.style.display='block'; // nv24: 관리 페이지 전용 (페이지 표시가 곧 노출 제어)
+  root.style.display='block'; // nv25: 관리 페이지 전용, 하위 화면 표시는 applyManageScreen 담당
   nv2ApplyManagerState();
   nv2RenderGroupManager();
   const holdingsWrap=document.getElementById('hold-wrap-byacc');
@@ -3284,7 +3335,7 @@ function nv2RenderManager(){
   }
   const panel=document.getElementById('nv2-account-panel');
   if(panel) panel.style.display=selected?'block':'none';
-  if(!selected){ nv2LastRenderedAccountId=null; return; }
+  if(!selected){ nv2LastRenderedAccountId=null; applyManageScreen(); return; }
   const title=document.getElementById('nv2-panel-title');
   const at=nv2AccountTotals(selected);
   if(title) title.textContent=selected.name+' · '+nv2FmtKrw(at.valKrw)+' · '+((at.rate===null)?'—':((at.rate>0?'+':'')+at.rate.toFixed(2)+'%'));
@@ -3314,6 +3365,7 @@ function nv2RenderManager(){
       }).join('');
     }
   }
+  applyManageScreen();
 }
 function nv2SelectAccount(id){
   nv2SelectedAccountId=id; nv2EditingIndex=-1; nv2SelectedCandidate=null;
@@ -3503,6 +3555,7 @@ function nv2ScrollImportIntoView(){
 }
 function nv2ToggleImport(){
   nv2OpenManager();
+  if(typeof currentPage!=='undefined'&&currentPage!=='manage') openManageScreen('backup'); else showManageScreen('backup');
   const panel=document.getElementById('nv2-import-panel');
   if(panel) panel.classList.add('open'); // nv24: 관리 페이지에서는 항상 펼쳐 둔다
   const ta=document.getElementById('nv2-import-text');
@@ -3559,12 +3612,12 @@ function nv2ImportFile(event){
 }
 function nv2StartAddAccount(){
   nv2OpenManager();
-  if(typeof switchPage==='function') switchPage('manage');
+  openManageScreen('holdings');
   setTimeout(function(){ const el=document.getElementById('nv2-new-account'); if(el){ el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'}); } },50);
 }
 function nv2StartImport(){
   nv2OpenManager();
-  if(typeof switchPage==='function') switchPage('manage');
+  openManageScreen('backup');
   const panel=document.getElementById('nv2-import-panel');
   if(panel) panel.classList.add('open');
   const ta=document.getElementById('nv2-import-text');
@@ -3853,7 +3906,7 @@ function nv2SyncDisconnect(){
 }
 function nv2StartSync(){
   nv2OpenManager();
-  if(typeof switchPage==='function') switchPage('manage');
+  openManageScreen('sync');
   setTimeout(function(){
     const el=document.getElementById('nv2-sync-code');
     if(el){ el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'}); }
@@ -5212,7 +5265,7 @@ function renderHoldingsAll(){
   }
   nv2Sections.forEach(sec=>{
     const hRow=document.createElement('tr');hRow.className='acc-hdr-row';
-    hRow.innerHTML=`<td colspan="7"><span class="acc-badge" style="background:${sec.color}22;border:1px solid ${sec.color}55;color:${sec.color};">${escHtml(sec.acc)}</span>${sec.groupName?'<span class="acc-badge" style="background:var(--accent-dim);border:1px solid var(--border2);color:var(--accent);margin-left:6px;">'+escHtml(sec.groupName)+'</span>':''}<span class="acc-num">${sec.num}</span><span class="acc-total">${sec.total!=null?Math.round(sec.total).toLocaleString('ko-KR')+'원':''}</span></td>`;
+    hRow.innerHTML=`<td colspan="7"><span class="acc-badge" style="background:${sec.color}22;border:1px solid ${sec.color}55;color:${sec.color};">${escHtml(sec.acc)}</span>${sec.groupName?'<span class="acc-badge" style="background:var(--accent-dim);border:1px solid var(--border2);color:var(--accent);margin-left:6px;">'+escHtml(sec.groupName)+'</span>':''}<span class="acc-num">${sec.num}</span><span class="acc-total">${sec.total!=null?Math.round(sec.total).toLocaleString('ko-KR')+'원':''}</span><button type="button" class="acc-edit-btn" onclick="nv2OpenAccountEditor('${sec.id}')">✏️ 종목 편집</button></td>`;
     tbody.appendChild(hRow);
     sec.items.forEach(item=>{
       const rateNum=parseFloat((item.rate||'').replace(/[^0-9.-]/g,''));
@@ -5798,7 +5851,7 @@ function switchPage(page,el){
   if(page==='monthend') renderMonthEnd();
   if(page==='yearend') renderYearEnd();
   if(page==='dividend') renderDividend();
-  if(page==='manage'){ nv2RenderManager(); renderSnapshotManager(); }
+  if(page==='manage'){ nv2RenderManager(); renderSnapshotManager(); applyManageScreen(); }
   if(page==='holdings-all')renderHoldingsAll();
   if(page==='holdings-div')renderHoldingsDiv();
   if(page==='indices') { if(SD.marketIndex&&SD.marketIndex.length) renderMarketIndex(); if(SD.fxData) renderFxCards(); loadIndices(); fetchExchangeRate(); }
