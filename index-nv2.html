@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv22</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv23</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -1114,7 +1114,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv22</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv23</span></div>
     </div>
   </div>
   <div class="nav-section">
@@ -1129,9 +1129,15 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   </div>
   <div class="nav-section">
     <div class="nav-label">내 투자 자산</div>
-    <div class="nav-item active" id="nav-trend" onclick="switchPage('trend',this)"><span class="nav-icon">📈</span><span>자산 추이</span></div>
-    <div class="nav-item" id="nav-monthend" onclick="switchPage('monthend',this)"><span class="nav-icon">🗓️</span><span>월말 자산</span></div>
-    <div class="nav-item" id="nav-yearend" onclick="switchPage('yearend',this)"><span class="nav-icon">🎉</span><span>연말 결산</span></div>
+    <div class="nav-item active" id="nav-assetmgmt" onclick="toggleAssetMenu(this)">
+      <span class="nav-icon">🏦</span><span>자산 관리</span>
+      <span class="nav-arrow open" id="asset-arrow">▲</span>
+    </div>
+    <div class="sub-nav open" id="asset-subnav">
+      <div class="sub-item active" id="nav-trend" onclick="switchPage('trend',this)">📈 자산 추이</div>
+      <div class="sub-item" id="nav-monthend" onclick="switchPage('monthend',this)">🗓️ 월말 자산</div>
+      <div class="sub-item" id="nav-yearend" onclick="switchPage('yearend',this)">🎉 연말 결산</div>
+    </div>
     <div class="nav-item" id="nav-dividend" onclick="switchPage('dividend',this)"><span class="nav-icon">💰</span><span>배당</span></div>
     <div class="nav-item" id="nav-holdings" onclick="toggleHoldingsMenu(this)">
       <span class="nav-icon">📋</span><span>종목현황</span>
@@ -1348,7 +1354,6 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
     <!-- 카드: 입력 계좌 기준으로 동적 생성 -->
     <div class="cards-top" id="cards-top"></div>
-    <div id="nv2-balance-root"></div>
 
         <!-- 환율 시뮬레이터는 그래프 위에 (대화형 컨트롤) -->
     <div class="ret-fx-row ret-fx-single">
@@ -1828,8 +1833,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv22) — 직접입력 계좌관리 배포판
-//  nv22: 수입·지출 그래프 상단 이동, 연말 결산, 현금·대출 자산과 순자산 표시.
+//  봉미노 · 자산관리 페이지 by 권봉 (nv23) — 직접입력 계좌관리 배포판
+//  nv23: 현금·대출 가계 탭으로 이동, 자산 관리 상위 메뉴, 월말 표 단일 계좌 중복 열 제거.
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
 //  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
 //        시장 뉴스 브리핑(action=news), 카드 증감 기간별 기준(전일/전월말/작년말), 코스피 지수선 기본 표시.
@@ -4105,14 +4110,16 @@ function renderMonthEnd(){
   let html='';
   if(data.groups.length){
     html+='<div class="monthend-groups">'+data.groups.map(function(g){
+      // nv23: 계좌가 1개뿐인 그룹은 계좌 열과 합계 열이 같은 숫자라 합계만 보여준다.
+      const cols=g.columns.length<=1?[]:g.columns;
       return '<div class="monthend-group-block"><div class="monthend-group-title">'+escHtml(g.label)+'</div>'
-        +tableHtml(g.columns,g.rows,g.label+' 합계',function(row,name){
+        +tableHtml(cols,g.rows,g.label+' 합계',function(row,name){
           return Object.prototype.hasOwnProperty.call(row.values,name)?row.values[name]:null;
         })+'</div>';
     }).join('')+'</div>';
   }
   html+='<div class="monthend-group-title">전체 합계</div>'
-    +tableHtml(data.totalColumns,data.totalRows,'전체 합계',function(row,name){
+    +tableHtml(data.totalColumns.length<=1?[]:data.totalColumns,data.totalRows,'전체 합계',function(row,name){
       return row.groups?row.groups[name]:null;
     });
   // nv22: 과거 순자산은 만들지 않고, 현재 현금·대출 기준 참고값만 덧붙인다.
@@ -5742,8 +5749,10 @@ function closeMobileSidebar(){
     sb.classList.add('expanded');
     var ov=document.getElementById('sidebar-overlay');
     if(ov) ov.classList.add('show');
-    if(nav.id==='nav-holdings'){ // 종목현황 탭이면 세부 메뉴도 함께 펼친다
-      var sub=document.getElementById('holdings-subnav'), ar=document.getElementById('holdings-arrow');
+    if(nav.id==='nav-holdings'||nav.id==='nav-assetmgmt'){ // 하위 메뉴 탭이면 세부 메뉴도 함께 펼친다
+      var subId=nav.id==='nav-holdings'?'holdings-subnav':'asset-subnav';
+      var arId=nav.id==='nav-holdings'?'holdings-arrow':'asset-arrow';
+      var sub=document.getElementById(subId), ar=document.getElementById(arId);
       if(sub) sub.classList.add('open');
       if(ar) ar.classList.add('open');
     }
@@ -5754,8 +5763,17 @@ function switchPage(page,el){
   currentPage=page;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('#asset-subnav .sub-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
-  if(el)el.classList.add('active');
+  if(['trend','monthend','yearend'].includes(page)){ // nv23: 자산 관리 하위 메뉴 현재 페이지 표시
+    const parent=document.getElementById('nav-assetmgmt');
+    if(parent)parent.classList.add('active');
+    const sub=document.getElementById('asset-subnav'),ar=document.getElementById('asset-arrow');
+    if(sub)sub.classList.add('open');
+    if(ar)ar.classList.add('open');
+    const item=document.getElementById('nav-'+page);
+    if(item)item.classList.add('active');
+  }else if(el)el.classList.add('active');
   const titles={indices:'주요 지수',marketnews:'시장 뉴스',heatmap:'히트맵',cashflow:'수입·지출 관리',trend:'자산 추이',monthend:'월말 자산',yearend:'연말 결산',dividend:'배당'};
   setEl('page-title',titles[page]||'종목현황');
   document.getElementById('year-btns').style.display=['indices','heatmap','cashflow','monthend','yearend','holdings-all','holdings-div'].includes(page)?'none':'flex';
@@ -5774,6 +5792,13 @@ function switchPage(page,el){
 // (v144: 열 때 switchHoldings를 불러 closeMobileSidebar()가 사이드바를 즉시 닫았다)
 function toggleHoldingsMenu(el){
   const sub=document.getElementById('holdings-subnav'),arrow=document.getElementById('holdings-arrow');
+  const isOpen=sub.classList.contains('open');
+  if(isOpen){sub.classList.remove('open');arrow.classList.remove('open');}
+  else{sub.classList.add('open');arrow.classList.add('open');if(el)el.classList.add('active');}
+}
+// nv23: 자산 관리 탭은 하위 메뉴만 열고/닫는다 (종목현황과 같은 방식)
+function toggleAssetMenu(el){
+  const sub=document.getElementById('asset-subnav'),arrow=document.getElementById('asset-arrow');
   const isOpen=sub.classList.contains('open');
   if(isOpen){sub.classList.remove('open');arrow.classList.remove('open');}
   else{sub.classList.add('open');arrow.classList.add('open');if(el)el.classList.add('active');}
@@ -7607,6 +7632,8 @@ function renderCashflow(){
     +'<div class="cf-box"><h3>🍩 카테고리별 지출</h3><div class="cf-chart-wrap"><canvas id="cf-donut"></canvas></div></div>'
     +'<div class="cf-box"><h3>📊 최근 12개월 수입·지출·남은 돈</h3><div class="cf-chart-wrap"><canvas id="cf-trend"></canvas></div></div>'
     +'</div>';
+  // nv23: 현금·대출 자산은 가계(수입·지출 관리) 탭에서 입력·확인한다.
+  html+='<div id="nv2-balance-root"></div>';
 
   if(!hasAny){
     html+='<div class="cf-box"><div class="cf-empty">아직 이번 달 수입·지출이 없어요.<br>'
@@ -7667,6 +7694,7 @@ function renderCashflow(){
   html+='</div></div>';
 
   root.innerHTML=html;
+  if(typeof renderBalance==='function') renderBalance();
   cfRenderCharts(data,m);
 }
 function cfRenderCharts(data,monthData){
