@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv18</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv19</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -223,8 +223,9 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .monthend-table thead th:first-child{background:var(--surface2);z-index:2;}
 .monthend-table td.monthend-month{font-family:'Noto Sans KR',sans-serif;font-weight:800;color:var(--text);}
 .monthend-table td.monthend-total{color:var(--text);font-weight:800;}
-.monthend-table th.monthend-total-head,.monthend-table td.monthend-total{position:sticky;right:198px;z-index:1;min-width:150px;background:var(--surface);box-shadow:-8px 0 12px rgba(0,0,0,.12);}
-.monthend-table th.monthend-change-head,.monthend-table td.monthend-change{position:sticky;right:0;z-index:1;min-width:198px;background:var(--surface);}
+.monthend-table th.monthend-account,.monthend-table td.monthend-account{min-width:130px;}
+.monthend-table th.monthend-total-head,.monthend-table td.monthend-total{position:sticky;right:168px;z-index:1;width:150px;min-width:150px;max-width:150px;text-align:right;background:var(--surface);box-shadow:-8px 0 12px rgba(0,0,0,.12);}
+.monthend-table th.monthend-change-head,.monthend-table td.monthend-change{position:sticky;right:0;z-index:1;width:168px;min-width:168px;max-width:168px;text-align:right;background:var(--surface);}
 .monthend-table thead th.monthend-total-head,.monthend-table thead th.monthend-change-head{background:var(--surface2);z-index:2;}
 .monthend-table td.monthend-change.pos{background:rgba(16,185,129,.16);}
 .monthend-table td.monthend-change.neg{background:rgba(248,113,113,.16);}
@@ -236,9 +237,15 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .monthend-empty{text-align:center;color:var(--text-muted);padding:34px 14px;line-height:1.7;font-size:14px;}
 .monthend-group-title{font-size:15px;font-weight:800;color:var(--text);margin:20px 0 8px;}
 .monthend-group-title:first-child{margin-top:2px;}
+@media(max-width:900px){
+  .monthend-table th.monthend-account,.monthend-table td.monthend-account{display:none;}
+  .monthend-table th.monthend-total-head,.monthend-table td.monthend-total{position:static;box-shadow:none;width:auto;min-width:0;max-width:none;}
+  .monthend-table th.monthend-change-head,.monthend-table td.monthend-change{position:static;width:158px;min-width:158px;max-width:158px;}
+}
 @media(max-width:600px){
   .monthend-table{font-size:12px;}
   .monthend-table th,.monthend-table td{padding:9px 10px;}
+  .monthend-table th.monthend-change-head,.monthend-table td.monthend-change{width:146px;min-width:146px;max-width:146px;}
 }
 
 /* INDICES */
@@ -1039,7 +1046,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv18</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv19</span></div>
     </div>
   </div>
   <div class="nav-section">
@@ -1339,7 +1346,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="page" id="page-monthend">
     <div class="info-box">
       <div class="info-box-hdr">🗓️ 월말 자산</div>
-      <div class="monthend-note">그룹별로 나눠 각 달 마지막 기록(마지막 영업일 기준) 금액과 전월 대비 증감을 보여줍니다. 이번 달은 월말이 지나야 표에 나타납니다. 표가 넓으면 좌우로 밀어 계좌별 금액을 볼 수 있고, 합계와 증감은 오른쪽에 고정됩니다. 동기화를 연결하면 매일 아침 서버에서 자동 기록되고, 방문할 때도 오늘 기록이 갱신됩니다.</div>
+      <div class="monthend-note">그룹별로 나눠 각 달 마지막 기록(마지막 영업일 기준) 금액과 전월 대비 증감을 보여줍니다. 이번 달은 월말이 지나야 표에 나타납니다. 넓은 화면에서는 계좌별 금액이 가로로 함께 보이고, 좁은 화면에서는 월·자산합계·증감만 보입니다. 동기화를 연결하면 매일 아침 서버에서 자동 기록되고, 방문할 때도 오늘 기록이 갱신됩니다.</div>
       <div id="monthend-wrap"></div>
     </div>
   </div>
@@ -1737,7 +1744,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv18) — 직접입력 계좌관리 배포판
+//  봉미노 · 자산관리 페이지 by 권봉 (nv19) — 직접입력 계좌관리 배포판
+//  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
 //  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
 //        시장 뉴스 브리핑(action=news), 카드 증감 기간별 기준(전일/전월말/작년말), 코스피 지수선 기본 표시.
 //  · 계좌·종목·일별 자산 기록은 이 브라우저에 저장되고, 동기화 코드를 연결하면 기기 간에 공유됩니다.
@@ -3965,9 +3973,8 @@ function renderMonthEnd(){
     return '<td class="monthend-change '+cls+'">'+sign+fmtFull(row.change)+pct+'</td>';
   }
   function tableHtml(columns,rows,totalLabel,cellFn){
-    const minWidth=Math.max(560,300+columns.length*150);
-    let html='<div class="monthend-wrap"><table class="monthend-table" style="min-width:'+minWidth+'px"><thead><tr><th>월</th>'
-      +columns.map(function(name){ return '<th>'+escHtml(name)+'</th>'; }).join('')
+    let html='<div class="monthend-wrap"><table class="monthend-table"><thead><tr><th>월</th>'
+      +columns.map(function(name){ return '<th class="monthend-account">'+escHtml(name)+'</th>'; }).join('')
       +'<th class="monthend-total-head">'+escHtml(totalLabel)+'</th><th class="monthend-change-head">증감</th></tr></thead><tbody>';
     let lastYear='';
     rows.forEach(function(row){
@@ -3987,13 +3994,13 @@ function renderMonthEnd(){
   data.groups.forEach(function(g){
     html+='<div class="monthend-group-title">'+escHtml(g.label)+'</div>';
     html+=tableHtml(g.columns,g.rows,g.group?g.label+' 합계':'합계',function(row,key){
-      return '<td>'+(Object.prototype.hasOwnProperty.call(row.values,key)?fmtFull(row.values[key]):'—')+'</td>';
+      return '<td class="monthend-account">'+(Object.prototype.hasOwnProperty.call(row.values,key)?fmtFull(row.values[key]):'—')+'</td>';
     });
   });
   html+='<div class="monthend-group-title">전체 합계</div>';
   html+=tableHtml(data.totalColumns||data.groupNames,data.totalRows,'자산합',function(row,name){
     const v=row.groups?row.groups[name]:null;
-    return '<td class="monthend-group">'+(v===null||v===undefined?'—':fmtFull(v))+'</td>';
+    return '<td class="monthend-account monthend-group">'+(v===null||v===undefined?'—':fmtFull(v))+'</td>';
   });
   wrap.innerHTML=html;
 }
