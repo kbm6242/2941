@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv21</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv22</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -1076,6 +1076,29 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .cf-chart-wrap{position:relative;height:280px;}
 .cf-subtotal{display:flex;justify-content:space-between;padding:10px 0 2px;border-top:1px solid var(--border);font-weight:800;color:var(--text);font-family:'DM Mono',monospace;}
 @media(max-width:600px){.cf-amt{width:118px;}.cf-card .v{font-size:19px;}}
+
+/* nv22 BALANCE + YEAREND */
+.bal-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin:14px 0;}
+.bal-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+.bal-head h3{margin:0;font-size:16px;color:var(--text);}
+.bal-note{font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-bottom:12px;}
+.bal-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin-bottom:14px;}
+.bal-sum{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.bal-sum .k{font-size:12.5px;color:var(--text-muted);font-weight:700;margin-bottom:4px;}
+.bal-sum .v{font-size:19px;font-weight:800;color:var(--text);font-family:'DM Mono',monospace;}
+.bal-sum.net{border-color:var(--accent);}
+.bal-sum.net .v{color:var(--accent);font-size:22px;}
+.bal-sum .v.neg{color:var(--red);}
+.bal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px;align-items:start;}
+.bal-col h4{margin:0 0 8px;font-size:14.5px;color:var(--text);}
+.bal-name{flex:1;min-width:90px;background:transparent;border:0;color:var(--text-sub);font-size:14px;font-weight:600;padding:6px 2px;box-sizing:border-box;}
+.bal-name:focus{outline:1px solid var(--border);border-radius:6px;background:var(--surface2);}
+.ye-years{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.ye-year-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text-sub);border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:700;font-size:14px;}
+.ye-year-btn.active{background:var(--accent-dim);color:var(--accent);border-color:var(--accent);}
+.ye-sub{font-size:12.5px;color:var(--text-muted);margin-top:4px;line-height:1.6;}
+.monthend-net-note{margin-top:14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--text-sub);line-height:1.7;}
+.monthend-net-note b{color:var(--accent);font-family:'DM Mono',monospace;}
 </style>
 </head>
 <body>
@@ -1091,7 +1114,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv21</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv22</span></div>
     </div>
   </div>
   <div class="nav-section">
@@ -1108,6 +1131,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
     <div class="nav-label">내 투자 자산</div>
     <div class="nav-item active" id="nav-trend" onclick="switchPage('trend',this)"><span class="nav-icon">📈</span><span>자산 추이</span></div>
     <div class="nav-item" id="nav-monthend" onclick="switchPage('monthend',this)"><span class="nav-icon">🗓️</span><span>월말 자산</span></div>
+    <div class="nav-item" id="nav-yearend" onclick="switchPage('yearend',this)"><span class="nav-icon">🎉</span><span>연말 결산</span></div>
     <div class="nav-item" id="nav-dividend" onclick="switchPage('dividend',this)"><span class="nav-icon">💰</span><span>배당</span></div>
     <div class="nav-item" id="nav-holdings" onclick="toggleHoldingsMenu(this)">
       <span class="nav-icon">📋</span><span>종목현황</span>
@@ -1324,6 +1348,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
     <!-- 카드: 입력 계좌 기준으로 동적 생성 -->
     <div class="cards-top" id="cards-top"></div>
+    <div id="nv2-balance-root"></div>
 
         <!-- 환율 시뮬레이터는 그래프 위에 (대화형 컨트롤) -->
     <div class="ret-fx-row ret-fx-single">
@@ -1403,6 +1428,11 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="monthend-note">각 달 마지막 기록(마지막 영업일 기준)을 그룹별 표(월·계좌·합계·증감)와 전체 합계 표로 보여줍니다. 이번 달은 월말이 지나야 표에 나타납니다. 넓은 화면에서는 그룹 표가 가로로 나란히 보이고, 좁은 화면에서는 세로로 쌓이며 계좌 열이 접힙니다. 동기화를 연결하면 매일 아침 서버에서 자동 기록되고, 방문할 때도 오늘 기록이 갱신됩니다.</div>
       <div id="monthend-wrap"></div>
     </div>
+  </div>
+
+  <!-- 연말 결산 (nv22) -->
+  <div class="page" id="page-yearend">
+    <div id="ye-root"></div>
   </div>
 
   <!-- 배당 -->
@@ -1798,8 +1828,8 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv21) — 직접입력 계좌관리 배포판
-//  nv21: 월말 그룹별 표(넓으면 가로·좁으면 세로), 네이버 환율 실시간+등락률, 24시 표기, 수입·지출 관리 탭.
+//  봉미노 · 자산관리 페이지 by 권봉 (nv22) — 직접입력 계좌관리 배포판
+//  nv22: 수입·지출 그래프 상단 이동, 연말 결산, 현금·대출 자산과 순자산 표시.
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
 //  nv18: 그래프 점 60개 규칙(v148), 월말 표 빈 열 숨김·과거 이름 계좌 병합·합계 수정,
 //        시장 뉴스 브리핑(action=news), 카드 증감 기간별 기준(전일/전월말/작년말), 코스피 지수선 기본 표시.
@@ -2859,7 +2889,8 @@ function nv2ExportObject(){
     accounts:JSON.parse(JSON.stringify(nv2Accounts||[])),
     dividends:nv2LoadDividends(),
     snapshots:nv2LoadSnapshots(),
-    cashflow:nv2LoadCashflow()};
+    cashflow:nv2LoadCashflow(),
+    balance:nv2LoadBalance()};
 }
 function nv2ParseImportPayload(text){
   const obj=JSON.parse(String(text||''));
@@ -2868,8 +2899,9 @@ function nv2ParseImportPayload(text){
   const dividends=(obj&&Array.isArray(obj.dividends))?nv2SanitizeDividends(obj.dividends):null;
   const snapshots=(obj&&Array.isArray(obj.snapshots))?nv2SanitizeSnapshots(obj.snapshots):null;
   const cashflow=(obj&&obj.cashflow&&typeof obj.cashflow==='object')?nv2SanitizeCashflow(obj.cashflow):null;
-  if(!accounts.length&&dividends===null&&snapshots===null&&cashflow===null) throw new Error('가져올 데이터가 없습니다');
-  return {accounts:accounts,dividends:dividends,snapshots:snapshots,cashflow:cashflow};
+  const balance=(obj&&obj.balance&&typeof obj.balance==='object')?nv2SanitizeBalance(obj.balance):null;
+  if(!accounts.length&&dividends===null&&snapshots===null&&cashflow===null&&balance===null) throw new Error('가져올 데이터가 없습니다');
+  return {accounts:accounts,dividends:dividends,snapshots:snapshots,cashflow:cashflow,balance:balance};
 }
 function nv2ParseImport(text){
   const obj=JSON.parse(String(text||''));
@@ -2901,7 +2933,7 @@ function nv2SetImportMode(mode,touched){
     if(warning){
       warning.className='nv2-import-warning'+(nv2ImportMode==='overwrite'?' danger':'');
       warning.textContent=nv2ImportMode==='overwrite'
-        ? '⚠ 덮어쓰기를 선택하면 현재 계좌·배당 기록·자산 기록·수입·지출 기록이 모두 지워지고 파일 내용으로 교체됩니다. 테스트 데이터도 남지 않습니다. 파일에 없는 항목은 빈 데이터가 됩니다.'
+        ? '⚠ 덮어쓰기를 선택하면 현재 계좌·배당 기록·자산 기록·수입·지출·현금·대출 기록이 모두 지워지고 파일 내용으로 교체됩니다. 테스트 데이터도 남지 않습니다. 파일에 없는 항목은 빈 데이터가 됩니다.'
         : '합치기를 선택하면 자산 기록은 날짜별로 합쳐지고 같은 날짜는 기존 기록을 유지합니다. 파일에 계좌나 배당 기록이 있으면 해당 항목은 파일 내용으로 교체됩니다.';
     }
   }
@@ -2938,6 +2970,7 @@ function nv2ApplyImportPayload(payload,mode){
     nv2SaveDividends(payload.dividends||[]);
     nv2SaveSnapshots(payload.snapshots||[]);
     nv2SaveCashflow(payload.cashflow||null);
+    nv2SaveBalance(payload.balance||null);
   }else{
     if(payload.accounts&&payload.accounts.length) nv2ApplyImportedAccounts(payload.accounts);
     if(payload.dividends!==null&&payload.dividends!==undefined) nv2SaveDividends(payload.dividends);
@@ -2945,6 +2978,7 @@ function nv2ApplyImportPayload(payload,mode){
       nv2SaveSnapshots(nv2MergeSnapshots(nv2LoadSnapshots(),payload.snapshots));
     }
     if(payload.cashflow!==null&&payload.cashflow!==undefined) nv2SaveCashflow(payload.cashflow);
+    if(payload.balance!==null&&payload.balance!==undefined) nv2SaveBalance(payload.balance);
   }
   nv2SnapshotManagerSig='';
   nv2GroupManagerSig='';
@@ -2971,6 +3005,8 @@ function nv2RefreshCalculations(){
   if(typeof currentPage!=='undefined'&&currentPage==='trend'&&typeof renderTrend==='function') renderTrend();
   if(typeof currentPage!=='undefined'&&currentPage==='monthend'&&typeof renderMonthEnd==='function') renderMonthEnd();
   if(typeof currentPage!=='undefined'&&currentPage==='dividend'&&typeof renderDividend==='function') renderDividend();
+  if(typeof renderBalance==='function') renderBalance();
+  if(typeof currentPage!=='undefined'&&currentPage==='yearend'&&typeof renderYearEnd==='function') renderYearEnd();
 }
 function nv2AfterDataChange(){
   nv2SaveAccounts();
@@ -3601,6 +3637,7 @@ function nv2SyncCollectData(){
     dividends:nv2LoadDividends(),
     snapshots:nv2LoadSnapshots(),
     cashflow:nv2LoadCashflow(),
+    balance:nv2LoadBalance(),
     settings:nv2SyncCollectSettings()
   };
 }
@@ -3609,7 +3646,7 @@ function nv2SyncIsLocalEmpty(data){
   const st=nv2SyncSanitizeSettings(d.settings);
   const rebalEmpty=!Object.keys(st.rebalTargets).some(function(k){ return Object.keys(st.rebalTargets[k]).length>0; });
   return !(d.accounts||[]).length&&!(d.dividends||[]).length&&!(d.snapshots||[]).length
-    &&nv2CashflowIsEmpty(d.cashflow)
+    &&nv2CashflowIsEmpty(d.cashflow)&&nv2BalanceIsEmpty(d.balance)
     &&!st.divGoal.usd&&!st.divGoal.krw&&rebalEmpty&&st.fxBase===null;
 }
 function nv2SyncDecide(o){
@@ -3633,6 +3670,7 @@ function nv2SyncApplyData(data){
     nv2SaveDividends(d.dividends||[]);
     nv2SaveSnapshots(d.snapshots||[]);
     if(d.cashflow&&typeof d.cashflow==='object') nv2SaveCashflow(d.cashflow);
+    if(d.balance&&typeof d.balance==='object') nv2SaveBalance(d.balance);
     if(d.settings&&typeof d.settings==='object'){
       const st=nv2SyncSanitizeSettings(d.settings);
       try{ localStorage.setItem('nv2_divgoal_v1',JSON.stringify(st.divGoal)); }catch(e){}
@@ -3953,7 +3991,10 @@ function updateCards(){
     +'<div class="card-label">🏠 우리집 총 자산 <span class="card-on-badge">ON</span><span class="card-off-badge">OFF</span>'
     +'<button class="buy-btn'+(seriesOn.buy?' buy-on':'')+'" id="buy-badge-buy" onclick="event.stopPropagation();toggleSeries(\'buy\')">원금선</button></div>'
     +'<div class="card-value lg">'+(nv2HasHoldings()?fmtCard(grand.valKrw):'—')+'</div>'
-    +'<div class="card-change '+totalChg.cls+'">'+escHtml(totalChg.text)+'</div></div>';
+    +'<div class="card-change '+totalChg.cls+'">'+escHtml(totalChg.text)+'</div>'
+    +(function(){ const bt=nv2BalanceTotals(grand.valKrw);
+      return bt.hasAny?'<div class="card-change neutral">순자산 '+fmtCard(bt.net)+' (현금 '+fmtCard(bt.cash)+' · 대출 −'+fmtCard(bt.loans)+')</div>':''; })()
+    +'</div>';
   // nv13: 계좌별 카드 → 그룹별 카드 (시트 버전처럼). 카드를 누르면 그래프 선이 켜지고 꺼진다.
   const colors=['#38bdf8','#f472b6','#34d399','#a78bfa','#fb7185','#22d3ee','#fbbf24'];
   const buckets=nv2GroupTotals();
@@ -4074,6 +4115,15 @@ function renderMonthEnd(){
     +tableHtml(data.totalColumns,data.totalRows,'전체 합계',function(row,name){
       return row.groups?row.groups[name]:null;
     });
+  // nv22: 과거 순자산은 만들지 않고, 현재 현금·대출 기준 참고값만 덧붙인다.
+  const bal=nv2LoadBalance();
+  if(bal.cash.length||bal.loans.length){
+    const lastRow=data.totalRows[data.totalRows.length-1];
+    const bt=nv2BalanceTotals(lastRow?lastRow.total:0);
+    html+='<div class="monthend-net-note">💡 현재 현금·대출 기준 참고: 최근 월말 전체 합계 '+fmtFull(lastRow?lastRow.total:0)
+      +' + 현금 '+fmtFull(bt.cash)+' − 대출 '+fmtFull(bt.loans)
+      +' = 순자산 <b>'+fmtFull(bt.net)+'</b> (과거 달의 순자산은 기록이 없어 표시하지 않아요)</div>';
+  }
   wrap.innerHTML=html;
 }
 function renderInfoTable(){
@@ -5706,13 +5756,14 @@ function switchPage(page,el){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   if(el)el.classList.add('active');
-  const titles={indices:'주요 지수',marketnews:'시장 뉴스',heatmap:'히트맵',cashflow:'수입·지출 관리',trend:'자산 추이',monthend:'월말 자산',dividend:'배당'};
+  const titles={indices:'주요 지수',marketnews:'시장 뉴스',heatmap:'히트맵',cashflow:'수입·지출 관리',trend:'자산 추이',monthend:'월말 자산',yearend:'연말 결산',dividend:'배당'};
   setEl('page-title',titles[page]||'종목현황');
-  document.getElementById('year-btns').style.display=['indices','heatmap','cashflow','monthend','holdings-all','holdings-div'].includes(page)?'none':'flex';
+  document.getElementById('year-btns').style.display=['indices','heatmap','cashflow','monthend','yearend','holdings-all','holdings-div'].includes(page)?'none':'flex';
   if(page==='marketnews') loadMarketNews(false);
   if(page==='cashflow') renderCashflow();
   if(page==='trend')    renderTrend();
   if(page==='monthend') renderMonthEnd();
+  if(page==='yearend') renderYearEnd();
   if(page==='dividend') renderDividend();
   if(page==='holdings-all')renderHoldingsAll();
   if(page==='holdings-div')renderHoldingsDiv();
@@ -7126,6 +7177,220 @@ function renderMcRank(){
   body.innerHTML = html;
 }
 
+
+// ══════════════════════════════════════════
+//  현금·대출 자산 (nv22) — nv2_balance_v1
+// ══════════════════════════════════════════
+function nv2SanitizeBalance(raw){
+  const src=(raw&&typeof raw==='object')?raw:{};
+  const clean=function(list){
+    if(!Array.isArray(list)) return [];
+    return list.filter(function(x){ return x&&typeof x==='object'; }).map(function(x){
+      return {id:String(x.id||nv2CfId()),name:String(x.name||'').trim().slice(0,60),
+        amount:Math.max(0,Math.round(Number(x.amount)||0))};
+    }).filter(function(x){ return x.name; });
+  };
+  return {cash:clean(src.cash),loans:clean(src.loans)};
+}
+function nv2LoadBalance(){
+  try{ return nv2SanitizeBalance(JSON.parse(localStorage.getItem('nv2_balance_v1')||'null')); }
+  catch(e){ return nv2SanitizeBalance(null); }
+}
+function nv2SaveBalance(data){
+  const clean=nv2SanitizeBalance(data);
+  try{
+    const raw=JSON.stringify(clean),prev=localStorage.getItem('nv2_balance_v1');
+    localStorage.setItem('nv2_balance_v1',raw);
+    if(prev!==raw&&typeof nv2SyncMarkDirty==='function') nv2SyncMarkDirty();
+  }catch(e){}
+  return clean;
+}
+function nv2BalanceIsEmpty(data){
+  const d=nv2SanitizeBalance(data);
+  return !d.cash.length&&!d.loans.length;
+}
+function nv2BalanceTotals(investKrw){
+  const d=nv2LoadBalance();
+  const cash=d.cash.reduce(function(a,x){ return a+x.amount; },0);
+  const loans=d.loans.reduce(function(a,x){ return a+x.amount; },0);
+  const invest=Number(investKrw)||0;
+  const total=invest+cash;
+  return {invest:invest,cash:cash,loans:loans,total:total,net:total-loans,
+    hasAny:!!(d.cash.length||d.loans.length)};
+}
+function balRefresh(){
+  renderBalance();
+  if(typeof updateCards==='function') updateCards();
+  if(typeof currentPage!=='undefined'&&currentPage==='monthend'&&typeof renderMonthEnd==='function') renderMonthEnd();
+}
+function balAddItem(kind){
+  const nameEl=document.getElementById('bal-'+kind+'-name'),amtEl=document.getElementById('bal-'+kind+'-amt');
+  const name=String(nameEl?nameEl.value:'').trim();
+  if(!name){ if(nameEl) nameEl.focus(); return; }
+  const data=nv2LoadBalance();
+  data[kind].push({id:nv2CfId(),name:name,
+    amount:Math.max(0,Math.round(Number(amtEl?amtEl.value:0)||0))});
+  nv2SaveBalance(data); balRefresh();
+}
+function balSetAmount(kind,id,value){
+  const data=nv2LoadBalance();
+  const item=data[kind].find(function(x){ return x.id===id; });
+  if(!item) return;
+  item.amount=Math.max(0,Math.round(Number(String(value).replace(/[^0-9.]/g,''))||0));
+  nv2SaveBalance(data); balRefresh();
+}
+function balSetName(kind,id,value){
+  const data=nv2LoadBalance();
+  const item=data[kind].find(function(x){ return x.id===id; });
+  const name=String(value||'').trim().slice(0,60);
+  if(!item||!name){ balRefresh(); return; }
+  item.name=name;
+  nv2SaveBalance(data); balRefresh();
+}
+function balDeleteItem(kind,id){
+  const data=nv2LoadBalance();
+  const item=data[kind].find(function(x){ return x.id===id; });
+  if(item&&!confirm(item.name+' 항목을 지울까요?')) return;
+  data[kind]=data[kind].filter(function(x){ return x.id!==id; });
+  nv2SaveBalance(data); balRefresh();
+}
+function renderBalance(){
+  const root=document.getElementById('nv2-balance-root');
+  if(!root) return;
+  const data=nv2LoadBalance();
+  const grand=(typeof nv2GrandTotals==='function')?nv2GrandTotals():{valKrw:0};
+  const bt=nv2BalanceTotals(grand.valKrw);
+  const col=function(kind,title,icon,placeholder,emptyText){
+    let h='<div class="bal-col"><h4>'+icon+' '+title+'</h4>';
+    if(!data[kind].length) h+='<div class="cf-empty">'+emptyText+'</div>';
+    data[kind].forEach(function(x){
+      h+='<div class="cf-row"><input class="bal-name" value="'+escHtml(x.name)+'" onchange="balSetName(\''+kind+'\',\''+x.id+'\',this.value)" aria-label="항목 이름">'
+        +'<input class="cf-amt" type="number" min="0" step="10000" value="'+x.amount+'" onchange="balSetAmount(\''+kind+'\',\''+x.id+'\',this.value)" aria-label="'+escHtml(x.name)+' 금액">'
+        +'<button type="button" class="cf-del" onclick="balDeleteItem(\''+kind+'\',\''+x.id+'\')" aria-label="삭제">✕</button></div>';
+    });
+    const sub=data[kind].reduce(function(a,x){ return a+x.amount; },0);
+    if(data[kind].length) h+='<div class="cf-subtotal"><span>'+title+' 합계</span><span>'+fmtFull(sub)+'</span></div>';
+    h+='<div class="cf-add"><input class="grow" id="bal-'+kind+'-name" placeholder="'+placeholder+'">'
+      +'<input class="cf-amt" id="bal-'+kind+'-amt" type="number" min="0" step="10000" placeholder="금액">'
+      +'<button type="button" class="cf-btn" onclick="balAddItem(\''+kind+'\')">＋ 추가</button></div></div>';
+    return h;
+  };
+  root.innerHTML='<div class="bal-box"><div class="bal-head"><h3>🏦 현금·대출 자산</h3></div>'
+    +'<div class="bal-note">예금·현금과 대출 잔액을 넣어두면 총자산과 순자산이 함께 표시돼요. 대출은 남은 원금(마이너스통장은 쓴 금액)만 넣고, 잔액이 바뀌면 금액만 고치면 됩니다. 자산 추이 그래프와 일별 기록은 투자자산 기준으로 그대로 유지돼요.</div>'
+    +'<div class="bal-summary">'
+    +'<div class="bal-sum"><div class="k">투자자산</div><div class="v">'+fmtFull(bt.invest)+'</div></div>'
+    +'<div class="bal-sum"><div class="k">＋ 현금·예금</div><div class="v">'+fmtFull(bt.cash)+'</div></div>'
+    +'<div class="bal-sum"><div class="k">총자산</div><div class="v">'+fmtFull(bt.total)+'</div></div>'
+    +'<div class="bal-sum"><div class="k">− 대출</div><div class="v'+(bt.loans>0?' neg':'')+'">'+fmtFull(bt.loans)+'</div></div>'
+    +'<div class="bal-sum net"><div class="k">순자산 (총자산 − 대출)</div><div class="v">'+fmtFull(bt.net)+'</div></div>'
+    +'</div><div class="bal-grid">'
+    +col('cash','현금·예금','💵','항목 이름 (예: 예금, 현금)','아직 현금 항목이 없어요. 예금이나 현금을 추가해 보세요.')
+    +col('loans','대출','🏠','항목 이름 (예: 주택대출, 마이너스통장)','아직 대출 항목이 없어요. 대출이 있으면 남은 잔액을 추가해 보세요.')
+    +'</div></div>';
+}
+
+// ══════════════════════════════════════════
+//  연말 결산 (nv22)
+// ══════════════════════════════════════════
+let yeYear=null;
+function nv2YearEndData(year){
+  const y=String(year);
+  const snaps=nv2LoadSnapshots().slice().sort(function(a,b){ return a.date<b.date?-1:1; });
+  const inYear=snaps.filter(function(x){ return x.date.slice(0,4)===y; });
+  let startSnap=null;
+  snaps.forEach(function(x){ if(x.date<y+'-01-01') startSnap=x; });
+  if(!startSnap&&inYear.length) startSnap=inYear[0];
+  const endSnap=inYear.length?inYear[inYear.length-1]:null;
+  let asset=null;
+  if(startSnap&&endSnap){
+    const change=endSnap.total-startSnap.total;
+    asset={startDate:startSnap.date,startTotal:startSnap.total,
+      endDate:endSnap.date,endTotal:endSnap.total,change:change,
+      changePct:startSnap.total>0?change/startSnap.total*100:null};
+  }
+  const divs=nv2LoadDividends().filter(function(r){ return String(r.date).slice(0,4)===y; });
+  const divKrw=divs.filter(function(r){ return r.currency!=='USD'; })
+    .reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
+  const divUsd=divs.filter(function(r){ return r.currency==='USD'; })
+    .reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
+  const cf=nv2LoadCashflow();
+  let income=0,expenses=0,monthsWithData=0;
+  for(let m=1;m<=12;m++){
+    const mk=y+'-'+String(m).padStart(2,'0');
+    const md=cfMonthData(cf,mk),t=cfTotals(md);
+    if(md.income.length||md.expenses.length) monthsWithData++;
+    income+=t.income; expenses+=t.expenses;
+  }
+  const left=income-expenses;
+  return {year:y,asset:asset,divCount:divs.length,divKrw:divKrw,divUsd:divUsd,
+    income:income,expenses:expenses,left:left,
+    saveRate:income>0?left/income*100:null,monthsWithData:monthsWithData};
+}
+function nv2YearEndYears(){
+  const set={};
+  const nowY=parseInt(cfCurrentMonth().slice(0,4),10);
+  set[nowY]=1;
+  nv2LoadSnapshots().forEach(function(x){ set[parseInt(x.date.slice(0,4),10)]=1; });
+  nv2LoadDividends().forEach(function(r){ set[parseInt(String(r.date).slice(0,4),10)]=1; });
+  Object.keys(nv2LoadCashflow().months||{}).forEach(function(k){ set[parseInt(k.slice(0,4),10)]=1; });
+  return Object.keys(set).map(Number).filter(function(y){ return y>2000&&y<=nowY+1; })
+    .sort(function(a,b){ return b-a; });
+}
+function yeSetYear(y){ yeYear=String(y); renderYearEnd(); }
+function renderYearEnd(){
+  const root=document.getElementById('ye-root');
+  if(!root) return;
+  const years=nv2YearEndYears();
+  if(!yeYear||years.indexOf(parseInt(yeYear,10))<0) yeYear=String(years[0]);
+  const d=nv2YearEndData(yeYear);
+  const sign=function(n){ return (n>0?'+':'')+fmtFull(n); };
+  const cls=function(n){ return n>0?'pos':(n<0?'neg':''); };
+  let html='<div class="cf-head"><div class="cf-month" style="min-width:0;text-align:left;">🎉 '+yeYear+'년 연말 결산</div></div>'
+    +'<div class="ye-years">'+years.map(function(y){
+      return '<button type="button" class="ye-year-btn'+(String(y)===yeYear?' active':'')
+        +'" onclick="yeSetYear('+y+')">'+y+'년</button>';
+    }).join('')+'</div>';
+  // 자산 증감
+  html+='<div class="cf-box"><h3>📈 자산 증감</h3>';
+  if(d.asset){
+    html+='<div class="cf-cards" style="margin-bottom:0;">'
+      +'<div class="cf-card"><div class="k">연초 자산 ('+d.asset.startDate+')</div><div class="v">'+fmtFull(d.asset.startTotal)+'</div></div>'
+      +'<div class="cf-card"><div class="k">연말 자산 ('+d.asset.endDate+')</div><div class="v">'+fmtFull(d.asset.endTotal)+'</div></div>'
+      +'<div class="cf-card"><div class="k">한 해 증감</div><div class="v '+cls(d.asset.change)+'">'+sign(d.asset.change)
+      +(d.asset.changePct===null?'':' ('+(d.asset.change>0?'+':'')+d.asset.changePct.toFixed(1)+'%)')+'</div></div></div>'
+      +'<div class="ye-sub">투자자산 기록 기준이에요. 현금·대출은 과거 기록이 없어 포함하지 않았어요.</div>';
+  }else{
+    html+='<div class="cf-empty">'+yeYear+'년 자산 기록이 아직 없어요. 자산 추이 기록이 쌓이면 연초·연말 자산과 증감이 여기에 표시됩니다.</div>';
+  }
+  html+='</div>';
+  // 배당
+  html+='<div class="cf-box"><h3>💰 실제 받은 배당</h3>';
+  if(d.divCount){
+    html+='<div class="cf-cards" style="margin-bottom:0;">'
+      +'<div class="cf-card"><div class="k">원화 배당 합계</div><div class="v">'+fmtFull(d.divKrw)+'</div></div>'
+      +'<div class="cf-card"><div class="k">달러 배당 합계</div><div class="v">$'+d.divUsd.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div></div>'
+      +'<div class="cf-card"><div class="k">기록 건수</div><div class="v">'+d.divCount+'건</div></div></div>';
+  }else{
+    html+='<div class="cf-empty">'+yeYear+'년에 기록된 배당이 없어요. 배당 메뉴에서 실제 입금액을 기록하면 합계가 표시됩니다.</div>';
+  }
+  html+='</div>';
+  // 수입·지출
+  html+='<div class="cf-box"><h3>🧾 수입·지출</h3>';
+  if(d.monthsWithData){
+    html+='<div class="cf-cards" style="margin-bottom:0;">'
+      +'<div class="cf-card"><div class="k">수입 합계</div><div class="v">'+fmtFull(d.income)+'</div></div>'
+      +'<div class="cf-card"><div class="k">지출 합계</div><div class="v">'+fmtFull(d.expenses)+'</div></div>'
+      +'<div class="cf-card"><div class="k">남은 돈</div><div class="v '+cls(d.left)+'">'+sign(d.left)+'</div></div>'
+      +'<div class="cf-card"><div class="k">저축률</div><div class="v '+cls(d.left)+'">'
+      +(d.saveRate===null?'—':d.saveRate.toFixed(1)+'%')+'</div></div></div>'
+      +'<div class="ye-sub">'+yeYear+'년 중 '+d.monthsWithData+'개월 입력 기준이에요.</div>';
+  }else{
+    html+='<div class="cf-empty">'+yeYear+'년 수입·지출 기록이 없어요. 수입·지출 관리 탭에서 월급과 지출을 입력하면 한 해 합계와 저축률이 표시됩니다.</div>';
+  }
+  html+='</div>';
+  root.innerHTML=html;
+}
+
 // ══════════════════════════════════════════
 //  수입·지출 관리 (nv21) — nv2_cashflow_v1
 // ══════════════════════════════════════════
@@ -7337,6 +7602,12 @@ function renderCashflow(){
     +'<div class="cf-card"><div class="k">저축률 (남은 돈 ÷ 수입)</div><div class="v '+leftCls+'">'
     +(t.saveRate===null?'—':t.saveRate.toFixed(1)+'%')+'</div></div></div>';
 
+  // nv22: 그래프 카드를 요약 카드 바로 아래에 먼저 보여준다 (넓으면 나란히, 좁으면 세로).
+  html+='<div class="cf-grid">'
+    +'<div class="cf-box"><h3>🍩 카테고리별 지출</h3><div class="cf-chart-wrap"><canvas id="cf-donut"></canvas></div></div>'
+    +'<div class="cf-box"><h3>📊 최근 12개월 수입·지출·남은 돈</h3><div class="cf-chart-wrap"><canvas id="cf-trend"></canvas></div></div>'
+    +'</div>';
+
   if(!hasAny){
     html+='<div class="cf-box"><div class="cf-empty">아직 이번 달 수입·지출이 없어요.<br>'
       +'아래에서 월급 같은 수입을 먼저 넣고, 카드값·정기 이체 같은 지출 항목을 추가해 보세요. '
@@ -7395,11 +7666,6 @@ function renderCashflow(){
     +'<button type="button" class="cf-btn" onclick="cfAddCategory()">＋ 카테고리 추가</button></div></div>';
   html+='</div></div>';
 
-  // 차트
-  html+='<div class="cf-grid">'
-    +'<div class="cf-box"><h3>🍩 카테고리별 지출</h3><div class="cf-chart-wrap"><canvas id="cf-donut"></canvas></div></div>'
-    +'<div class="cf-box"><h3>📊 최근 12개월 수입·지출·남은 돈</h3><div class="cf-chart-wrap"><canvas id="cf-trend"></canvas></div></div>'
-    +'</div>';
   root.innerHTML=html;
   cfRenderCharts(data,m);
 }
@@ -7471,6 +7737,7 @@ renderYearBtns();
 renderDivYearTabs();
 renderPortTabs();
 updateCards();
+renderBalance();
 renderInfoTable();
 renderTrend();
 renderDividend();
