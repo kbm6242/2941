@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>산이네 자산관리 v154</title>
+<title>산이네 자산관리 v155</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script>try{var _t=localStorage.getItem('nv2_theme');if(_t==='light'||_t==='dark')document.documentElement.dataset.theme=_t;}catch(e){}</script>
@@ -856,7 +856,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .sidebar-footer{font-size:11px;padding:10px 12px;}
 }
 
-/* v154: 모바일 글자 크기 조절 + 폰트 축소 + 표 nowrap */
+/* v155: 모바일 글자 크기 조절 + 폰트 축소 + 표 nowrap */
 .fontscale-ctl{display:none;}
 @media(max-width:900px){
   body{font-size:14px;zoom:var(--fs-scale,.5);}
@@ -878,6 +878,17 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .info-tbl{min-width:560px;}
   .idx-ticker-viewport{min-width:0!important;width:auto!important;flex:1;}
   .idx-ticker .tk-name,.idx-ticker .tk-price{font-size:13px;}
+}
+/* v155: 모바일 사이드바 간격·스크롤 보정
+   body 전체 zoom에서는 고정 사이드바(56px)는 축소되는데 본문 margin-left(56px)는
+   그대로 남아 접힌 메뉴와 본문 사이에 공백이 생겼다. zoom을 사이드바·본문에 각각
+   적용하고, 본문 여백·너비와 사이드바 높이를 배율만큼 보정해 빈틈 없이 붙인다. */
+@media(max-width:900px){
+  body{zoom:normal;}
+  .sidebar{zoom:var(--fs-scale,.5);height:calc(100dvh/var(--fs-scale,.5));min-height:0;bottom:auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}
+  .sidebar::-webkit-scrollbar{display:none;}
+  .main{zoom:var(--fs-scale,.5);flex:none;margin-left:calc(56px*var(--fs-scale,.5));width:calc((100vw - 56px*var(--fs-scale,.5))/var(--fs-scale,.5));}
+  .fontscale-ctl{zoom:var(--fs-scale,.5);}
 }
 </style>
 </head>
@@ -926,7 +937,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="sidebar-footer">
     <div class="sync-dot dot-m" id="sync-dot"></div>
     <span id="sync-label">연결 중…</span>
-    <span style="margin-left:auto;font-size:11px;">v154</span>
+    <span style="margin-left:auto;font-size:11px;">v155</span>
   </div>
 </nav>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
