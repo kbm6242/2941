@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv32</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv33</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -1225,6 +1225,39 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .monthend-table th.monthend-total-head,.monthend-table td.monthend-total{position:static;box-shadow:none;width:140px;min-width:140px;max-width:none;}
   .monthend-table th.monthend-change-head,.monthend-table td.monthend-change{position:static;width:208px;min-width:208px;max-width:none;}
 }
+
+/* nv33: 월말 전체 합계 표 — 공백 축소, 가로 스크롤 없이 화면 폭에 맞춤 */
+.monthend-wrap-total{overflow-x:hidden;}
+.monthend-table.monthend-table-total{table-layout:fixed;font-size:13.5px;letter-spacing:-.2px;}
+.monthend-table-total th,.monthend-table-total td{padding:11px 10px;}
+.monthend-table-total th:first-child,.monthend-table-total td:first-child{width:64px;position:static;}
+.monthend-table-total th.monthend-account,.monthend-table-total td.monthend-account{min-width:0;}
+.monthend-table-total th.monthend-total-head,.monthend-table-total td.monthend-total{position:static;box-shadow:none;width:150px;min-width:0;max-width:none;}
+.monthend-table-total th.monthend-change-head,.monthend-table-total td.monthend-change{position:static;width:202px;min-width:0;max-width:none;}
+@media(max-width:900px){
+  .monthend-table.monthend-table-total{min-width:0!important;width:100%!important;font-size:12px;}
+  .monthend-table-total th,.monthend-table-total td{padding:9px 7px;}
+  .monthend-table-total th:first-child,.monthend-table-total td:first-child{width:44px;min-width:44px;max-width:44px;}
+  .monthend-table-total th.monthend-total-head,.monthend-table-total td.monthend-total{width:auto;min-width:0;}
+  .monthend-table-total th.monthend-change-head,.monthend-table-total td.monthend-change{width:auto;min-width:0;}
+  .monthend-table-total .monthend-change-pct{display:block;font-size:11px;margin-top:2px;}
+}
+/* nv33: 주요 지수 카드 클릭 → 아래 그래프 */
+.idx-card{cursor:pointer;}
+.idx-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;}
+.idx-chart-hint{font-size:12.5px;color:var(--text-muted);margin:-6px 0 14px;}
+.idx-chart-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:14px 0 4px;}
+.idx-chart-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+.idx-chart-title{font-size:17px;font-weight:800;color:var(--text);}
+.idx-chart-periods{margin-left:auto;display:flex;gap:6px;}
+.idx-chart-period-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text-sub);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:13px;font-family:'Noto Sans KR',sans-serif;}
+.idx-chart-period-btn.active{background:var(--accent-dim);color:var(--accent);border-color:var(--accent);}
+.idx-chart-summary{font-size:13px;color:var(--text-sub);font-family:'DM Mono',monospace;margin-bottom:8px;}
+.idx-chart-summary .pos{color:var(--red);font-weight:800;}
+.idx-chart-summary .neg{color:var(--green);font-weight:800;}
+.idx-chart-wrap{position:relative;height:320px;}
+.idx-chart-msg{color:var(--text-muted);font-size:14px;line-height:1.7;text-align:center;padding:44px 14px;}
+@media(max-width:900px){.idx-chart-wrap{height:260px;}}
 </style>
 </head>
 <body>
@@ -1240,7 +1273,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv32</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv33</span></div>
     </div>
     <button type="button" class="brand-manage-btn" id="nav-manage" onclick="openManageHub(this)"><span aria-hidden="true">⚙️</span><span class="brand-manage-label">관리</span></button>
   </div>
@@ -1337,6 +1370,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
     <span class="idx-update" id="idx-update-time">—</span>
     <button class="refresh-btn" onclick="loadIndices(true)" style="margin-left:8px;">🔄 새로고침</button>
   </div>
+  <div class="idx-chart-hint">카드를 누르면 아래에 지수 그래프가 표시됩니다.</div>
 
   <div class="idx-group-label">미국 시장</div>
   <div class="idx-grid" id="idx-grid-us">
@@ -1357,6 +1391,20 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   <div class="idx-grid" id="idx-grid-fx">
     <div class="idx-card skeleton-card" id="idx-usdkrw"><div class="idx-skeleton"></div></div>
     <div class="idx-card skeleton-card" id="idx-jpykrw"><div class="idx-skeleton"></div></div>
+  </div>
+
+  <div class="idx-chart-panel" id="idx-chart-panel" style="display:none;">
+    <div class="idx-chart-head">
+      <div class="idx-chart-title" id="idx-chart-title">지수 그래프</div>
+      <div class="idx-chart-periods">
+        <button type="button" class="idx-chart-period-btn" data-months="1" onclick="setIdxChartPeriod(1,this)">1개월</button>
+        <button type="button" class="idx-chart-period-btn active" data-months="3" onclick="setIdxChartPeriod(3,this)">3개월</button>
+        <button type="button" class="idx-chart-period-btn" data-months="12" onclick="setIdxChartPeriod(12,this)">1년</button>
+      </div>
+    </div>
+    <div class="idx-chart-summary" id="idx-chart-summary"></div>
+    <div class="idx-chart-wrap" id="idx-chart-wrap"><canvas id="idx-chart-canvas"></canvas></div>
+    <div class="idx-chart-msg" id="idx-chart-msg" style="display:none;"></div>
   </div>
 </div>
 
@@ -1983,7 +2031,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv32) — 직접입력 계좌관리 배포판
+//  봉미노 · 자산관리 페이지 by 권봉 (nv33) — 직접입력 계좌관리 배포판
 //  nv31: 모바일 글자 크기 −/+ 버튼(휴대폰 전용, 저장), 모바일 폰트 추가 축소, 상단 티커 모바일 표시 수정, 계좌별 요약 표 줄바꿈 방지.
 //  nv26: 종목 편집 화면 간소화(요약 카드·계좌 추가 행 숨김, 계좌 카드+종목 표+추가 폼만).
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
@@ -4263,7 +4311,7 @@ function renderMonthEnd(){
   }
   function changeText(change,changePct){
     const sign=change>0?'+':'';
-    const pct=(changePct===null||changePct===undefined)?'':(' ('+sign+changePct.toFixed(2)+'%)');
+    const pct=(changePct===null||changePct===undefined)?'':(' <span class="monthend-change-pct">('+sign+changePct.toFixed(2)+'%)</span>');
     return sign+fmtFull(change)+pct;
   }
   function changeCell(row){
@@ -4272,9 +4320,13 @@ function renderMonthEnd(){
     return '<td class="monthend-change '+cls+'">'+changeText(row.change,row.changePct)+'</td>';
   }
   // nv21: 그룹별 표(월|계좌 열|그룹 합계|증감) + 전체 합계 표. 넓으면 가로, 좁으면 세로.
-  function tableHtml(columns,rows,totalLabel,valueOf){
+  function tableHtml(columns,rows,totalLabel,valueOf,isTotal){
     const minWidth=84+columns.length*130+150+168;
-    let h='<div class="monthend-wrap"><table class="monthend-table" style="min-width:'+minWidth+'px"><thead><tr><th>월</th>'
+    // nv33: 전체 합계 표는 칸 공백을 줄여 가로 스크롤 없이 화면 폭 안에 맞춘다.
+    const wrapCls=isTotal?'monthend-wrap monthend-wrap-total':'monthend-wrap';
+    const tblCls=isTotal?'monthend-table monthend-table-total':'monthend-table';
+    const tblStyle=isTotal?('width:min('+(64+columns.length*150+352)+'px,100%)'):('min-width:'+minWidth+'px');
+    let h='<div class="'+wrapCls+'"><table class="'+tblCls+'" style="'+tblStyle+'"><thead><tr><th>월</th>'
       +columns.map(function(name){ return '<th class="monthend-account">'+escHtml(name)+'</th>'; }).join('')
       +'<th class="monthend-total-head">'+escHtml(totalLabel)+'</th><th class="monthend-change-head">증감</th></tr></thead><tbody>';
     let lastYear='';
@@ -4308,7 +4360,7 @@ function renderMonthEnd(){
   html+='<div class="monthend-group-title">전체 합계</div>'
     +tableHtml(data.totalColumns.length<=1?[]:data.totalColumns,data.totalRows,'전체 합계',function(row,name){
       return row.groups?row.groups[name]:null;
-    });
+    },true);
   // nv22: 과거 순자산은 만들지 않고, 현재 현금·대출 기준 참고값만 덧붙인다.
   const bal=nv2LoadBalance();
   if(bal.cash.length||bal.loans.length){
@@ -4374,6 +4426,7 @@ function renderMarketIndex() {
   });
   // 티커 슬라이더 데이터 갱신
   initTicker();
+  if(typeof applyIdxSelection==='function') applyIdxSelection();
 }
 
 
@@ -4413,6 +4466,7 @@ function renderFxCards(){
       </div>
       <div class="idx-time">네이버 환율 · 전일 대비</div>`;
   });
+  if(typeof applyIdxSelection==='function') applyIdxSelection();
 }
 
 // ══════════════════════════════════════════
@@ -4525,7 +4579,7 @@ function normHistDate(v){
 }
 function normalizeIndexHistory(data){
   const out={sp500:[],nasdaq:[],kospi:[],has:false};
-  ['sp500','nasdaq','kospi'].forEach(k=>{
+  ['sp500','nasdaq','kospi','dow','russell','kosdaq','krxgold','usdkrw','jpykrw'].forEach(k=>{
     const raw=(data&&Array.isArray(data[k]))?data[k]:[];
     const byDate={};
     raw.forEach(p=>{
@@ -4553,6 +4607,125 @@ function applyIndexHistory(payload){
     return norm.has;
   }catch(e){ idxHistoryState='fail'; return false; }
 }
+
+// ══════════════════════════════════════════
+//  ★ nv33: 주요 지수 카드 클릭 → 아래 그래프 (1개월/3개월/1년)
+//  데이터는 action=history. 현재 서버는 sp500/nasdaq/kospi만 제공하므로
+//  다우/러셀/코스닥/KRX금/환율은 '준비 중'으로 표시한다. 서버가
+//  dow/russell/kosdaq/krxgold/usdkrw/jpykrw 키를 추가하면 페이지 수정 없이 그려진다.
+// ══════════════════════════════════════════
+const IDX_CHART_MAP={
+  dji:{key:'sp500',name:'S&P 500'}, spx:{key:'nasdaq',name:'나스닥 종합'},
+  ndq:{key:'dow',name:'다우존스'}, rut:{key:'russell',name:'러셀 2000'},
+  ks11:{key:'kospi',name:'코스피'}, kq11:{key:'kosdaq',name:'코스닥'},
+  krxgold:{key:'krxgold',name:'KRX금'},
+  usdkrw:{key:'usdkrw',name:'원/달러'}, jpykrw:{key:'jpykrw',name:'원/엔'}
+};
+let idxChartSel=null, idxChartMonths=3, idxChartObj=null;
+function applyIdxSelection(){
+  document.querySelectorAll('.idx-card').forEach(function(el){
+    el.classList.toggle('selected', !!idxChartSel && el.id==='idx-'+idxChartSel);
+  });
+}
+function idxChartSeriesFor(id){
+  const meta=IDX_CHART_MAP[id];
+  if(!meta||!idxHistory) return [];
+  const list=idxHistory[meta.key];
+  return Array.isArray(list)?list:[];
+}
+function idxChartFilterPeriod(list,months){
+  if(!list.length) return [];
+  const last=list[list.length-1].date;
+  const d=new Date(last+'T00:00:00Z');
+  d.setUTCMonth(d.getUTCMonth()-months);
+  const cutoff=d.toISOString().slice(0,10);
+  const out=list.filter(function(p){ return p.date>=cutoff; });
+  return out.length>=2?out:list.slice(-2);
+}
+function setIdxChartPeriod(months,btn){
+  idxChartMonths=months;
+  document.querySelectorAll('.idx-chart-period-btn').forEach(function(b){
+    b.classList.toggle('active', Number(b.dataset.months)===months);
+  });
+  renderIdxChart();
+}
+function selectIdxCard(id){
+  if(!IDX_CHART_MAP[id]) return;
+  idxChartSel=id;
+  applyIdxSelection();
+  const panel=document.getElementById('idx-chart-panel');
+  const card=document.getElementById('idx-'+id);
+  if(panel&&card){
+    const grid=card.closest('.idx-grid');
+    if(grid&&grid.parentNode) grid.parentNode.insertBefore(panel,grid.nextSibling);
+    panel.style.display='';
+  }
+  renderIdxChart();
+  if(panel) panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function renderIdxChart(){
+  const panel=document.getElementById('idx-chart-panel');
+  if(!panel||!idxChartSel) return;
+  const meta=IDX_CHART_MAP[idxChartSel];
+  const title=document.getElementById('idx-chart-title');
+  const summary=document.getElementById('idx-chart-summary');
+  const wrap=document.getElementById('idx-chart-wrap');
+  const msg=document.getElementById('idx-chart-msg');
+  if(title) title.textContent=meta.name+' 그래프';
+  if(!idxChartSeriesFor(idxChartSel).length && idxHistoryState!=='ok'){
+    if(msg){ msg.style.display=''; msg.textContent='과거 지수 데이터를 불러오는 중…'; }
+    if(wrap) wrap.style.display='none';
+    await loadIndexHistory();
+    if(!idxChartSel) return;
+  }
+  const series=idxChartFilterPeriod(idxChartSeriesFor(idxChartSel),idxChartMonths);
+  if(series.length<2){
+    if(idxChartObj){ idxChartObj.destroy(); idxChartObj=null; }
+    if(wrap) wrap.style.display='none';
+    if(summary) summary.textContent='';
+    if(msg){ msg.style.display=''; msg.textContent=meta.name+' 그래프 데이터는 준비 중입니다.'; }
+    return;
+  }
+  if(msg) msg.style.display='none';
+  if(wrap) wrap.style.display='';
+  const first=series[0], last=series[series.length-1];
+  const chgPct=(last.close/first.close-1)*100;
+  const cls=chgPct>0?'pos':(chgPct<0?'neg':'');
+  const fmtV=function(n){ return n>=100?n.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2}):n.toFixed(2); };
+  if(summary) summary.innerHTML=first.date+' ~ '+last.date+' · 최신 '+fmtV(last.close)
+    +' · 기간 변화 <span class="'+cls+'">'+(chgPct>=0?'+':'')+chgPct.toFixed(2)+'%</span>';
+  const canvas=document.getElementById('idx-chart-canvas');
+  if(!canvas||typeof Chart==='undefined') return;
+  const css=getComputedStyle(document.documentElement);
+  const line=(css.getPropertyValue('--accent')||'#38bdf8').trim();
+  const tick=(css.getPropertyValue('--text-muted')||'#94afc8').trim();
+  const grid=(css.getPropertyValue('--border')||'#1e3048').trim();
+  if(idxChartObj) idxChartObj.destroy();
+  idxChartObj=new Chart(canvas.getContext('2d'),{
+    type:'line',
+    data:{labels:series.map(function(p){return p.date;}),
+      datasets:[{label:meta.name,data:series.map(function(p){return p.close;}),
+        borderColor:line,backgroundColor:line+'2e',fill:true,borderWidth:2,
+        pointRadius:0,pointHoverRadius:4,tension:.15}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{callbacks:{
+        title:function(items){ return items.length?items[0].label:''; },
+        label:function(item){ return meta.name+' '+fmtV(item.parsed.y); }}}},
+      scales:{
+        x:{ticks:{color:tick,maxTicksLimit:6,font:{size:11}},grid:{display:false}},
+        y:{position:'right',ticks:{color:tick,font:{size:11},
+          callback:function(v){ return Number(v).toLocaleString('ko-KR'); }},
+          grid:{color:grid}}}}
+  });
+}
+new MutationObserver(function(){ if(idxChartSel) renderIdxChart(); })
+  .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+document.addEventListener('click',function(e){
+  const card=e.target&&e.target.closest?e.target.closest('.idx-card'):null;
+  if(!card) return;
+  if(e.target.closest('a')) return; // 구글 파이낸스 링크는 그대로 동작
+  selectIdxCard(card.id.replace(/^idx-/,''));
+});
 async function loadIndexHistory(force){
   // ★ v140: 오늘 날짜로 저장해 둔 history 가 있으면 먼저 즉시 그린다(새로고침·재방문)
   if(!force){
