@@ -1585,6 +1585,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="bench-chip active" id="bench-sp500" onclick="toggleBenchmark('sp500')">S&amp;P 500</div>
         <div class="bench-chip" id="bench-nasdaq" onclick="toggleBenchmark('nasdaq')">나스닥 종합</div>
         <div class="bench-chip active" id="bench-kospi" onclick="toggleBenchmark('kospi')">코스피</div>
+        <div class="bench-chip active" id="bench-kosdaq" onclick="toggleBenchmark('kosdaq')">코스닥</div>
       </div>
       <div class="bench-chips" id="trend-group-chips" style="display:none;"></div>
       <div class="chart-notice" id="chart-notice" style="display:none;"></div>
@@ -1877,7 +1878,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="changelog-title">📋 업데이트 내역</div>
       <div class="changelog-entry">
         <div class="changelog-head"><span class="changelog-ver">nv35</span><span class="changelog-date">2026-12-24</span></div>
-        <ul><li>개별 계좌 종목 표 평가금액순 정렬 수정</li><li>계좌별 머리글 정렬·평가손익 추가</li><li>지수 비교 그래프 총자산 표기·툴팁 수익률순 정렬</li></ul>
+        <ul><li>개별 계좌 종목 표 평가금액순 정렬 수정</li><li>계좌별 머리글 정렬·평가손익 추가</li><li>지수 비교 그래프 총자산 표기·툴팁 수익률순 정렬</li><li>지수 비교 그래프에 코스닥 선 추가</li></ul>
       </div>
       <div class="changelog-entry">
         <div class="changelog-head"><span class="changelog-ver">nv34</span><span class="changelog-date">2026-12-21</span></div>
@@ -2087,11 +2088,12 @@ let currentYear=actualYear,currentPage='trend',currentPeriod='daily'; // current
 let dailyViewMonth=KST_NOW.getUTCMonth()+1;
 let dailyMonthPicked=false;
 let trendChart=null,holdingsPage='all',holdingsView='byacc',chartMode='value';
-const benchOn={sp500:true,nasdaq:false,kospi:true}; // nv18: 코스피 선도 기본 표시
+const benchOn={sp500:true,nasdaq:false,kospi:true,kosdaq:true}; // nv18: 코스피 선도 기본 표시, nv35: 코스닥 선도 기본 표시
 const INDEX_META=[
   {key:'sp500', label:'S&P 500',  color:'#ef4444'},
   {key:'nasdaq',label:'나스닥 종합',color:'#0891b2'},
   {key:'kospi', label:'코스피',    color:'#65a30d'},
+  {key:'kosdaq',label:'코스닥',    color:'#c026d3'},
 ];
 let idxHistory=null,idxHistoryState='idle';
 const divYearTab={div:currentYear,divsum:currentYear};
