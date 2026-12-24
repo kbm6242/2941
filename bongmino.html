@@ -1877,7 +1877,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="changelog-title">📋 업데이트 내역</div>
       <div class="changelog-entry">
         <div class="changelog-head"><span class="changelog-ver">nv35</span><span class="changelog-date">2026-12-24</span></div>
-        <ul><li>개별 계좌 종목 표 평가금액순 정렬 수정</li><li>계좌별 머리글 정렬·평가손익 추가</li></ul>
+        <ul><li>개별 계좌 종목 표 평가금액순 정렬 수정</li><li>계좌별 머리글 정렬·평가손익 추가</li><li>지수 비교 그래프 총자산 표기·툴팁 수익률순 정렬</li></ul>
       </div>
       <div class="changelog-entry">
         <div class="changelog-head"><span class="changelog-ver">nv34</span><span class="changelog-date">2026-12-21</span></div>
@@ -4920,7 +4920,7 @@ function renderTrend(){
   const buyArr=points.map(function(x){ return (x.principal>0)?x.principal:null; });
   let datasets;
   if(chartMode==='index'){
-    datasets=[{_key:'total',label:'내 자산',data:pctFromFirst(totalArr),borderColor:nv2ThemeColors().gold,backgroundColor:'transparent',borderWidth:2.5,pointRadius:pointRadius,pointHoverRadius:pointHoverRadius,tension:0.35,spanGaps:true,hidden:!seriesOn.total}];
+    datasets=[{_key:'total',label:'총자산',data:pctFromFirst(totalArr),borderColor:nv2ThemeColors().gold,backgroundColor:'transparent',borderWidth:2.5,pointRadius:pointRadius,pointHoverRadius:pointHoverRadius,tension:0.35,spanGaps:true,hidden:!seriesOn.total}];
     trendGroups.forEach(function(g,i){
       if(!nv2TrendGroupVisible(g)) return;
       const arr=points.map(function(x){ return nv2SnapshotGroupValue(x,g); });
@@ -4962,6 +4962,7 @@ function renderTrend(){
       plugins:{legend:{display:true,position:'top',align:'end',labels:{color:tc.textSub,font:{size:12,family:'DM Mono, monospace'},padding:16,boxWidth:16,boxHeight:3,
         filter:function(item,data){ const ds=data&&data.datasets?data.datasets[item.datasetIndex]:null; return !!item.text&&!(ds&&ds.hidden); }}},
         tooltip:{backgroundColor:tc.sidebar,borderColor:tc.border,borderWidth:1,titleColor:tc.text,bodyColor:tc.textSub,padding:14,
+          itemSort:function(a,b){ if(chartMode!=='index') return a.datasetIndex-b.datasetIndex; var av=(a.raw===null||a.raw===undefined)?-Infinity:a.raw; var bv=(b.raw===null||b.raw===undefined)?-Infinity:b.raw; return bv-av; },
           callbacks:{title:function(items){
             const item=items&&items[0];
             return item?(dates[item.dataIndex]||item.label||''):'';
