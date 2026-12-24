@@ -364,6 +364,13 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .htable-wrap td{padding:10px 15px;border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;font-size:14px;}
 .htable-wrap tr:last-child td{border-bottom:none;}
 .htable-wrap tr:hover td{background:var(--hover-bg);}
+.acc-col-hdr th{padding:7px 15px;font-size:12px;cursor:pointer;user-select:none;white-space:nowrap;background:var(--surface2);color:var(--text-muted);font-family:'DM Mono',monospace;border-bottom:1px solid var(--border);text-align:left;}
+.acc-col-hdr th.r{text-align:right;}
+.acc-col-hdr th:hover{color:var(--accent);}
+.acc-col-hdr th .sort-arrow{color:var(--accent);font-size:10px;margin-left:2px;}
+.htable-wrap th.sortable{cursor:pointer;user-select:none;white-space:nowrap;}
+.htable-wrap th.sortable:hover{color:var(--accent);}
+.htable-wrap th .sort-arrow{color:var(--accent);font-size:10px;margin-left:2px;}
 .acc-hdr-row td{padding:9px 15px;background:var(--surface2)!important;border-bottom:1px solid var(--border);}
 .acc-badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.3px;font-family:'Noto Sans KR',sans-serif;}
 .acc-num{font-size:11px;color:var(--text-muted);margin-left:10px;font-family:'DM Mono',monospace;}
@@ -770,7 +777,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
   .sidebar-overlay.show{display:block;}
   /* 넓은 표는 페이지가 아니라 표 안에서만 가로 스크롤, 첫 열(종목명)은 고정 */
   .htable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-  .htable-wrap table{min-width:640px;}
+  .htable-wrap table{min-width:760px;}
   .htable-wrap th:first-child,.htable-wrap td:first-child{position:sticky;left:0;z-index:1;}
   .htable-wrap th:first-child{background:var(--surface2);}
   .htable-wrap td:first-child{background:var(--surface);}
@@ -1870,7 +1877,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <div class="changelog-title">📋 업데이트 내역</div>
       <div class="changelog-entry">
         <div class="changelog-head"><span class="changelog-ver">nv35</span><span class="changelog-date">2026-12-24</span></div>
-        <ul><li>개별 계좌 종목 표 평가금액순 정렬 수정</li></ul>
+        <ul><li>개별 계좌 종목 표 평가금액순 정렬 수정</li><li>계좌별 머리글 정렬·평가손익 추가</li></ul>
       </div>
       <div class="changelog-entry">
         <div class="changelog-head"><span class="changelog-ver">nv34</span><span class="changelog-date">2026-12-21</span></div>
@@ -1908,25 +1915,16 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       </div>
     </div>
 
-    <div class="htable-wrap" id="hold-wrap-byacc">
-      <table>
-        <thead><tr>
-          <th>종목명</th><th class="r">수량</th><th class="r">현재가</th>
-          <th class="r">매입단가</th><th class="r">매입금액</th>
-          <th class="r">수익률</th><th class="r">평가금액</th>
-        </tr></thead>
+    <div class="htable-wrap" id="hold-wrap-byacc" style="overflow-x:auto;">
+      <table style="min-width:820px;">
         <tbody id="tbody-all"></tbody>
       </table>
     </div>
     <div id="hold-wrap-sum" style="display:none;">
       <div class="sum-bar" id="sum-summary"></div>
       <div class="htable-wrap" style="overflow-x:auto;">
-        <table style="min-width:880px;">
-          <thead><tr>
-            <th>종목명</th><th class="r">총 수량</th><th class="r">현재가</th>
-            <th class="r">통합 평단가</th><th class="r">총 매입금액</th>
-            <th class="r">수익률</th><th class="r">총 평가금액 (₩)</th><th class="r">비중</th>
-          </tr></thead>
+        <table style="min-width:980px;">
+          <thead><tr id="sum-col-hdr"></tr></thead>
           <tbody id="tbody-all-sum"></tbody>
         </table>
       </div>
@@ -2939,7 +2937,10 @@ function nv2EffectiveSections(){
           buy:nv2FmtNative(Number(h.buyPrice),h.market),
           amt:nv2FmtNative(c.buyNative,h.market),
           rate:(c.rate===null?'—':((c.rate>0?'+':'')+c.rate.toFixed(2)+'%')),
-          val:nv2FmtKrw(c.valKrw),valKrw:c.valKrw
+          val:nv2FmtKrw(c.valKrw),valKrw:c.valKrw,
+          qtyNum:Number(h.qty)||0,curKrw:c.currentPrice*(us?nv2Fx():1),
+          buyPriceKrw:(Number(h.buyPrice)||0)*(us?nv2Fx():1),
+          buyKrw:c.buyKrw,pnlKrw:c.pnlKrw,rateNum:c.rate
         };
       })
     };
@@ -5567,6 +5568,37 @@ function renderDividend(){
 // ══════════════════════════════════════════
 //  종목현황 렌더
 // ══════════════════════════════════════════
+// nv35: 계좌별/통합 표 머리글 정렬 (계좌별 독립, 기본 평가금액 내림차순)
+var nv35SortState={};
+function nv35SortOf(id){ return nv35SortState[id]||{key:'val',dir:-1}; }
+function nv35ToggleSort(el){
+  var id=el.getAttribute('data-acc'),key=el.getAttribute('data-key');
+  var cur=nv35SortOf(id);
+  nv35SortState[id]=(cur.key===key)?{key:key,dir:-cur.dir}:{key:key,dir:(key==='name'?1:-1)};
+  renderHoldingsAll();
+}
+var NV35_COLS=[['name','종목명',0],['qty','수량',1],['cur','현재가',1],['buy','매입단가',1],['amt','매입금액',1],['pnl','평가손익',1],['rate','수익률',1],['val','평가금액',1]];
+var NV35_SUM_COLS=[['name','종목명',0],['qty','총 수량',1],['cur','현재가',1],['buy','통합 평단가',1],['amt','총 매입금액',1],['pnl','평가손익',1],['rate','수익률',1],['val','총 평가금액 (₩)',1],['weight','비중',1]];
+function nv35HdrCells(id,cols){
+  var st=nv35SortOf(id);
+  return cols.map(function(c){
+    var arrow=(st.key===c[0])?'<span class="sort-arrow">'+(st.dir<0?'▼':'▲')+'</span>':'';
+    return '<th class="'+(c[2]?'r ':'')+'sortable" data-acc="'+escHtml(id)+'" data-key="'+c[0]+'" onclick="nv35ToggleSort(this)">'+c[1]+arrow+'</th>';
+  }).join('');
+}
+function nv35SortItems(items,id){
+  var st=nv35SortOf(id);
+  var field={qty:'qtyNum',cur:'curKrw',buy:'buyPriceKrw',amt:'buyKrw',pnl:'pnlKrw',rate:'rateNum',val:'valKrw'}[st.key];
+  return items.slice().sort(function(a,b){
+    if(st.key==='name') return String(a.name).localeCompare(String(b.name),'ko')*st.dir;
+    var av=(a[field]==null?-Infinity:a[field]),bv=(b[field]==null?-Infinity:b[field]);
+    return (av-bv)*st.dir;
+  });
+}
+function nv35FmtPnl(n){
+  if(n==null||isNaN(n)) return '—';
+  return (n>0?'+':(n<0?'-':''))+'₩'+Math.abs(Math.round(n)).toLocaleString('ko-KR');
+}
 function renderHoldingsAll(){
   nv2RenderManager();
   const allSections=nv2EffectiveSections();
@@ -5585,15 +5617,18 @@ function renderHoldingsAll(){
   });
   const tbody=document.getElementById('tbody-all');tbody.innerHTML='';
   if(!nv2Sections.length){
-    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">'+(allSections.length?'선택한 그룹에 표시할 종목이 없습니다. 전체 자산 카드를 눌러 전체를 보세요.':'아직 입력된 종목이 없습니다. 계좌를 만들고 종목을 추가해 보세요.')+'</td></tr>';
+    tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">'+(allSections.length?'선택한 그룹에 표시할 종목이 없습니다. 전체 자산 카드를 눌러 전체를 보세요.':'아직 입력된 종목이 없습니다. 계좌를 만들고 종목을 추가해 보세요.')+'</td></tr>';
     renderHoldingsAllSum();
     return;
   }
   nv2Sections.forEach(sec=>{
     const hRow=document.createElement('tr');hRow.className='acc-hdr-row';
-    hRow.innerHTML=`<td colspan="7"><span class="acc-badge" style="background:${sec.color}22;border:1px solid ${sec.color}55;color:${sec.color};">${escHtml(sec.acc)}</span>${sec.groupName?'<span class="acc-badge" style="background:var(--accent-dim);border:1px solid var(--border2);color:var(--accent);margin-left:6px;">'+escHtml(sec.groupName)+'</span>':''}<span class="acc-num">${sec.num}</span><span class="acc-total">${sec.total!=null?Math.round(sec.total).toLocaleString('ko-KR')+'원':''}</span><button type="button" class="acc-edit-btn" onclick="nv2OpenAccountEditor('${sec.id}')">✏️ 종목 편집</button></td>`;
+    hRow.innerHTML=`<td colspan="8"><span class="acc-badge" style="background:${sec.color}22;border:1px solid ${sec.color}55;color:${sec.color};">${escHtml(sec.acc)}</span>${sec.groupName?'<span class="acc-badge" style="background:var(--accent-dim);border:1px solid var(--border2);color:var(--accent);margin-left:6px;">'+escHtml(sec.groupName)+'</span>':''}<span class="acc-num">${sec.num}</span><span class="acc-total">${sec.total!=null?Math.round(sec.total).toLocaleString('ko-KR')+'원':''}</span><button type="button" class="acc-edit-btn" onclick="nv2OpenAccountEditor('${sec.id}')">✏️ 종목 편집</button></td>`;
     tbody.appendChild(hRow);
-    sec.items.slice().sort(function(a,b){return (b.valKrw||0)-(a.valKrw||0);}).forEach(item=>{
+    const cRow=document.createElement('tr');cRow.className='acc-col-hdr';
+    cRow.innerHTML=nv35HdrCells(sec.id,NV35_COLS);
+    tbody.appendChild(cRow);
+    nv35SortItems(sec.items,sec.id).forEach(item=>{
       const rateNum=parseFloat((item.rate||'').replace(/[^0-9.-]/g,''));
       const rateOk=isFinite(rateNum)&&String(item.rate).indexOf('#')<0&&rateNum!==0;
       const pos=item.rate.includes('+')||(rateOk&&rateNum>0&&!item.rate.includes('-'));
@@ -5613,7 +5648,7 @@ function renderHoldingsAll(){
       const qtyDisplay = isZeroQty
         ? `<span style="color:var(--text-muted);">${qtyText}</span>`
         : qtyText;
-      tr.innerHTML=`<td class="td-name">  ${nameWithBadge}</td><td class="td-qty">${qtyDisplay}</td><td class="td-price">${item.cur}</td><td class="td-price">${item.buy}</td><td class="td-price">${item.amt}</td><td class="${rateCls}">${item.rate}</td><td class="td-val">${item.val}</td>`;
+      tr.innerHTML=`<td class="td-name">  ${nameWithBadge}</td><td class="td-qty">${qtyDisplay}</td><td class="td-price">${item.cur}</td><td class="td-price">${item.buy}</td><td class="td-price">${item.amt}</td><td class="${rateCls}">${nv35FmtPnl(item.pnlKrw)}</td><td class="${rateCls}">${item.rate}</td><td class="td-val">${item.val}</td>`;
       tbody.appendChild(tr);
     });
   });
@@ -5700,10 +5735,12 @@ function buildHoldingsSummary(){
 function renderHoldingsAllSum(){
   const tbody=document.getElementById('tbody-all-sum');
   if(!tbody) return;
+  const hdr=document.getElementById('sum-col-hdr');
+  if(hdr) hdr.innerHTML=nv35HdrCells('__sum',NV35_SUM_COLS);
   const sumEl=document.getElementById('sum-summary');
   tbody.innerHTML='';
   if(!nv2EffectiveSections().length){
-    tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">아직 입력된 종목이 없습니다. 계좌를 만들고 종목을 추가해 보세요.</td></tr>';
+    tbody.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">아직 입력된 종목이 없습니다. 계좌를 만들고 종목을 추가해 보세요.</td></tr>';
     if(sumEl) sumEl.innerHTML='<span><span class="sum-key">총 보유 종목</span><b>—</b></span><span><span class="sum-key">전체 평가금액</span><b class="sum-total">—</b></span>';
     return;
   }
@@ -5715,10 +5752,23 @@ function renderHoldingsAllSum(){
       '<span class="sum-note">같은 종목은 전 계좌 합산 · 수량 0 종목 제외 · 평가금액 내림차순</span>';
   }
   if(!sum.rows.length){
-    tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">합산할 보유 종목이 없습니다</td></tr>';
+    tbody.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:30px 0;font-family:\'Noto Sans KR\',sans-serif;">합산할 보유 종목이 없습니다</td></tr>';
     return;
   }
+  var sumSt=nv35SortOf('__sum');
+  var sumField={qty:'qty',cur:'curKrw',buy:'avgKrw',amt:'buyKrw',pnl:'pnlKrw',rate:'rate',val:'valKrw',weight:'weight'}[sumSt.key];
   sum.rows.forEach(function(r){
+    var fxr=sum.fx||1300;
+    r.buyKrw=(r.currency==='USD')?r.buy*fxr:r.buy;
+    r.pnlKrw=r.valKrw-r.buyKrw;
+    r.avgKrw=(r.currency==='USD'&&r.avg!=null)?r.avg*fxr:r.avg;
+    r.curKrw=(r.cur&&r.cur.n!=null)?(r.cur.usd?r.cur.n*fxr:r.cur.n):null;
+  });
+  sum.rows.slice().sort(function(a,b){
+    if(sumSt.key==='name') return String(a.name).localeCompare(String(b.name),'ko')*sumSt.dir;
+    var av=(a[sumField]==null?-Infinity:a[sumField]),bv=(b[sumField]==null?-Infinity:b[sumField]);
+    return (av-bv)*sumSt.dir;
+  }).forEach(function(r){
     const finUrl=getFinanceUrl(r.name,r.code,r.currency==='USD'?'US':'KR');
     const nameHtml=finUrl
       ? '<a href="'+finUrl+'" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px dashed var(--border2);cursor:pointer;" onmouseover="this.style.borderBottomColor=\'#38bdf8\';this.style.color=\'#38bdf8\'" onmouseout="this.style.borderBottomColor=\'rgba(148,175,200,0.4)\';this.style.color=\'inherit\'">'+escHtml(r.name)+'</a>'
@@ -5735,6 +5785,7 @@ function renderHoldingsAllSum(){
       '<td class="td-price">'+curHtml+'</td>'+
       '<td class="td-price">'+fmtCur(r.avg,r.currency)+'</td>'+
       '<td class="td-price">'+fmtCur(r.buy,r.currency)+'</td>'+
+      '<td class="'+rateCls+'">'+nv35FmtPnl(r.pnlKrw)+'</td>'+
       '<td class="'+rateCls+'">'+rateStr+'</td>'+
       '<td class="td-val">₩'+Math.round(r.valKrw).toLocaleString('ko-KR')+'</td>'+
       '<td style="text-align:right;color:var(--text-sub);">'+r.weight.toFixed(1)+'%</td>';
