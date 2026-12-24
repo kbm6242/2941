@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>봉미노 · 자산관리 페이지 by 권봉 · nv34</title>
+<title>봉미노 · 자산관리 페이지 by 권봉 · nv35</title>
 <meta name="description" content="봉미노 — 자산관리 페이지 by 권봉">
 <script>
 /* nv10: 화이트/블랙 모드 — 첫 페인트 전에 저장된 테마 적용 (깜빡임 방지) */
@@ -1144,7 +1144,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 .manage-hub-btn .mh-desc{display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-top:2px;}
 .manage-hub-btn .mh-arrow{margin-left:auto;color:var(--text-muted);font-size:18px;}
 .manage-back-bar{margin-bottom:14px;}
-/* nv34: 업데이트 내역 */
+/* nv35: 업데이트 내역 */
 .changelog{max-width:640px;}
 .changelog-title{font-size:16px;font-weight:900;color:var(--text);margin-bottom:14px;}
 .changelog-entry{padding:12px 0;border-top:1px solid var(--border);}
@@ -1283,7 +1283,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
         <div class="brand-title">봉미노</div>
         <div class="brand-sub">자산관리 페이지</div>
       </div>
-      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv34</span></div>
+      <div class="brand-credit"><span class="brand-by">by 권봉</span><span class="ver-badge">nv35</span></div>
     </div>
     <button type="button" class="brand-manage-btn" id="nav-manage" onclick="openManageHub(this)"><span aria-hidden="true">⚙️</span><span class="brand-manage-label">관리</span></button>
   </div>
@@ -1865,9 +1865,13 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
       <p class="snapshot-manager-note">그래프에 잘못 들어간 날짜가 있으면 해당 날짜 기록만 삭제할 수 있어요. 삭제한 내용은 동기화에도 반영됩니다.</p>
       <div class="snapshot-manager-body" id="snapshot-manager-body"></div>
     </div>
-    <!-- nv34: 버전별 업데이트 내역 -->
+    <!-- nv35: 버전별 업데이트 내역 -->
     <div class="info-box changelog" id="changelog-panel">
       <div class="changelog-title">📋 업데이트 내역</div>
+      <div class="changelog-entry">
+        <div class="changelog-head"><span class="changelog-ver">nv35</span><span class="changelog-date">2026-12-24</span></div>
+        <ul><li>개별 계좌 종목 표 평가금액순 정렬 수정</li></ul>
+      </div>
       <div class="changelog-entry">
         <div class="changelog-head"><span class="changelog-ver">nv34</span><span class="changelog-date">2026-12-21</span></div>
         <ul><li>관리 페이지에 업데이트 내역 추가</li><li>개별 계좌 종목도 비중 큰 순서로 정렬</li><li>시장 뉴스 브리핑 표시 수정</li></ul>
@@ -2066,7 +2070,7 @@ td.td-month{text-align:right;color:var(--text-sub);font-size:13px;}
 
 <script>
 // ══════════════════════════════════════════
-//  봉미노 · 자산관리 페이지 by 권봉 (nv34) — 직접입력 계좌관리 배포판
+//  봉미노 · 자산관리 페이지 by 권봉 (nv35) — 직접입력 계좌관리 배포판
 //  nv31: 모바일 글자 크기 −/+ 버튼(휴대폰 전용, 저장), 모바일 폰트 추가 축소, 상단 티커 모바일 표시 수정, 계좌별 요약 표 줄바꿈 방지.
 //  nv26: 종목 편집 화면 간소화(요약 카드·계좌 추가 행 숨김, 계좌 카드+종목 표+추가 폼만).
 //  nv19: 월말 표 재설계 — 월|자산합계|증감 중심, 넓은 화면만 계좌 열 표시, 증감 칸 고정 너비.
@@ -5572,7 +5576,7 @@ function renderHoldingsAll(){
   // 보유종목 히트맵용 데이터 수집
   window._holdingsAllRows = [];
   nv2Sections.forEach(sec=>{
-    // nv34: 개별 계좌도 통합 합산처럼 평가금액(비중) 큰 순서로 표시 (입력 순서 자체는 유지)
+    // nv35: 개별 계좌도 통합 합산처럼 평가금액(비중) 큰 순서로 표시 (입력 순서 자체는 유지)
     sec.items.slice().sort(function(a,b){return (b.valKrw||0)-(a.valKrw||0);}).forEach(item=>{
       const rate = parseFloat((item.rate||'0').replace('%','').replace('+',''))||0;
       const evalAmt = toNum ? toNum(item.val) : parseFloat((item.val||'0').replace(/[^0-9.-]/g,''))||0;
@@ -5589,7 +5593,7 @@ function renderHoldingsAll(){
     const hRow=document.createElement('tr');hRow.className='acc-hdr-row';
     hRow.innerHTML=`<td colspan="7"><span class="acc-badge" style="background:${sec.color}22;border:1px solid ${sec.color}55;color:${sec.color};">${escHtml(sec.acc)}</span>${sec.groupName?'<span class="acc-badge" style="background:var(--accent-dim);border:1px solid var(--border2);color:var(--accent);margin-left:6px;">'+escHtml(sec.groupName)+'</span>':''}<span class="acc-num">${sec.num}</span><span class="acc-total">${sec.total!=null?Math.round(sec.total).toLocaleString('ko-KR')+'원':''}</span><button type="button" class="acc-edit-btn" onclick="nv2OpenAccountEditor('${sec.id}')">✏️ 종목 편집</button></td>`;
     tbody.appendChild(hRow);
-    sec.items.forEach(item=>{
+    sec.items.slice().sort(function(a,b){return (b.valKrw||0)-(a.valKrw||0);}).forEach(item=>{
       const rateNum=parseFloat((item.rate||'').replace(/[^0-9.-]/g,''));
       const rateOk=isFinite(rateNum)&&String(item.rate).indexOf('#')<0&&rateNum!==0;
       const pos=item.rate.includes('+')||(rateOk&&rateNum>0&&!item.rate.includes('-'));
